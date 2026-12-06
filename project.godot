@@ -1,0 +1,13 @@
+config_version=5
+
+[application]
+config/name="Wild Animal Starter Collection"
+run/main_scene="res://sample/gallery.tscn"
+
+[display]
+window/size/viewport_width=1100
+window/size/viewport_height=700
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
