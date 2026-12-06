@@ -1,6 +1,10 @@
 # wild-animal-gaming-asset-repository
 Wild Animal Gaming Asset Repository: A global repository of ready-to-use, near-photorealistic animal gaming assets with wild behavior animations.
 
+## Animals
+
+[Seven-spotted lady beetle](assets/seven-spot/README.md) — life-size adult with a walking loop and three detail levels.
+
 ## Check an in-place animation loop
 
 From the repository root, run this command with Godot 4 (tested with 4.7.2). Supply a self-contained GLB and the clip name as imported by Godot.
