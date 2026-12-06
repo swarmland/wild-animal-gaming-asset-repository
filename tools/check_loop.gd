@@ -13,6 +13,8 @@ func run(args: PackedStringArray) -> int:
         return 2
     var document := GLTFDocument.new()
     var state := GLTFState.new()
+    # Transform tracks can be inspected without decoding embedded textures.
+    state.handle_binary_image = GLTFState.HANDLE_BINARY_DISCARD_TEXTURES
     var error := document.append_from_file(args[0], state)
     if error != OK:
         printerr("Could not load %s (%s)" % [args[0], error_string(error)])
