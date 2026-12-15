@@ -40,13 +40,13 @@ Check the cheek ruff, neck texture changes and lower jaw from oblique angles. Th
 
 ### Blink visibility
 
-Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the stationary surfaces during LookAround. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The curved eyes use part of the previous cheek tuft budget. Check the lid margins and reflections in close-up.
+Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the curved surfaces during LookAround. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The curved eyes use part of the previous cheek tuft budget. Check the lid margins and reflections in close-up.
 
-Run with a rendering display. The test colors the central iris region magenta, renders the animated mesh at three times and counts visible mask pixels in a 160 × 100 sample. It does not evaluate the appearance of the fur or the full eyelid perimeter.
+Run with a rendering display. The test colors the central iris region magenta, renders the animated mesh at three times and counts visible mask pixels across the full 1440 × 900 viewport. It does not evaluate the appearance of the fur or the full eyelid perimeter.
 
 ```sh
 for level in 0 1 2; do
-  FAUNA_LOD=$level godot --path . --resolution 480x300 --script res://assets/tiger/preview.gd -- --check-blink || exit 1
+  FAUNA_LOD=$level godot --path . --resolution 1440x900 --script res://assets/tiger/preview.gd -- --check-blink || exit 1
 done
 ```
 
@@ -132,3 +132,13 @@ Only the texture coordinates changed in the three GLBs. I measured directional s
 The ratio compares the greatest and least texture scale on a triangle. A value of 1 means equal scale in all directions. The animated measurements include the two shoulder morphs and pool the same 721, 340 or 128 triangles across the sampled poses. No triangle changed texture orientation relative to 32cbbe6.
 
 Run `python3 check_shoulder.py` from this directory with NumPy installed to check the same region in the bind pose. That separate check measures the undeformed mesh and uses the triangle counts and layout of these three exports.
+
+### Eye movement
+
+In LookAround, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to 52–55% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in LookAround and stayed at zero during Stalk at all three LODs. The timing is hand-authored.
+
+[Compare the old and new eyes](eyes.jpg) with the earlier version on the left. [Watch the gaze and blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The camera follows the head so the motion of the iris remains visible.
+
+The two gaze shapes deform the curved front of each eye and keep the rim fixed. In 21 bind-pose samples per direction no affected triangle reversed orientation. The stance test checks that the imported shapes never pull in opposite directions at once. The blink mask measures central iris visibility only. The lid creases and fur still look stylized at this magnification.
+
+The outer corner looks angular in extreme close-up at LOD2.

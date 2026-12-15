@@ -203,13 +203,18 @@ func check_follow_through(animal: Node3D) -> bool:
     var joint := rig.find_bone("head")
     var detail := clampi(int(OS.get_environment("FAUNA_LOD")), 0, 2)
     var count := source.get_blend_shape_count()
-    if joint < 0 or count != (3 if detail == 2 else 7):
+    if joint < 0 or count != (5 if detail == 2 else 9):
         return false
     for clip in CLIPS:
         player.play(clip, 0.0)
         var start := Quaternion.IDENTITY
         var initial := PackedFloat32Array()
         var peak := 0.0
+        var gaze := Vector2.ZERO
+        var negative := source.find_blend_shape_by_name("GazeNegativeZ")
+        var positive := source.find_blend_shape_by_name("GazePositiveZ")
+        if negative < 0 or positive < 0:
+            return false
         var response := 0.0
         var shoulders := Vector2.ZERO
         var peaks := Vector2i.ZERO
@@ -223,6 +228,10 @@ func check_follow_through(animal: Node3D) -> bool:
             elif sample == 240 and not start.is_equal_approx(rotation):
                 return false
             peak = maxf(peak, rotation.angle_to(start))
+            var eyes := Vector2(source.get_blend_shape_value(negative), source.get_blend_shape_value(positive))
+            if eyes.x * eyes.y > 0.00001:
+                return false
+            gaze = gaze.max(eyes)
             for i in count:
                 var weight := source.get_blend_shape_value(i)
                 if not is_finite(weight) or weight < -0.00001 or weight > 1.00001:
@@ -236,13 +245,16 @@ func check_follow_through(animal: Node3D) -> bool:
                     if weight > shoulders[side]:
                         shoulders[side] = weight
                         peaks[side] = sample
-                elif i > 0:
+                elif detail < 2 and i > 0 and i <= 4:
                     response = maxf(response, absf(weight - initial[i]))
         print(clip, " shoulder maxima ", shoulders, " at steps ", peaks)
         if clip == CLIPS[0]:
             if minf(shoulders.x, shoulders.y) < 0.99 or abs(peaks.x - 84) > 2 or abs(peaks.y - 204) > 2:
                 return false
         elif shoulders.length() > 0.00001:
+            return false
+        print(clip, " gaze peaks ", gaze)
+        if (clip == CLIPS[1] and minf(gaze.x, gaze.y) < 0.99) or (clip == CLIPS[0] and gaze.length() > 0.00001):
             return false
         print(clip, " peak head degrees ", rad_to_deg(peak), " hair weight change ", response)
         if peak < deg_to_rad(12.0 if clip == CLIPS[1] else 1.0):
@@ -284,12 +296,17 @@ void fragment() {
                 camera.look_at_from_position(center + Vector3(cos(angle), 0.02, sin(angle)*side), center)
                 await RenderingServer.frame_post_draw
                 var frame := root.get_texture().get_image()
-                frame.resize(160, 100, Image.INTERPOLATE_NEAREST)
+                # Count at native resolution so a thin exposed sliver cannot
+                # disappear between downsampled pixels.
+                var width := frame.get_width()
+                var height := frame.get_height()
                 var hits := 0
-                for x in range(30, 130):
-                    for y in range(15, 85):
+                for x in range(int(width*.22), int(width*.78)):
+                    for y in range(int(height*.17), int(height*.83)):
                         var pixel := frame.get_pixel(x, y)
                         if pixel.r > 0.8 and pixel.b > 0.8 and pixel.g < 0.2:
+                            if phase == 0.0 and hits < 3:
+                                print("Exposed iris pixel ",x,",",y)
                             hits += 1
                 counts.append(hits)
             print(SPECIES, " side ", side, " angle ", angle, " iris samples ", counts)
