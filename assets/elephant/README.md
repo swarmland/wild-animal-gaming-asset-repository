@@ -74,7 +74,19 @@ done
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
-Both ears now taper toward rounded rims. At revision f37bbd0, nonadjacent triangles crossed within each ear in every sampled pose. After reshaping the edges, Blender found no such crossings in 1,440 checks across two ears, 120 Godot poses per clip, two clips and three LODs. Each separate ear mesh still intersected the skull at every sample, as intended at the attachment. This test does not check the ears against the torso.
+Both ears now taper toward rounded rims. At revision f37bbd0, nonadjacent triangles crossed within each ear in every sampled pose. After reshaping the edges, Blender found no such crossings in 1,440 checks across two ears, 120 Godot poses per clip, two clips and three LODs. Each separate ear mesh still intersected the skull at every sample, as intended at the attachment.
+
+The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear crossed the torso in 9 of 120 EarFan samples at LOD0. The revised meshes passed 3,456 checks at 120 Hz across Walk and EarFan, both ears and all three LODs. No sampled ear crossed the torso or itself. Both retained contact with the skull. The test excludes blends between clips.
+
+### Recheck ear clearance
+
+Run from the repository root with Godot 4.7.2 and Blender 5.2. The first command creates a temporary directory for the poses. The Blender script checks the GLB hash before applying the exported transforms. It assumes this export's mesh layout and separate ear components.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/elephant/sample_ears.gd -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_ears.py -- "$poses"
+```
 
 [Watch a complete ear fan](fan.mp4) or [compare the old rims on the left with the new ones on the right](rims.jpg).
 
