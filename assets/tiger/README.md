@@ -18,14 +18,15 @@ FAUNA_LOD=0 godot --path . --script res://assets/tiger/preview.gd
 
 ## Checks and limits
 
-LOD0 / LOD1 / LOD2 contain 41,988 / 20,340 / 12,284 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square. Separate closed parts overlap at joints. Each file embeds base color and metallic-roughness maps.
+LOD0 / LOD1 / LOD2 contain 27,460 / 11,534 / 3,318 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 3.31 mm longitudinal drift after adding travel and 0.76 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
-Cheek fur is represented by opaque shapes. Shoulder contours need further blending. Uneven terrain, full behavior coverage and full GPU and skinning profiling remain open.
+Check the cheek ruff, neck texture changes and lower jaw from oblique angles. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
-Original procedural meshes, rigs, animation and textures by myxoh with Codex, under the repository MIT license.
+## Sources
 
+Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
 ## Ten-instance playback
 
@@ -33,9 +34,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.114 | 9.333 | 0.09 |
-| 0 | Harsh | 8.123 | 9.339 | 0.088 |
-| 1 | Soft | 8.104 | 9.332 | 0.085 |
-| 1 | Harsh | 8.114 | 9.335 | 0.088 |
-| 2 | Soft | 8.128 | 9.409 | 0.09 |
-| 2 | Harsh | 8.063 | 9.361 | 0.086 |
+| 0 | Soft | 8.327 | 8.801 | 0.096 |
+| 0 | Harsh | 8.22 | 8.892 | 0.088 |
+| 1 | Soft | 2.375 | 7.766 | 0.058 |
+| 1 | Harsh | 2.563 | 7.489 | 0.064 |
+| 2 | Soft | 2.606 | 7.306 | 0.07 |
+| 2 | Harsh | 2.483 | 7.993 | 0.066 |
