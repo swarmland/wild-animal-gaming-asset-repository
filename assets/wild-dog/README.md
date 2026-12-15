@@ -30,7 +30,7 @@ The preview now imports motion at the source rate of 120 Hz. The --check-stance 
 
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints delay the white tip through each swing. Each paw has four modeled toes, and the shoulders sit closer to the ribcage. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
-[Watch the 3.2 second close-up loop](attention.mp4). Listen now turns quickly, tilts the head, pauses and returns. Peak local head rotation was 19.09 degrees. Whisker tips moved up to 6.49 mm relative to the muzzle. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Applying the Godot weights to the GLB vertices showed fixed whisker roots and less than 0.25% strand length change. LOD2 keeps the head motion and blink without hair animation.
+[Watch the 3.2 second close-up loop](attention.mp4). Listen now turns quickly, tilts the head, pauses and returns. Peak local head rotation was 19.09 degrees. Peak whisker tip displacement from rest was 2.34 mm in Listen and 5.85 mm in Trot. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Across both clips the roots stay fixed and individual segments change length by less than 0.53% at exported keys. LOD2 keeps the head motion and blink without hair animation.
 
 ## Checks and limits
 
@@ -321,3 +321,9 @@ poses=$(mktemp -d)
 godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses"
 blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_brisket.py -- "$poses"
 ```
+
+### Whisker motion
+
+[Compare the old sweep on the left with the new one on the right](whiskers.mp4). The shorter whiskers point forward while longer ones sweep back. Each tapers and bends under the existing head motion. [Compare detail levels](sniff-levels.mp4) from LOD0 through LOD2, left to right. LOD2 omits individual strands.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python check_whiskers.py` here. At each of 97 Trot and 392 Listen keys the test traces every centerline through the deformed muzzle in head space. All 12,714 traces crossed the surface once. It checks the root rings for zero displacement and measures the largest change in segment length. It does not check between keys or test strand-to-strand contact.
