@@ -74,6 +74,23 @@ def check(path, directory):
     if len({f.min() for f in shells}) != 6:
         raise ValueError("Missing tusk component")
 
+    # Midsection of the tusks, away from the skin and the polished ends.
+    raw = read(attrs["POSITION"], 3)
+    uv = read(attrs["TEXCOORD_0"], 2) * [1536, 1024]
+    triangles = read(primitive["indices"], 1).reshape(-1, 3)
+    in_tusks = np.isin(ids.reshape(-1), np.unique(np.concatenate(shells[4:])))
+    use = in_tusks & (raw[:, 0] > 2.15) & (raw[:, 0] < 2.68)
+    mid = triangles[use[triangles].all(1)]
+    a, b = (raw[mid[:, 1:]] - raw[mid[:, :1]]).transpose(1, 0, 2)
+    length = np.linalg.norm(a, axis=1)
+    plane = np.stack([length, np.zeros_like(length), (a*b).sum(1)/length,
+                      np.linalg.norm(np.cross(a, b), axis=1)/length], axis=1).reshape(-1, 2, 2)
+    st = uv[mid]
+    scales = np.linalg.svd(np.linalg.solve(plane, st[:, 1:] - st[:, :1]), compute_uv=False)
+    stretch = np.percentile(scales[:, 0] / scales[:, 1], 95)
+    print(path.name, len(mid), "mid-tusk faces, P95 stretch", round(float(stretch), 3))
+    assert len(mid) >= 60 and stretch < 2
+
     # The shaft rings precede the duplicated UV seams and nasal passages.
     lod = int(path.stem[-1])
     first = np.flatnonzero(read(attrs["JOINTS_0"], 4)[:, 0] == names.index("trunk11"))[0]
@@ -95,6 +112,22 @@ def check(path, directory):
     polygons = [np.searchsorted(vertices, f) for f in shells]
     rings = np.searchsorted(vertices, rings)
     free = points[polygons[1], 1].min(axis=1) < 1.72
+    # The two tusks are rigid in head space. Check the complete surface
+    # once, then test the sockets against the moving cheek in every pose.
+    caps = []
+    min_depth = float("inf")
+    for shell in shells[4:]:
+        indices = np.unique(shell)
+        ordered = indices[np.argsort(source[indices])]
+        assert len(indices) == [640, 297, 98][lod]
+        assert np.all(joints[indices, 0] == names.index("head"))
+        assert np.all(weights[indices, 0] == 1)
+        assert not np.any(squeeze[np.searchsorted(vertices, indices)])
+        tree = BVHTree.FromPolygons(positions.tolist(), shell.tolist(), all_triangles=True)
+        if any(a < b and not set(shell[a]).intersection(shell[b]) for a,b in tree.overlap(tree)):
+            raise ValueError(path.name + " intersecting tusk faces")
+        cap = ordered[:[16,11,7][lod]]
+        caps.append(np.searchsorted(vertices, cap))
     for frame, pose in enumerate(poses):
         transforms = (pose[skin] * factors).sum(axis=1)
         xyz = np.einsum("ij,ijk->ik", points + probe[frame]*squeeze, transforms[:, :3]) + transforms[:, 3]
@@ -109,7 +142,15 @@ def check(path, directory):
         f = polygons[1]
         if any(a < b and not set(f[a]).intersection(f[b]) for a, b in head.overlap(head)):
             raise ValueError(f"{path.name} sample {frame} trunk or skull self-intersection")
-        for tusk in trees[4:]:
+        for tusk,cap in zip(trees[4:], caps):
+            if not head.overlap(tusk):
+                raise ValueError(f"{path.name} sample {frame} detached socket")
+            for point in xyz[cap]:
+                near, normal, _, _ = head.find_nearest(point)
+                depth = np.dot(np.asarray(near) - point, normal)
+                min_depth = min(min_depth, depth)
+                if depth < .02:
+                    raise ValueError(f"{path.name} sample {frame} exposed tusk root {depth}")
             if any(free[a] for a, b in head.overlap(tusk)):
                 raise ValueError(f"{path.name} sample {frame} tusk touches free shaft")
         for side, ear in enumerate(trees[2:4]):
@@ -121,7 +162,7 @@ def check(path, directory):
             f = polygons[2 + side]
             if any(a < b and not set(f[a]).intersection(f[b]) for a, b in ear.overlap(ear)):
                 raise ValueError(label + " self-intersection")
-    print(path.name, f"passed 192 Walk and 384 EarFan poses, peak shaft extension {peak:.2%}")
+    print(path.name, f"passed 192 Walk and 384 EarFan poses, peak shaft extension {peak:.2%}, minimum root depth {1000*min_depth:.1f} mm")
 
 
 directory = Path(sys.argv[sys.argv.index("--") + 1])

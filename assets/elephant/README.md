@@ -34,7 +34,7 @@ The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins 
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 35,624 / 17,270 / 7,344 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 36,584 / 17,710 / 7,484 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 0.152 mm longitudinal drift after adding travel and 0.036 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -155,3 +155,13 @@ Run `blender --background --factory-startup --python-exit-code 1 --python assets
 A fifth joint below the tail root lets the brush follow a brief flick during EarFan. Individual strands start at different heights and vary in curvature. At LOD0 the mean strand tip moved laterally through 21.5 cm in Walk and 25.4 cm in EarFan relative to the upper ring, previously 17.2 cm and 18.0 cm.
 
 The tail check above uses the same 120 Hz poses as the ear check. At all 1,728 samples across the three meshes, the nearest surface test placed each strand’s root center inside the shaft. Peak extension between neighboring ring centers fell from 1.85% to 1.31% across the set. This checks attachment and deformation. It does not test collisions between individual hairs.
+
+### Tusk sockets and wear
+
+[Compare the old sockets on the left with the revised ones on the right](tusks.jpg). [Watch Walk and EarFan](tusks.mp4) or [compare all three levels of detail](tusks-levels.mp4).
+
+The skin rolls inward at the base of each tusk. Both roots extend into the head to conceal the closing faces. The two curves and worn tips differ slightly. These are modeling choices. The tusks are still separate rigid surfaces that overlap the cheek.
+
+The ear and trunk checker above also checks the sockets in 192 Walk and 384 EarFan poses per level. The smallest signed distances from root ring vertices to the nearest head surface were 135.0, 133.3 and 127.7 mm inward. The test uses the nearest triangle normal to identify the inside. Both tusks intersected the head and stayed clear of the free trunk in every sample.
+
+The ivory now has a continuous cylindrical texture with a cut on the inner face. For midsection triangles entirely between 2.15 and 2.68 m on the rest X axis, the 95th percentile ratio of greatest to least texture scale changed from 4.15 to 1.70, 4.89 to 1.71 and 4.46 to 1.89 compared with 55e39f6. The triangle sets differ because the profile changed. The checker measures the current export.
