@@ -24,7 +24,7 @@ The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins 
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 35,188 / 17,086 / 7,276 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 33,112 / 16,342 / 7,276 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 1.83 mm longitudinal drift after adding travel and 0.43 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -32,7 +32,7 @@ Check the ear fold and trunk attachment in frontal close-ups. The five-minute un
 
 ### Blink visibility
 
-[Watch the eye close-up](eye.mp4) through one full EarFan cycle at LOD0. Each eye has a curved surface with a brown iris and a light-dependent reflection. The eyelids move over it during EarFan. The forehead and cheek share a continuous texture. All 18 rendered views across both eyes, three angles and three LODs showed the central iris before and after the blink and hid it at peak closure. The trunk attachment is still visible in close-up.
+[Watch the eye close-up](eye.mp4) through one full EarFan cycle at LOD0. Each eye has a curved surface with a brown iris and a light-dependent reflection. The eyelids move over it during EarFan. The forehead and cheek share a continuous texture. All 18 rendered views across both eyes, three angles and three LODs showed the central iris before and after the blink and hid it at peak closure. Inspect the cheek texture and the bend above the tusks in close-up.
 
 Use a rendering display for this test. It counts pixels in a mask of the central iris 150 ms before the peak, at 2.16 seconds and 260 ms afterward. It does not assess the full eyelid perimeter.
 
@@ -43,6 +43,8 @@ done
 ```
 
 The four legs now join the torso at the hips and shoulders. Blender found no intersections between nonadjacent triangles on that connected surface across 360 Godot poses (60 per behavior at each LOD). Separate parts such as the ears, nails and head are outside this check. The tusks now follow a smooth curve and use a separate ivory texture strip. Some skin folds still stretch along the back of the thigh.
+
+The forehead and trunk now form one connected surface. Split texture vertices at the join have identical skin weights. Blender found no intersections between nonadjacent triangles on the joined head and trunk in 121 Godot poses per clip per LOD (726 poses). This check excludes the eyes, ears and body. Wrinkles around the upper trunk remain mirrored. The silent videos use the Godot 4.7.2 Web export rendered in headless Chrome.
 
 ### Standing contact
 
@@ -70,9 +72,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.26 | 14.613 | 0.101 |
-| 0 | Harsh | 8.33 | 8.618 | 0.093 |
-| 1 | Soft | 8.335 | 8.635 | 0.109 |
-| 1 | Harsh | 8.332 | 8.712 | 0.109 |
-| 2 | Soft | 8.34 | 8.625 | 0.114 |
-| 2 | Harsh | 8.317 | 8.613 | 0.114 |
+| 0 | Soft | 8.308 | 13.417 | 0.113 |
+| 0 | Harsh | 8.32 | 8.712 | 0.107 |
+| 1 | Soft | 8.328 | 8.635 | 0.11 |
+| 1 | Harsh | 8.298 | 8.685 | 0.11 |
+| 2 | Soft | 8.326 | 8.739 | 0.108 |
+| 2 | Harsh | 8.38 | 9.295 | 0.112 |
