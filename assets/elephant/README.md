@@ -302,3 +302,27 @@ The same 384 cases in `check_reversal.gd` measure the maximum single-frame chang
 | 60 | 61.5 → 22.5 | 71.3 → 46.6 |
 
 At least one foot stayed within 3 mm of the ground throughout every sampled restart. These checks measure continuity on level ground. Wildlife footage is still needed to judge natural timing.
+
+### Foreleg wrinkles
+
+[Compare e508d56 on the left with the revised mapping on the right](chest.mp4). [Watch LOD0, LOD1 and LOD2 side by side](chest-levels.mp4). The camera travels from one shoulder to the other and back during Walk, then repeats during EarFan at 1.6 seconds. These are Godot Web captures at 30 fps.
+
+The front of each leg has its own texture patch. The old side projection pulled wrinkles into long horizontal streaks. The new coordinates follow the curved surface from the ankle to the shoulder. Fine creases still soften near the outer edges, and some skin behind the legs remains stretched.
+
+The table gives the 95th percentile ratio of the larger to smaller texture scale across the same triangles in each revision. One means equal scale along both axes. The sample includes 192 Walk poses and 384 EarFan poses per level.
+
+| Detail | Triangles | Walk before | Walk after | EarFan before | EarFan after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 786 | 19.017 | 1.641 | 19.651 | 1.346 |
+| LOD1 | 360 | 22.270 | 1.607 | 23.263 | 1.386 |
+| LOD2 | 120 | 20.759 | 1.632 | 20.782 | 1.489 |
+
+Run from the repository root with Godot 4.7.2, Python, NumPy, FFmpeg and Git history that includes e508d56.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/elephant/sample_chest.gd -- "$poses"
+python3 assets/elephant/check_chest.py -- "$poses"
+```
+
+The checker verifies that positions, normals, joint weights and morph deltas at each triangle corner match the earlier revision. It reconstructs the animated mesh with the imported weights and joint transforms. At 238 boundary vertices the closest matching base color differed by less than one step averaged over RGB on a 0–255 scale. Seven additional points per edge gave mean differences of 2.93, 1.95 and 1.26 by level and a peak of 21.97. The color comparison uses bilinear samples at the base resolution and excludes lighting and lower mip levels.
