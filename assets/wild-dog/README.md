@@ -227,3 +227,21 @@ At LOD0, the average number of nearly white pixels per frame in [the tail shot](
 Run `python3 check_highlights.py tail.mp4 earfur.mp4` in this directory with NumPy and FFmpeg installed. A pixel counts when all three decoded channels are at least 250. Counts cover the entire tail shot or the crop starting at (904, 256) in the ear shot. These are image measurements and include the background. The side-by-side LOD videos have been rescaled and are for visual inspection only.
 
 At LOD1 the tail shot averaged 24 and 39 nearly white pixels in Trot and Listen respectively. At LOD2 the averages were 20 and 143. The lowest-detail tail can still show a sharp highlight on its faceted upper edge. Use [the three-level video](tail-levels.mp4) to compare the difference.
+
+## Optional eye reflections in Godot
+
+[Compare three views](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s plains image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
+
+The GLBs and the default preview work independently of this effect. To try it in a Godot scene, pass a mipmapped landscape texture with sky in its upper half and a material instance unique to this animal. This uses the material’s next pass and adds a transparent draw of the mesh. Disable it for distant shots if fill rate is a concern.
+
+```gdscript
+func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
+    var sheen := ShaderMaterial.new()
+    sheen.shader = preload("res://assets/wild-dog/cornea.gdshader")
+    sheen.set_shader_parameter("habitat", landscape)
+    sheen.set_shader_parameter("atlas_size", Vector2(2048, 2048))
+    sheen.set_shader_parameter("iris", Vector2(110, 73))
+    sheen.set_shader_parameter("radius", 53.0)
+    sheen.set_shader_parameter("forest", false)
+    material.next_pass = sheen
+```
