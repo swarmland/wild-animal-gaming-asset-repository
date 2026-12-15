@@ -40,7 +40,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 39,880 / 16,022 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 43,640 / 17,502 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 0.171 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -123,10 +123,15 @@ The rear cheek now shares the neck’s coat pattern. The chin and cheek carry 1,
 
 ### Eye movement
 
-In Listen, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to 53–55% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in Listen and stayed at zero during Trot at all three LODs. The timing is hand-authored.
+In Listen, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to about 50–52% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in Listen and stayed at zero during Trot at all three LODs. The timing is hand-authored.
 
-[Compare the old and new eyes](eyes.jpg) with the earlier version on the left. [Watch the gaze and blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The camera follows the head so the motion of the iris remains visible.
+[Compare the earlier gaze revisions](eyes.jpg) with the earlier version on the left. [Watch the gaze and blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The camera follows the head so the motion of the iris remains visible.
 
 The two gaze shapes deform the curved front of each eye and keep the rim fixed. In 21 bind-pose samples per direction no affected triangle reversed orientation. The stance test checks that the imported shapes never pull in opposite directions at once. The blink mask measures central iris visibility only. The lid creases and fur still look stylized at this magnification.
+### Eyelid fur
 
-The closed eyelid still has a hard edge in extreme close-up.
+The lids carry 376 short hairs at LOD0 and 148 at LOD1. In Blender all 524 strands intersected the lid mesh at each of 21 blink weights. LOD2 omits the strands. The lower lid blends further into the cheek. The edge of the closed upper lid remains visible in close-up.
+
+[Inspect the lids before and after](lids.jpg). The earlier mesh appears on the left. Watch [the eye movement at all three levels](gaze.mp4) to inspect the moving crease and hair tips.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python check_lid_fur.py` in this directory. The test checks contact with the lid surface across the Blink shape, welded edge counts and UV areas. It cannot tell whether a hair is visible above the surrounding coat.
