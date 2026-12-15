@@ -337,4 +337,17 @@ The controller samples each destination pose when loading the animal. A new requ
 
 Run `godot --headless --path . --script res://assets/tiger/check_reversal.gd`. The test reverses both transitions at four fractions of the step from eight starting phases, at 24 and 60 fps across all three detail levels. Across 384 reversals, the largest difference in average ground speed between the two frames straddling the switch was 2.68% of gait speed, down from about 91%. At the call itself, the ankle’s forward coordinate stayed fixed. This checks the intermediate rig state before the next rendered frame.
 
-The worst cumulative ankle travel during contact after a reversal was 3.48 mm using the 3 mm threshold above. At least one sole remained within 3 mm of the floor on every sampled frame after the reversal. Vertical movement at the leg root reached 78.1 mm in a single 24 fps frame. Rapid switches can still look abrupt.
+The worst cumulative ankle travel during contact after a reversal was 3.48 mm using the 3 mm threshold above. At least one sole remained within 3 mm of the floor on every sampled frame after the reversal.
+
+## Leg movement during rapid restarts
+
+[Watch the former controller on the left and the revised one on the right](joints.mp4). Both recordings run at half speed and show a stop request halfway through the gait, reversed about a tenth of the way through the stop. A foot close to its destination can land first, giving the longer swing time to finish. The knee bends further during the swing.
+
+The same 384 cases in `check_reversal.gd` measure the maximum single-frame change in height of a hip or shoulder and the maximum 3D distance travelled by a knee in the stationary model frame. Each column reports its own worst sample across all legs.
+
+| FPS | Leg root before → after (mm) | Knee before → after (mm) |
+| ---: | ---: | ---: |
+| 24 | 78.1 → 29.0 | 85.0 → 54.6 |
+| 60 | 31.3 → 15.1 | 34.4 → 22.1 |
+
+At least one foot stayed within 3 mm of the ground throughout every sampled restart. These checks measure continuity on level ground. Wildlife footage is still needed to judge natural timing.

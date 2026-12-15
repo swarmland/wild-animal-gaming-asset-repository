@@ -116,6 +116,32 @@ func begin(player: AnimationPlayer, clip: String, rest: bool):
             if minimum(order[i][1])<.003:
                 order.append(order.pop_at(i))
                 break
+    if reversal and not rest and period>=1.:
+        # Leave a long swing free to use the full travel window.
+        var first := 0
+        for i in range(1,3):
+            if endpoints[clip][order[i][1]][1]<.003 and absf(tracks[order[i][1]][2])<absf(tracks[order[first][1]][2]):
+                first = i
+        order.push_front(order.pop_at(first))
+    if reversal and not rest and period<1.:
+        # Stagger two paws to shorten the aerial phase of a restarted trot.
+        var best := INF
+        var early := -1
+        var late := -1
+        for a in soles:
+            for b in soles:
+                if b==a or minimum(b)>.003: continue
+                var cost := absf(tracks[a][2])+absf(tracks[b][2])
+                cost += 1.5*(joint(rig.get_bone_parent(rig.get_bone_parent(b))).origin.x-joint(b).origin.x)
+                if cost<best:
+                    best = cost
+                    early = a
+                    late = b
+        if early>=0:
+            var ranked := order.filter(func(item):return item[1]!=early and item[1]!=late)
+            ranked.push_front([0.,early])
+            ranked.append([0.,late])
+            order = ranked
     # Diagonal pairs share a swing window during the trot. Walk and stalk
     # advance one leg at a time, with an overlap between neighboring swings.
     for rank in order.size():
@@ -156,11 +182,17 @@ func begin(player: AnimationPlayer, clip: String, rest: bool):
                     width = .49
                 elif rank==3:
                     start = .49
-                    width = .51
+                    width = 1.-start
+            elif rank==0:
+                start = 0.
+                width = .75 if from>.12 else .65
+            elif rank==3:
+                start = maxf(start,.20 if from<-.16 else .32)
+                width = 1.-start
             if start<.19:
                 width += start
                 start = 0.
-            if start+width>.81:
+            if start+width>.81 or (dog and not rest and rank in [1,2] and tr[2]>.65*stride):
                 width = 1.-start
             tr.append(true)
             tr.append(start)
@@ -220,7 +252,8 @@ func solve(foot: int, target: Transform3D, lift: float, flex: float):
     var length := upper.origin.distance_to(lower.origin)
     var dx := target.origin.x - upper.origin.x
     var sign_x := 1. if rig.get_bone_name(foot).begins_with("fore") else -1.
-    var bend := flex*(1.-lift)+sign_x*length*.24*lift
+    var curl := .38 if tracks[foot][6] else .24
+    var bend := flex*(1.-lift)+sign_x*length*curl*lift
     target.origin.y += length * .18 * lift
     # The two links have equal length. Construct a triangle around the
     # hip-to-ankle chord and rotate the bones without scaling them.

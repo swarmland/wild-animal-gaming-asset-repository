@@ -30,6 +30,8 @@ func run():
             var floor_min = INF
             var switches = 0
             var unsupported = 0
+            var longest = 0
+            var peak_knee = 0.
             for direction in 2:
                 for phase in 8:
                     for fraction in [.1,.3,.6,.85]:
@@ -46,10 +48,13 @@ func run():
                         var old = contact.joint(head)
                         var last = {}
                         var heights = {}
+                        var knees = {}
+                        var flight = 0
                         var slide = {}
                         for foot in contact.soles:
                             last[foot] = Vector2(contact.joint(foot).origin.x,contact.minimum(foot))
                             slide[foot] = 0.
+                            knees[foot] = contact.joint(contact.rig.get_bone_parent(foot)).origin
                             heights[foot] = contact.joint(contact.rig.get_bone_parent(contact.rig.get_bone_parent(foot))).origin.y
                         contact.begin(player,clips[1-direction],direction==1)
                         peak_head = maxf(peak_head,old.basis.get_rotation_quaternion().angle_to(contact.joint(head).basis.get_rotation_quaternion()))
@@ -67,6 +72,9 @@ func run():
                             frame += 1
                             var support = false
                             for foot in contact.soles:
+                                var knee = contact.joint(contact.rig.get_bone_parent(foot)).origin
+                                peak_knee = maxf(peak_knee,knee.distance_to(knees[foot]))
+                                knees[foot] = knee
                                 var y = contact.joint(contact.rig.get_bone_parent(contact.rig.get_bone_parent(foot))).origin.y
                                 hip_change = maxf(hip_change,absf(y-heights[foot]))
                                 heights[foot] = y
@@ -78,10 +86,12 @@ func run():
                                     slide[foot] += absf(x-last[foot].x)
                                     peak_slide = maxf(peak_slide,slide[foot])
                                 last[foot] = Vector2(x,h)
+                            flight = 0 if support else flight+1
+                            longest = maxi(longest,flight)
                             if not support: unsupported += 1
                         switches += 1
-            print(level," ",fps," fps ",switches," reversals, speed delta % ",100*peak_speed," slide mm ",1000*peak_slide," instant ankle shift mm ",1000*peak_jump," head degrees ",rad_to_deg(peak_head)," minimum mm ",1000*floor_min," first head degrees ",rad_to_deg(first_frame)," hip change mm ",1000*hip_change," unsupported ",unsupported)
-            if switches != 64 or peak_speed > .12 or peak_slide > .010 or peak_jump > .00001 or peak_head > .002 or first_frame > .08 or floor_min < -.00001 or hip_change*fps > 4. or (contact.period >= 1. and unsupported > 0):
+            print(level," ",fps," fps ",switches," reversals, speed delta % ",100*peak_speed," slide mm ",1000*peak_slide," instant ankle shift mm ",1000*peak_jump," head degrees ",rad_to_deg(peak_head)," minimum mm ",1000*floor_min," first head degrees ",rad_to_deg(first_frame)," hip change mm ",1000*hip_change," unsupported ",unsupported," longest s ",float(longest)/fps," knee mm ",peak_knee*1000.)
+            if switches != 64 or peak_speed > .12 or peak_slide > .010 or peak_jump > .00001 or peak_head > .002 or first_frame > .08 or floor_min < -.00001 or hip_change*fps > (1.95 if contact.period < 1. else 1.5) or peak_knee*fps > 3.4 or float(longest)/fps > .13 or (contact.period >= 1. and unsupported > 0):
                 push_error("Interrupted transition outside measured tolerances")
                 quit(1)
                 return
