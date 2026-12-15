@@ -14,11 +14,13 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
+The narrower jaw and rounded nose use a continuous facial texture. Eye and nose roughness vary separately from the coat. The field video closes in during Listen.
+
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints delay the white tip through each swing. Each paw has four modeled toes, and the shoulders sit closer to the ribcage. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 ## Checks and limits
 
-LOD0 / LOD1 / LOD2 contain 23,836 / 10,966 / 3,742 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 31,132 / 13,478 / 3,934 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 2 mm longitudinal drift after adding travel and 0.67 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -34,9 +36,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.19 | 9.334 | 0.035 |
-| 0 | Harsh | 8.15 | 9.262 | 0.03 |
-| 1 | Soft | 8.169 | 9.311 | 0.031 |
-| 1 | Harsh | 8.191 | 9.319 | 0.034 |
-| 2 | Soft | 8.194 | 9.291 | 0.034 |
-| 2 | Harsh | 8.192 | 9.291 | 0.034 |
+| 0 | Soft | 8.151 | 9.166 | 0.147 |
+| 0 | Harsh | 8.061 | 9.112 | 0.138 |
+| 1 | Soft | 8.255 | 8.936 | 0.069 |
+| 1 | Harsh | 8.695 | 8.977 | 0.129 |
+| 2 | Soft | 8.005 | 8.994 | 0.133 |
+| 2 | Harsh | 8.614 | 8.979 | 0.127 |
