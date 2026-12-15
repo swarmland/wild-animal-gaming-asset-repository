@@ -30,6 +30,18 @@ Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. 
 
 Check the cheek texture transition and the ear edges in close-up. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
+### Blink visibility
+
+Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the stationary surfaces during Listen. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The triangle counts are unchanged because some short cheek tufts were removed. Check the lid margins and reflections in close-up.
+
+Run with a rendering display. The test colors the central iris region magenta, renders the animated mesh at three times and counts visible mask pixels in a 160 × 100 sample. It does not evaluate the appearance of the fur or the full eyelid perimeter.
+
+```sh
+for level in 0 1 2; do
+  FAUNA_LOD=$level godot --path . --resolution 480x300 --script res://assets/wild-dog/preview.gd -- --check-blink || exit 1
+done
+```
+
 ### Standing contact
 
 Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading. The shadow mask covered 144 sampled planted positions within two mask pixels per axis.
@@ -56,9 +68,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.337 | 8.581 | 0.073 |
-| 0 | Harsh | 8.313 | 8.523 | 0.068 |
-| 1 | Soft | 8.328 | 8.635 | 0.07 |
-| 1 | Harsh | 8.359 | 8.762 | 0.071 |
-| 2 | Soft | 8.336 | 8.646 | 0.074 |
-| 2 | Harsh | 8.318 | 8.655 | 0.069 |
+| 0 | Soft | 8.342 | 10.087 | 0.069 |
+| 0 | Harsh | 8.336 | 8.7 | 0.07 |
+| 1 | Soft | 8.351 | 9.449 | 0.073 |
+| 1 | Harsh | 8.358 | 8.971 | 0.073 |
+| 2 | Soft | 8.341 | 9.397 | 0.07 |
+| 2 | Harsh | 8.346 | 9.397 | 0.072 |
