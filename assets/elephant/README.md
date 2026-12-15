@@ -48,15 +48,17 @@ done
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
+Each elephant ear now has a separate joint for the outer edge. Its motion trails the root as the ear opens and folds. In 121 samples per clip at each LOD, both edges rotated more than 18° from their starting orientations in EarFan and more than 5° in Walk. The Godot --check-stance test checks the weights, motion and loop endpoints. See the frontal view near 9 seconds in the field recording.
+
 ## Ten-instance playback
 
 Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently animated instances shared the mesh and textures. Each lighting pass used 30 warm-up frames and 60 measured frames with VSync disabled. The final draw count was 10 in each pass. Animation time covers CPU calls to advance all ten players. The GPU counter returned zero and is unavailable. These are frame intervals under ambient and directional light. HDRI and isolated skinning measurements remain open.
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.409 | 14.073 | 0.114 |
-| 0 | Harsh | 8.351 | 9.157 | 0.103 |
-| 1 | Soft | 8.323 | 9.185 | 0.106 |
-| 1 | Harsh | 8.344 | 9.148 | 0.104 |
-| 2 | Soft | 8.304 | 9.144 | 0.107 |
-| 2 | Harsh | 8.336 | 8.869 | 0.108 |
+| 0 | Soft | 8.282 | 12.162 | 0.117 |
+| 0 | Harsh | 8.338 | 9.644 | 0.112 |
+| 1 | Soft | 8.362 | 9.606 | 0.107 |
+| 1 | Harsh | 8.325 | 8.613 | 0.11 |
+| 2 | Soft | 8.338 | 8.78 | 0.108 |
+| 2 | Harsh | 8.331 | 8.463 | 0.118 |

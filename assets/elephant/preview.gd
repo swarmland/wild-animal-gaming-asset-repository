@@ -118,4 +118,45 @@ func check_stance(animal: Node3D) -> void:
                 for bone in feet:
                     low = minf(low, contact.minimum(bone))
     print(SPECIES, " lowest sole during transitions (mm) ", low * 1000.0)
+    if not check_ears(animal):
+        push_error("Ear rig regression")
+        quit(1)
+        return
     quit(0 if worst < 0.001 and is_finite(low) and low >= 0.0 else 1)
+
+# Check that both flexible margins are weighted and follow their own tracks.
+func check_ears(animal: Node3D) -> bool:
+    var source: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
+    var data := source.mesh.surface_get_arrays(0)
+    var skeleton: Skeleton3D = animal.find_children("*", "Skeleton3D")[0]
+    for side in ["-1", "1"]:
+        var joint := skeleton.find_bone("pinna" + side)
+        if joint < 0 or skeleton.get_bone_parent(joint) != skeleton.find_bone("ear" + side):
+            return false
+        var count := 0
+        for bind in source.skin.get_bind_count():
+            if source.skin.get_bind_name(bind) != "pinna" + side and source.skin.get_bind_bone(bind) != joint:
+                continue
+            for i in data[Mesh.ARRAY_BONES].size():
+                if data[Mesh.ARRAY_BONES][i] == bind and data[Mesh.ARRAY_WEIGHTS][i] > 0.5:
+                    count += 1
+        if count == 0:
+            return false
+        for clip in CLIPS:
+            player.play(clip, 0.0)
+            var start := Quaternion.IDENTITY
+            var travel := 0.0
+            for frame in 121:
+                player.seek(player.current_animation_length * frame / 120.0, true)
+                var q := skeleton.get_bone_pose_rotation(joint)
+                if not q.is_finite():
+                    return false
+                if frame == 0:
+                    start = q
+                if frame == 120 and start.angle_to(q) > 0.001:
+                    return false
+                travel = maxf(travel, start.angle_to(q))
+            print(clip, " pinna", side, " weighted vertices ", count, " excursion deg ", rad_to_deg(travel))
+            if travel < 0.05:
+                return false
+    return true
