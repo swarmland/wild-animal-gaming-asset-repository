@@ -20,11 +20,11 @@ The field camera now moves in during EarFan so you can inspect the ear roots, tr
 
 ## Checks and limits
 
-The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins taper and fold with distance from the attachment. Each clip was sampled at 121 poses per LOD in Godot. Trunk vertices stayed at least 139 mm outside the modeled tusk cross-sections at matching longitudinal positions. This radial check does not measure the closest distance between triangles.
+The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins taper and fold with distance from the attachment. Each clip was sampled at 121 poses per LOD in Godot. A Blender triangle overlap check found no tusk intersections with the trunk across those 726 poses.
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 38,056 / 18,366 / 7,640 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 35,188 / 17,086 / 7,276 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 1.83 mm longitudinal drift after adding travel and 0.43 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -41,6 +41,8 @@ for level in 0 1 2; do
   FAUNA_LOD=$level godot --path . --resolution 480x300 --script res://assets/elephant/preview.gd -- --check-blink || exit 1
 done
 ```
+
+The four legs now join the torso at the hips and shoulders. Blender found no intersections between nonadjacent triangles on that connected surface across 360 Godot poses (60 per behavior at each LOD). Separate parts such as the ears, nails and head are outside this check. The tusks now follow a smooth curve and use a separate ivory texture strip. Some skin folds still stretch along the back of the thigh.
 
 ### Standing contact
 
@@ -68,9 +70,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.241 | 13.863 | 0.116 |
-| 0 | Harsh | 8.266 | 10.147 | 0.108 |
-| 1 | Soft | 8.312 | 8.718 | 0.112 |
-| 1 | Harsh | 8.344 | 8.488 | 0.112 |
-| 2 | Soft | 8.316 | 8.56 | 0.115 |
-| 2 | Harsh | 8.329 | 8.461 | 0.114 |
+| 0 | Soft | 8.26 | 14.613 | 0.101 |
+| 0 | Harsh | 8.33 | 8.618 | 0.093 |
+| 1 | Soft | 8.335 | 8.635 | 0.109 |
+| 1 | Harsh | 8.332 | 8.712 | 0.109 |
+| 2 | Soft | 8.34 | 8.625 | 0.114 |
+| 2 | Harsh | 8.317 | 8.613 | 0.114 |
