@@ -24,6 +24,10 @@ A continuous facial texture blends the cheek stripes into the profile. Raised ey
 
 The GLBs now carry a subtle shading tint in COLOR_0. It combines short-range visibility from six poses per clip with shading near the soles. The tint stays fixed as the mesh bends, so transient shadows still need a light source. The Godot preview enables vertex color modulation on import. In the field recording, contact shadows use the lowest skinned sole samples. Across the three LODs, the shadow mask covered all 168 sampled planted positions within two mask pixels per axis.
 
+Two morph targets lift and retract the shoulders during Stalk. In 241 samples per clip per LOD, the peaks fell at 35% and 85% of the stride. Both stayed at zero in LookAround. The timing and amplitude are artistic estimates. The --check-stance test verifies both peaks and loop closure. The torso intersection check now includes shoulder deformation. The new targets leave the paws unchanged.
+
+[Compare the earlier shoulders on the left with the revised shoulders on the right](shoulders.jpg). [Watch one full stride at quarter speed](stride.mp4) with the camera fixed relative to the ground.
+
 A continuous torso texture carries the coat around the chest. The underside of the jaw uses a separate projection, and shoulder markings follow the adjacent flank. LOD0 and LOD1 add 550 and 140 tapered throat tufts respectively. LOD2 relies on the coat texture. Check the shoulder join during travel and the chin from below.
 
 The upper and lower eyelids use a Blink morph target in LookAround at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.25 seconds in the field recording. Timing is an animation choice.

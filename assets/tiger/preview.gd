@@ -196,14 +196,14 @@ func check_head_uv(animal: Node3D) -> bool:
     return count > 0 and widest < 0.04
 
 # Verify the imported animation curves as played by Godot, including both
-# sides of the loop. LOD2 retains head movement and the eyelid track.
+# sides of the loop. LOD2 retains the head, eyelid and shoulder tracks.
 func check_follow_through(animal: Node3D) -> bool:
     var source: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
     var rig: Skeleton3D = animal.find_children("*", "Skeleton3D")[0]
     var joint := rig.find_bone("head")
     var detail := clampi(int(OS.get_environment("FAUNA_LOD")), 0, 2)
     var count := source.get_blend_shape_count()
-    if joint < 0 or count != (1 if detail == 2 else 5):
+    if joint < 0 or count != (3 if detail == 2 else 7):
         return false
     for clip in CLIPS:
         player.play(clip, 0.0)
@@ -211,6 +211,8 @@ func check_follow_through(animal: Node3D) -> bool:
         var initial := PackedFloat32Array()
         var peak := 0.0
         var response := 0.0
+        var shoulders := Vector2.ZERO
+        var peaks := Vector2i.ZERO
         for sample in 241:
             player.seek(player.current_animation_length * sample / 240.0, true)
             var rotation := rig.get_bone_pose_rotation(joint)
@@ -229,8 +231,19 @@ func check_follow_through(animal: Node3D) -> bool:
                     initial.append(weight)
                 elif sample == 240 and absf(weight - initial[i]) > 0.00001:
                     return false
-                if i > 0:
+                if i >= count - 2:
+                    var side := i - count + 2
+                    if weight > shoulders[side]:
+                        shoulders[side] = weight
+                        peaks[side] = sample
+                elif i > 0:
                     response = maxf(response, absf(weight - initial[i]))
+        print(clip, " shoulder maxima ", shoulders, " at steps ", peaks)
+        if clip == CLIPS[0]:
+            if minf(shoulders.x, shoulders.y) < 0.99 or abs(peaks.x - 84) > 2 or abs(peaks.y - 204) > 2:
+                return false
+        elif shoulders.length() > 0.00001:
+            return false
         print(clip, " peak head degrees ", rad_to_deg(peak), " hair weight change ", response)
         if peak < deg_to_rad(12.0 if clip == CLIPS[1] else 1.0):
             return false
