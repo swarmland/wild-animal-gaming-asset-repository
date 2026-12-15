@@ -38,6 +38,12 @@ Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. 
 
 Check the cheek ruff, neck texture changes and lower jaw from oblique angles. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
+### Partial blinks
+
+[Watch the blink at one-eighth speed](blink.mp4). On the left, a sliver of gold iris shows through the upper lid as the eye reopens in LookAround. The revised lid on the right moves farther forward over the cornea. The upper crease still looks angular in close-up.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_blink_path.py` from the repository root with commit 193c07e available. The check tests the front surfaces of both eyes together at 101 blink weights and five gaze positions per level. It counts a pose once if either side intersects. The earlier version had 278, 264 and 249 affected poses at LOD0 through LOD2. The new version had zero at each level. This samples the two surfaces in head space and does not measure fur shading or the outer corners.
+
 ### Blink visibility
 
 Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the curved surfaces during LookAround. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The curved eyes use part of the previous cheek tuft budget. Check the lid margins and reflections in close-up.

@@ -32,7 +32,13 @@ for lod in range(3):
     base=vertex[f].all(1)
     assert np.array_equal(g[:len(f)][~base],f[~base])
     assert (b('POSITION')[g[len(f):],1]<.005).all()
-    moved=(a('POSITION')!=b('POSITION')[:len(vertex)]).any(1)&~vertex
+    # check_blink_path.py separately verifies the upper lid and hair changes.
+    u,w=(a('TEXCOORD_0')*2048).T
+    lid=(u>24)&(u<196)&(w>=138)&(w<168)
+    lid&=np.arange(len(vertex))<=np.flatnonzero(lid)[[828,540,468][lod]-1]
+    lid|=(u<16)&(w>139)&(w<160)
+    assert (a('POSITION')[lid,1]>1.).all()
+    moved=(a('POSITION')!=b('POSITION')[:len(vertex)]).any(1)&~vertex&~lid
     assert moved.sum()==(144 if lod==2 else 0)
     assert (a('POSITION')[moved,1]<.056).all()
     assert np.array_equal(a('POSITION')[moved,1:],b('POSITION')[:len(vertex)][moved,1:])
@@ -59,11 +65,13 @@ for lod in range(3):
         print('64 toe tip angles, median degrees before/after',np.median(values,axis=0))
     for key in old['meshes'][0]['primitives'][0]['attributes']:
         stable=~vertex if key in ('POSITION','NORMAL','TEXCOORD_0') else np.ones_like(vertex)
+        if key in ('POSITION','NORMAL','COLOR_0'):stable &= ~lid
         if key=='POSITION':stable &= ~moved
         assert np.array_equal(a(key)[stable],b(key)[:len(vertex)][stable])
     for target in p['targets']:
         for key,i in target.items():
-            if not np.array_equal(a(i),b(i)[:len(vertex)]):
+            region=~lid if old['meshes'][0]['extras']['targetNames'][p['targets'].index(target)]=='Blink' else np.ones_like(vertex)
+            if not np.array_equal(a(i)[region],b(i)[:len(vertex)][region]):
                 assert old['meshes'][0]['extras']['targetNames'][p['targets'].index(target)].startswith('Load')
                 assert np.array_equal(a(i)[~moved],b(i)[:len(vertex)][~moved])
             added=b(i)[len(vertex):]
