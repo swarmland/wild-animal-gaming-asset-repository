@@ -16,6 +16,10 @@ FAUNA_LOD=0 godot --path . --script res://assets/elephant/preview.gd
 
 The field camera now moves in during EarFan so you can inspect the ear roots, trunk and tusks in motion.
 
+The preview now imports motion at the source rate of 120 Hz. The --check-stance test tracks rigid sole vertices initially within 5 mm of the floor through 273 points per stance on each foot. After adding travel, maximum longitudinal slide was below 0.152 mm across all LODs. A 30 Hz LOD0 control failed the same 0.25 mm test with 1.826 mm of slide. The test assumes a flat surface. The slow-motion clip shows one full stride at quarter speed.
+
+[Watch the fixed-ground stride in slow motion](stride.mp4).
+
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints carry the swing into a strand tuft. The ear roots now flex, and the trunk tip and toenails have modeled relief. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 ## Checks and limits
@@ -32,7 +36,7 @@ The upper and lower eyelids use a Blink morph target in EarFan at all three deta
 
 LOD0 / LOD1 / LOD2 contain 33,112 / 16,342 / 7,276 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
-Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 1.83 mm longitudinal drift after adding travel and 0.43 mm height change across the three LODs. Measurements use joint transforms on flat ground.
+Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 0.152 mm longitudinal drift after adding travel and 0.036 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
 Check the ear fold and trunk attachment in frontal close-ups. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
@@ -56,7 +60,7 @@ The forehead and trunk now form one connected surface. Split texture vertices at
 
 Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading.
 
-Walk feet roll up to 7.9° during swing. The sampled planted soles cleared the floor by 0.72–1.08 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
+Walk feet roll during swing. The sampled planted soles cleared the floor by 0.842–0.886 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
 
 Run this check from the project root in Godot 4.7.2. The test compares foot joint origins to the skeleton rest pose at nine points in the standing clip. It exits with a failure if any displacement reaches 1 mm. It also checks rigid sole vertices against the floor after each of 25 steps of 15 ms, starting from 16 phases in each direction. This covers a 360 ms blend on a level surface. It excludes partially weighted vertices and uneven terrain.
 
