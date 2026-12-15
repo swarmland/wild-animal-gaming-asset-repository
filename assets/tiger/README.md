@@ -32,7 +32,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in LookAround at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.25 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 45,804 / 17,930 / 4,722 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 49,564 / 19,410 / 4,986 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 0.093 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -135,10 +135,15 @@ Run `python3 check_shoulder.py` from this directory with NumPy installed to chec
 
 ### Eye movement
 
-In LookAround, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to 52–55% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in LookAround and stayed at zero during Stalk at all three LODs. The timing is hand-authored.
+In LookAround, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to about 45–52% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in LookAround and stayed at zero during Stalk at all three LODs. The timing is hand-authored.
 
-[Compare the old and new eyes](eyes.jpg) with the earlier version on the left. [Watch the gaze and blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The camera follows the head so the motion of the iris remains visible.
+[Compare the earlier gaze revisions](eyes.jpg) with the earlier version on the left. [Watch the gaze and blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The camera follows the head so the motion of the iris remains visible.
 
 The two gaze shapes deform the curved front of each eye and keep the rim fixed. In 21 bind-pose samples per direction no affected triangle reversed orientation. The stance test checks that the imported shapes never pull in opposite directions at once. The blink mask measures central iris visibility only. The lid creases and fur still look stylized at this magnification.
+### Eyelid fur
 
-The outer corner looks angular in extreme close-up at LOD2.
+The lids carry 376 short hairs at LOD0 and 148 at LOD1. In Blender all 524 strands intersected the lid mesh at each of 21 blink weights. LOD2 omits the strands. The coarse tiger eyelids now meet before the eye surface disappears into the cheek. The pale wedge is reduced, though the corner still looks angular in close-up.
+
+[Inspect the lids before and after](lids.jpg). [Check the corners at LOD2](corners.jpg). The earlier mesh appears on the left. Watch [the eye movement at all three levels](gaze.mp4) to inspect the moving crease and hair tips.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python check_lid_fur.py` in this directory. The test checks contact with the lid surface across the Blink shape, welded edge counts and UV areas. It cannot tell whether a hair is visible above the surrounding coat.
