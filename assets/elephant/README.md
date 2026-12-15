@@ -14,6 +14,8 @@ FAUNA_LOD=0 godot --path . --script res://assets/elephant/preview.gd
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
+The field camera now moves in during EarFan so you can inspect the ear roots, trunk and tusks in motion. The elephant mesh and animation are unchanged in this revision.
+
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints carry the swing into a strand tuft. The ear roots now flex, and the trunk tip and toenails have modeled relief. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 ## Checks and limits
@@ -34,9 +36,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.091 | 9.238 | 0.031 |
-| 0 | Harsh | 8.103 | 9.233 | 0.031 |
-| 1 | Soft | 8.107 | 9.273 | 0.035 |
-| 1 | Harsh | 8.06 | 9.196 | 0.031 |
-| 2 | Soft | 8.078 | 9.234 | 0.031 |
-| 2 | Harsh | 8.07 | 9.209 | 0.031 |
+| 0 | Soft | 8.255 | 9.123 | 0.059 |
+| 0 | Harsh | 8.179 | 9.046 | 0.192 |
+| 1 | Soft | 8.089 | 9.241 | 0.203 |
+| 1 | Harsh | 8.336 | 9.116 | 0.177 |
+| 2 | Soft | 8.055 | 9.129 | 0.188 |
+| 2 | Harsh | 8.14 | 9.095 | 0.186 |
