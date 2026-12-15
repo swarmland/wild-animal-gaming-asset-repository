@@ -284,16 +284,24 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 ## Optional short coat in Godot
 
+Pass `--coat` after the preview's `--` separator. In Wildlife Naturalist the coat starts enabled and G toggles it. The same five passes now sweep fur over the cheeks toward the neck, tapering around the eyes and nose. The GLBs are unchanged.
+
+[Compare the previous coat on the left with the cheek fur on the right](face-coat.mp4) or [watch LOD0 through LOD2 side by side](face-levels.mp4). Each 30 fps film shows 54 frames of Stalk followed by 96 of LookAround. The camera follows the head. Some lower cheek bristles still look dark in profile and stripe edges soften in front view.
+
+Run `python3 check_face_coat.py` with NumPy and FFmpeg to compare the synchronized halves at half resolution. The largest frame-to-frame change in the average brightness difference was 0.11 grayscale units in Stalk and 0.34 in LookAround on a 0–255 scale. The average cannot rule out flicker in individual hairs.
+
+### Earlier back and shoulder comparison
+
 [Compare the plain material on the left and guard hairs on the right](guard-hairs.mp4). [Inspect the effect across LOD0, LOD1 and LOD2](coat-levels.mp4). Each shot lasts 96 frames at 30 fps. The first shot slows Stalk to make the shoulder motion easier to see. The second plays LookAround at its original speed.
 
 The optional Godot guard hair effect uses five transparent passes over the skinned back and shoulders. Each Stalk and LookAround comparison covers one cycle per behavior. In the LOD0 comparison the largest frame-to-frame change in the effect’s mean luma contribution was below 0.3/255 in a fixed crop. Local shimmer and native GPU cost remain unmeasured. The crop spans 960 × 480 pixels starting at (240, 96) in the 1440 × 900 frames. The comparison averages grayscale differences after reducing the crop to half size. This can hide changes in individual strands.
 
 The shader follows the existing skin weights and blend shapes. It uses the dorsal part of the supplied texture atlas and sweeps the layers toward the tail. The five extra draws use the whole surface, with a mask restricting the visible effect. The earlier performance numbers do not include this option. The GLBs work independently of it.
 
-To enable the effect in preview.gd, insert this line once after setting the vertex color flags on the animal’s own material. If using the reflection pass, attach that first. For a shared material, apply this once per material, outside the instance loop.
+For a custom scene, insert this line once after setting the vertex color flags on the animal’s own material. If using the reflection pass, attach that first. For a shared material, apply this once per material, outside the instance loop.
 
 ```gdscript
-    preload("res://assets/tiger/mantle.gd").attach(material, SPECIES == "wild-dog")
+    preload("res://assets/tiger/mantle.gd").attach(material, false)
 ```
 
 ### Tail base and outer thigh coat
