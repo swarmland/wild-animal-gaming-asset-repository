@@ -243,3 +243,21 @@ poses=$(mktemp -d)
 godot --headless --path . --script assets/tiger/sample_throat.gd -- "$poses" --paws
 blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_paw_load.py -- "$poses"
 ```
+
+## Optional eye reflections in Godot
+
+[Compare three views](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s forest image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
+
+The GLBs and the default preview work independently of this effect. To try it in a Godot scene, pass a mipmapped landscape texture with sky in its upper half and a material instance unique to this animal. This uses the material’s next pass and adds a transparent draw of the mesh. Disable it for distant shots if fill rate is a concern.
+
+```gdscript
+func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
+    var sheen := ShaderMaterial.new()
+    sheen.shader = preload("res://assets/tiger/cornea.gdshader")
+    sheen.set_shader_parameter("habitat", landscape)
+    sheen.set_shader_parameter("atlas_size", Vector2(2048, 2048))
+    sheen.set_shader_parameter("iris", Vector2(110, 73))
+    sheen.set_shader_parameter("radius", 56.0)
+    sheen.set_shader_parameter("forest", true)
+    material.next_pass = sheen
+```
