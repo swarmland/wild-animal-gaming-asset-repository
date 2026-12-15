@@ -46,7 +46,9 @@ for level in 0 1 2; do
 done
 ```
 
-The legs now share the torso surface at the shoulders and hips. A Blender triangle intersection test using 60 Godot poses per clip per LOD found no intersections between nonadjacent triangles in this surface across 360 poses. It excludes separate parts such as the head, tail and toes. Some stripes still stretch around the thigh during Stalk.
+The legs now share the torso surface at the shoulders and hips. A Blender triangle intersection test using 60 Godot poses per clip per LOD found no intersections between nonadjacent triangles in this surface across 360 poses. It excludes separate parts such as the head, tail and toes.
+
+The hindquarter texture now follows the flank into the upper leg. Only UV coordinates changed in the GLBs. On 312 affected outward-facing LOD0 triangles in the bind pose, the 99th percentile ratio of maximum to minimum texture scale fell from 55.3 to 10.2. This measures local texture distortion. Some compression remains at the inner thigh during Stalk.
 
 The whisker pads project above the jaw crease. Each side carries 17 curved whiskers and 218 short chin tufts at LOD0, with 8 whiskers and 70 chin tufts at LOD1. Blender found no self-intersections between nonadjacent triangles on the main head surface at any LOD. Every modeled whisker intersects the muzzle at rest. LOD2 omits the modeled whiskers. Four head angles per LOD and the blink masks were checked in the Godot 4.7.2 Web export using headless Chrome. Fine strands can shimmer in motion.
 
