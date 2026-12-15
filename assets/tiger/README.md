@@ -14,11 +14,11 @@ FAUNA_LOD=0 godot --path . --script res://assets/tiger/preview.gd
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
-[Watch the moving-ground field recording](field.mp4). The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
+[Watch the moving-ground field recording](field.mp4). Five additional tail joints delay the tip through each swing. Broader forelegs support the chest, and each paw now has four modeled toes. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 ## Checks and limits
 
-LOD0 / LOD1 / LOD2 contain 27,460 / 11,534 / 3,318 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 29,156 / 12,750 / 4,054 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 3.31 mm longitudinal drift after adding travel and 0.76 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -34,9 +34,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 3.139 | 5.45 | 0.053 |
-| 0 | Harsh | 8.325 | 8.881 | 0.097 |
-| 1 | Soft | 5.105 | 11.44 | 0.079 |
-| 1 | Harsh | 2.533 | 8.02 | 0.078 |
-| 2 | Soft | 3.209 | 15.142 | 0.06 |
-| 2 | Harsh | 5.539 | 15.636 | 0.073 |
+| 0 | Soft | 8.041 | 9.171 | 0.022 |
+| 0 | Harsh | 8.083 | 9.222 | 0.026 |
+| 1 | Soft | 8.078 | 9.217 | 0.024 |
+| 1 | Harsh | 8.059 | 9.192 | 0.024 |
+| 2 | Soft | 8.121 | 9.261 | 0.028 |
+| 2 | Harsh | 8.146 | 9.254 | 0.03 |
