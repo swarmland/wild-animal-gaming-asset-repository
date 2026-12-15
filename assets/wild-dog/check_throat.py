@@ -41,13 +41,39 @@ for lod, count in enumerate([550, 150, 0]):
     leg = {}
     for i in np.flatnonzero(pix[:,0] < 1350):
         leg.setdefault(index[i], i)
-    diff=[]
+    # Compare the entire shared chest edge, including points between the
+    # vertices where a small spot can be repeated on the adjoining leg.
+    pair = {}
     for i in np.flatnonzero((pix[:,0]>1540)&(v[:,0]>.24)&(v[:,0]<.55)&(v[:,1]<.61)):
         k = leg.get(index[i])
         if k is not None:
-            x,y=pix[[i,k]].astype(int).T
-            a,b=image[y,x]
-            diff.append(np.abs(a-b).mean())
+            pair[i]=k
+    adjacent = faces[np.isin(faces, list(pair)).sum(1) >= 2]
+    lines = sorted({tuple(sorted((a, b))) for tri in adjacent
+                    for a, b in zip(tri, np.roll(tri, -1)) if a in pair and b in pair})
+    leg_lines = np.array([[pair[a], pair[b]] for a, b in lines])
+    edges = {tuple(edge) for edge in np.sort(np.stack(
+        [faces, np.roll(faces, -1, axis=1)], axis=2).reshape(-1, 2))}
+    assert all(tuple(edge) in edges for edge in np.sort(leg_lines))
+
+    def samples_at(lines):
+        t = np.linspace(0, 1, 33)[None, :, None]
+        xy = pix[lines[:, 0], None]*(1-t) + pix[lines[:, 1], None]*t - .5
+        i, j = np.floor(xy).astype(int).transpose(2, 0, 1)
+        u, vf = np.moveaxis(xy % 1, 2, 0)[..., None]
+        top = (1-u)*image[j, i] + u*image[j, i+1]
+        bottom = (1-u)*image[j+1, i] + u*image[j+1, i+1]
+        return top*(1-vf) + bottom*vf
+
+    errors = np.abs(samples_at(np.array(lines)) - samples_at(leg_lines)).mean(2)
+    print(len(lines), 'chest edges, mean and maximum absolute RGB difference',
+          round(errors.mean(), 2), round(errors.max(), 2))
+    assert len(lines) == [20, 12, 5][lod] and errors.mean() < 7 and errors.max() < 48
+    diff = []
+    for i, k in pair.items():
+        x, y = pix[[i,k]].astype(int).T
+        a, b = image[y,x]
+        diff.append(np.abs(a-b).mean())
     print(len(diff),'split points, mean absolute RGB difference',round(np.mean(diff),2))
 
     assert len(diff) == [22,14,7][lod] and np.mean(diff) < 10

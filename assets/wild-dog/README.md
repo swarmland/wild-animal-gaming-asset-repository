@@ -166,7 +166,7 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 The short throat tufts take their position, color and skin weights from the finished torso triangles. Their illumination comes from the exposed coat. The pale breast marking continues onto the forelegs. Its shape is an artistic choice. LOD2 uses the texture alone, and the transition under the dark chin is still visible in close-up.
 
-All 550 throat tufts at LOD0 and 150 at LOD1 intersected the animated torso or upper forelegs in 60 samples of each behavior. Mean absolute RGB difference at the chest seam fell from 49.47 to 3.62 at LOD0, 37.17 to 3.55 at LOD1 and 42.29 to 4.29 at LOD2 on a 0–255 scale. That throat update preserved triangle counts.
+All 550 throat tufts at LOD0 and 150 at LOD1 intersected the animated torso or upper forelegs in 60 samples of each behavior. The current mean absolute RGB differences at shared chest vertices are 5.11, 5.26 and 6.33 at LOD0, LOD1 and LOD2 respectively on a 0–255 scale. That throat update preserved triangle counts.
 
 In 923219a, 182–194 tuft centerlines missed per pose at LOD0 and 52–58 at LOD1. A miss can mean a buried or detached tuft. The checker casts rays from tuft roots to tips against the animated body. It compares nearest base color texels at 22, 14 and 7 shared chest positions with different UVs, before lighting. These measurements cover the sampled points and poses.
 
@@ -297,3 +297,11 @@ The revision moved 448, 176 and 50 texture coordinates respectively. Every trian
 Each percentile pools the selected triangles over 60 Godot poses per clip. The selection uses the upper foreleg texture region and the bind position bounds in check_shoulder.py. Some triangles still stretch more, with a peak ratio of 21.85 during Trot at LOD1. To reproduce the current measurements, generate poses as in Breathing above, then run `python3 assets/wild-dog/check_shoulder.py -- "$poses"`.
 
 The posterior shoulder seam check in check_throat.py compares the base color texels at paired UVs sharing a 3D position. Mean absolute differences on a 0–255 scale dropped from 9.50 to 5.78 at 24 LOD0 points, 5.69 to 3.38 at 15 LOD1 points and 5.92 to 4.62 at 8 LOD2 points. The check samples the stored texture before lighting or filtering.
+
+## Front view of the chest
+
+[Compare the previous coat above with the revision below](chest.mp4). The columns show LOD0, LOD1 and LOD2 from left to right. The comparison plays the front portion of Listen at one third speed. See [both behaviors at normal speed](throat-levels.mp4).
+
+In c3e5887 the forelegs sampled a dark spot on the same texture patch. Repeating it across tightly bent triangles left dark wedges between the legs. The shared patch now has pale directional fur, with separate markings higher on the neck. Only the color, roughness and normal maps changed in the GLBs. At LOD2 the lower chest still has a pointed outline.
+
+The updated check_throat.py also samples 33 positions along each shared edge using bilinear filtering. Across 20, 12 and 5 edges respectively, mean absolute RGB differences changed from 3.49 to 4.11, 4.25 to 5.24 and 6.37 to 5.63. The fine fur increases the average difference slightly at the two higher levels. These checks quantify color continuity across the seam. The video shows the change inside each patch.
