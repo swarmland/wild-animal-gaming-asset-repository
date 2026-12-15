@@ -80,7 +80,11 @@ The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear
 
 ### Lower trunk
 
-[Compare the previous folds on the left with the new hide on the right](shaft.jpg). Both columns show the same phases and camera angles relative to the tip.
+[Compare the previous folds on the left with the new hide on the right](shaft.jpg). [Watch both versions in motion](folds.mp4). The first 4.8 seconds track the middle of the trunk. The second half follows the tip through the same Walk and EarFan loops. Each view pairs the previous draft on the left with the revision on the right.
+
+Shorter crosswise creases and branching grooves interrupt the repeated rings. The three embedded images changed in this revision. Geometry, joint weights and animation data remain identical to 40db568. The two edges of the texture wrap share the same surface normals and skin weights.
+
+Run `python3 assets/elephant/check_folds.py` with NumPy and FFmpeg. It compares 73, 41 and 17 pairs of seam vertices respectively and checks matching eight-texel strips in all three maps. On the unwrapped shaft, it subtracts each column’s mean brightness and divides the standard deviation of row averages by the standard deviation of the whole patch. Strong bands that run all the way around the shaft increase this ratio. It fell from 0.420 to 0.344 while overall contrast rose from 16.11 to 16.69 on the 8-bit scale. This is a texture diagnostic. It cannot establish whether the folds match real skin.
 
 The earlier shaft revision added a continuous cylindrical hide texture and six repositioned joints. Peak extension between adjacent shaft ring centers during EarFan fell from 8.07% to 1.37% at LOD0, 7.51% to 0.92% at LOD1 and 7.15% to 0.71% at LOD2 compared with b9f110c. Across 1,728 Godot samples at 120 Hz, the joined head and trunk had no self-intersections between nonadjacent triangles and the free shaft cleared both tusks. The draft checker excludes transitions.
 
