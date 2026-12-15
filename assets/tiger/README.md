@@ -30,7 +30,7 @@ The upper and lower eyelids use a Blink morph target in LookAround at all three 
 
 LOD0 / LOD1 / LOD2 contain 45,804 / 17,930 / 4,722 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
-Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 3.31 mm longitudinal drift after adding travel and 0.76 mm height change across the three LODs. Measurements use joint transforms on flat ground.
+Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 0.093 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
 Check the cheek ruff, neck texture changes and lower jaw from oblique angles. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
@@ -56,7 +56,11 @@ The whisker pads project above the jaw crease. Each side carries 17 curved whisk
 
 Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading.
 
-Stalk paws flex up to 24.5° during swing. The sampled planted soles cleared the floor by 0.79–1.54 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
+The toes now taper into the paw and carry coat color across the knuckles. The preview imports at 120 Hz to retain the Stalk keys. With 289 samples per paw per LOD, --check-stance measured at most 0.093 mm of longitudinal slide on rigid sole points initially within 5 mm of the floor, after adding travel. A 30 Hz control at LOD0 failed the same check at 3.236 mm. The toes remain separate overlapping surfaces and look faceted at close range.
+
+[Compare the earlier and revised paws](paws.jpg) from left to right. The test fails at 0.25 mm of slide, at 2 mm of planted clearance or on floor penetration.
+
+Stalk paws flex during swing. The sampled planted soles cleared the floor by 0.846–0.892 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
 
 Run this check from the project root in Godot 4.7.2. The test compares foot joint origins to the skeleton rest pose at nine points in the standing clip. It exits with a failure if any displacement reaches 1 mm. It also checks rigid sole vertices against the floor after each of 25 steps of 15 ms, starting from 16 phases in each direction. This covers a 360 ms blend on a level surface. It excludes partially weighted vertices and uneven terrain.
 

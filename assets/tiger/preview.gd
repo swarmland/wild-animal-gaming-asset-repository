@@ -23,7 +23,7 @@ func setup():
         quit(1)
         return
     # Preserve constant foot tracks when transitioning to the standing pose.
-    var animal := doc.generate_scene(state, 30.0, false, false)
+    var animal := doc.generate_scene(state, 120.0, false, false)
     root.add_child(animal)
     # Runtime imports need explicit vertex color modulation for the baked shading.
     var hide: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
@@ -83,6 +83,34 @@ func _process(delta):
 
 # Compare against the rig rest pose. Removing constant glTF tracks can
 # leave a foot in its previous stride pose after switching to the idle clip.
+# Compare the same sole vertices through stance in a traveling frame.
+func check_planted_paws(rig: Skeleton3D) -> bool:
+    var phases := {"fore-1foot": 0.0, "fore1foot": 0.5, "hind-1foot": 0.25, "hind1foot": 0.75}
+    var slide := 0.0
+    var low := INF
+    var high := -INF
+    player.play(CLIPS[0], 0.0)
+    for foot in phases:
+        var bone := rig.find_bone(foot)
+        var points: PackedVector3Array = contact.soles[bone]
+        var initial := PackedVector3Array()
+        for step in 289:
+            var phase := step / 400.0
+            player.seek(player.current_animation_length * fposmod(phase - phases[foot], 1.0), true)
+            rig.force_update_all_bone_transforms()
+            var current := (rig.global_transform * rig.get_bone_global_pose(bone)) * points
+            if step == 0:
+                initial = current
+            var bottom := INF
+            for k in current.size():
+                bottom = minf(bottom, current[k].y)
+                if initial[k].y < 0.005:
+                    slide = maxf(slide, absf(current[k].x + 0.96 * phase - initial[k].x))
+            low = minf(low, bottom)
+            high = maxf(high, bottom)
+    print("Stalk sole slide, min and max clearance (mm) ", Vector3(slide, low, high) * 1000.0)
+    return low >= 0.0 and high < 0.002 and slide < 0.00025
+
 func check_stance(animal: Node3D) -> void:
     var skeleton: Skeleton3D = animal.find_children("*", "Skeleton3D")[0]
     var feet := []
@@ -132,6 +160,10 @@ func check_stance(animal: Node3D) -> void:
                 for bone in feet:
                     low = minf(low, contact.minimum(bone))
     print(SPECIES, " lowest sole during transitions (mm) ", low * 1000.0)
+    if not check_planted_paws(skeleton):
+        push_error("Stalk sole contact regression")
+        quit(1)
+        return
     if not check_follow_through(animal):
         push_error("Head or hair animation regression")
         quit(1)
