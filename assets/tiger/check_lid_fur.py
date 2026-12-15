@@ -34,6 +34,38 @@ for path in sorted(Path(__file__).parent.glob('*-lod?.glb')):
     hair=(u<16)&(w>139)&(w<160)
     lid=(u>24)&(u<196)&(w>=138)&(w<168)
     change=read(prim['targets'][0]['POSITION'],3)
+    dog=path.name.startswith('wild-dog')
+    center=.0778 if dog else .084
+    radius=.019 if dog else .021
+    for side in [-1,1]:
+        elevations=[]
+        for sign in [-1,1]:
+            mask=lid & (abs(w-166)<.05) & (v[:,2]*side>0) & (sign*change[:,1]>0)
+            t=(v[mask,2]-side*center)/radius
+            order=t.argsort()
+            assert min(t)<-1 and max(t)>1
+            elevations.append(np.interp([-.95,.95],t[order],v[mask,1][order]))
+        mm=1000*np.abs(elevations[1]-elevations[0])
+        print('margin separation in mm',side,mm)
+        assert mm.max()<.12
+    # Near the rim, a central iris mask alone cannot detect exposure.
+    # Trace from the center of each eye triangle toward six camera positions.
+    from mathutils import Vector
+    target=(u<210)&(w<135)&(v[:,0]>(.65 if dog else .9))
+    lens=target[faces].all(1)
+    assert lens.sum()==[1000,496,192 if dog else 312][lod],lens.sum()
+    for amount in [0.,1.]:
+        points=v+amount*change
+        solid=BVHTree.FromPolygons(points.tolist(),faces[~lens].tolist(),all_triangles=True)
+        visible=[]
+        samples=points[faces[lens]].mean(1)
+        for side in [-1,1]:
+            eye=samples[side*samples[:,2]>0]
+            for angle in [0.,.65,1.18]:
+                ray=Vector((np.cos(angle),.02,side*np.sin(angle))).normalized()
+                visible.append(sum(solid.ray_cast(Vector(xyz),ray,.15)[0] is None for xyz in eye))
+        print('visible eye triangle centers',amount,visible)
+        assert min(visible)>0 if amount==0 else max(visible)==0
     count=[376,148,0][lod]
     strands=faces[hair[faces].all(1)]
     skin=faces[lid[faces].all(1)]
