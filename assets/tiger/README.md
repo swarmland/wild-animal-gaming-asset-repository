@@ -122,3 +122,13 @@ Run `python3 check_crown.py` with NumPy from this directory to check the cap UVs
 ### Ground contact in the recordings
 
 The tiger’s shadow now follows the shoulder motion and stays sharp under planted paws. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
+
+## Shoulder stripes
+
+[Compare the previous shoulders on the left with the revised shoulders on the right](stripes.jpg). The top two views show Stalk from opposite sides. The bottom row shows LookAround.
+
+Only the texture coordinates changed in the three GLBs. I measured directional stretch on the outer shoulders in 60 skinned poses per loop per LOD. In Stalk the 95th percentile fell from 17.51 to 5.20 at LOD0, 24.76 to 4.11 at LOD1 and 19.36 to 5.68 at LOD2. In LookAround it fell from 15.52 to 4.53, 20.84 to 3.38 and 18.15 to 5.49. The stripe behind the shoulder still bends sharply at some angles.
+
+The ratio compares the greatest and least texture scale on a triangle. A value of 1 means equal scale in all directions. The animated measurements include the two shoulder morphs and pool the same 721, 340 or 128 triangles across the sampled poses. No triangle changed texture orientation relative to 32cbbe6.
+
+Run `python3 check_shoulder.py` from this directory with NumPy installed to check the same region in the bind pose. That separate check measures the undeformed mesh and uses the triangle counts and layout of these three exports.
