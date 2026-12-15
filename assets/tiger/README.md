@@ -32,7 +32,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in LookAround at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.25 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 49,564 / 19,410 / 4,986 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 49,564 / 19,410 / 4,996 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 0.093 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -351,3 +351,17 @@ The same 384 cases in `check_reversal.gd` measure the maximum single-frame chang
 | 60 | 31.3 → 15.1 | 34.4 → 22.1 |
 
 At least one foot stayed within 3 mm of the ground throughout every sampled restart. These checks measure continuity on level ground. Wildlife footage is still needed to judge natural timing.
+
+## Nose profile
+
+[Compare the previous tiger on the left with the new one on the right](nose.mp4) or [see LOD0 through LOD2 side by side](nose-levels.mp4). The camera follows the head through Stalk and circles the muzzle during LookAround. The rims project above recessed nostrils. A fine grain across the pink skin changes the reflected highlights. The recesses end at a closed surface. LOD2 adds five vertices and ten triangles across the nose and still shows facets at close range.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_planum.py` from the repository root. It checks the welded edges, UV area, head intersections and whisker attachment in the bind pose. It also measures the deepest point relative to a straight line across each vertical profile from 943 to 982 mm above ground. Six profiles cover both sides at 26, 30 and 34 mm from the midline.
+
+| Detail | Previous depth at 30 mm, both sides | Revised depth at 30 mm, both sides |
+| --- | --- | --- |
+| LOD0 | 0.00 / 0.05 mm | 11.60 / 11.59 mm |
+| LOD1 | 0.00 / 0.00 mm | 9.39 / 8.29 mm |
+| LOD2 | 0.20 / 0.00 mm | 6.34 / 6.71 mm |
+
+Depth here describes the mesh profile. It has not been calibrated against a live tiger.
