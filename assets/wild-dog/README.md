@@ -151,3 +151,21 @@ poses=$(mktemp -d)
 godot --headless --path . --script assets/wild-dog/sample_tail.gd -- "$poses"
 blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_tail.py -- "$poses"
 ```
+
+### Throat fur and chest markings
+
+[Compare the old and new fur](throat.jpg) with the earlier model on the left. [Watch the chest in motion](throat.mp4) or [compare all three detail levels](throat-levels.mp4) from highest to lowest. Trot runs for 0.8 seconds and Listen for 3.2 seconds.
+
+The short throat tufts take their position, color and skin weights from the finished torso triangles. Their illumination comes from the exposed coat. The pale breast marking continues onto the forelegs. Its shape is an artistic choice. LOD2 uses the texture alone, and the transition under the dark chin is still visible in close-up.
+
+All 550 throat tufts at LOD0 and 150 at LOD1 intersected the animated torso or upper forelegs in 60 samples of each behavior. Mean absolute RGB difference at the chest seam fell from 49.47 to 3.62 at LOD0, 37.17 to 3.55 at LOD1 and 42.29 to 4.29 at LOD2 on a 0–255 scale. Triangle counts are unchanged.
+
+In 923219a, 182–194 tuft centerlines missed per pose at LOD0 and 52–58 at LOD1. A miss can mean a buried or detached tuft. The checker casts rays from tuft roots to tips against the animated body. It compares nearest base color texels at 22, 14 and 7 shared chest positions with different UVs, before lighting. These measurements cover the sampled points and poses.
+
+Run from the repository root with FFmpeg on the search path. The sample file includes the GLB hash, skin transforms and blend shape weights.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_throat.py -- "$poses"
+```
