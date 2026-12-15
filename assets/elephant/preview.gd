@@ -7,6 +7,7 @@ const CENTER = Vector3(0.5, 1.62, 0)
 var camera: Camera3D
 var player: AnimationPlayer
 var contact
+var checking := false
 var elapsed := 0.0
 
 func _initialize():
@@ -49,6 +50,10 @@ func setup():
         light.rotation_degrees = Vector3(-37, angle, 0)
         light.light_energy = 1.7 if angle == 35 else 0.85
         root.add_child(light)
+    if "--check-blink" in OS.get_cmdline_user_args():
+        checking = true
+        await check_blink(animal)
+        return
     show_pose(0.0)
 
 func show_pose(seconds: float, delta := 0.0):
@@ -62,7 +67,7 @@ func show_pose(seconds: float, delta := 0.0):
     camera.look_at_from_position(camera.position, CENTER)
 
 func _process(delta):
-    if player and camera:
+    if player and camera and not checking:
         elapsed += delta
         show_pose(elapsed, delta)
     return false
@@ -160,3 +165,50 @@ func check_ears(animal: Node3D) -> bool:
             if travel < 0.05:
                 return false
     return true
+
+# Render a mask of the central iris region using the actual skinned mesh.
+# A visible iris before and after closure prevents an empty render passing.
+func check_blink(animal: Node3D) -> void:
+    if DisplayServer.get_name() == "headless":
+        push_error("Use a rendering display for --check-blink")
+        quit(1)
+        return
+    var source: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
+    var rig: Skeleton3D = animal.find_children("*", "Skeleton3D")[0]
+    var head := rig.find_bone("head")
+    var mask := ShaderMaterial.new()
+    mask.shader = Shader.new()
+    mask.shader.code = """shader_type spatial;
+render_mode unshaded;
+void fragment() {
+    float radius = length(UV * vec2(1536., 1024.) - vec2(122., 74.));
+    ALBEDO = radius < 36.0 ? vec3(1., 0., 1.) : vec3(0.);
+}"""
+    source.material_override = mask
+    camera.size = 0.31
+    player.play(CLIPS[1])
+    var failures := 0
+    for side in [-1.0, 1.0]:
+        var eye := Vector3(1.89, 2.556, 0.57 * side)
+        for angle in [0.42, 1.05, 1.57]:
+            var counts := []
+            for phase in [-0.15, 0.0, 0.26]:
+                player.seek(2.16 + phase, true)
+                var transform := rig.global_transform * rig.get_bone_global_pose(head)
+                var center := transform * rig.get_bone_global_rest(head).affine_inverse() * rig.to_local(eye)
+                camera.look_at_from_position(center + Vector3(cos(angle), 0.02, sin(angle)*side), center)
+                await RenderingServer.frame_post_draw
+                var frame := root.get_texture().get_image()
+                frame.resize(160, 100, Image.INTERPOLATE_NEAREST)
+                var hits := 0
+                for x in range(30, 130):
+                    for y in range(15, 85):
+                        var pixel := frame.get_pixel(x, y)
+                        if pixel.r > 0.8 and pixel.b > 0.8 and pixel.g < 0.2:
+                            hits += 1
+                counts.append(hits)
+            print(SPECIES, " side ", side, " angle ", angle, " iris samples ", counts)
+            if counts[0] < 20 or counts[1] != 0 or counts[2] < 20:
+                failures += 1
+    print("Blink failures ", failures)
+    quit(0 if failures == 0 else 1)

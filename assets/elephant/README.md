@@ -30,6 +30,18 @@ Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. 
 
 Check the ear fold and trunk attachment in frontal close-ups. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
+### Blink visibility
+
+[Watch the eye close-up](eye.mp4) through one full EarFan cycle at LOD0. Each eye has a curved surface with a brown iris and a light-dependent reflection. The eyelids move over it during EarFan. The forehead and cheek share a continuous texture. All 18 rendered views across both eyes, three angles and three LODs showed the central iris before and after the blink and hid it at peak closure. The trunk attachment is still visible in close-up.
+
+Use a rendering display for this test. It counts pixels in a mask of the central iris 150 ms before the peak, at 2.16 seconds and 260 ms afterward. It does not assess the full eyelid perimeter.
+
+```sh
+for level in 0 1 2; do
+  FAUNA_LOD=$level godot --path . --resolution 480x300 --script res://assets/elephant/preview.gd -- --check-blink || exit 1
+done
+```
+
 ### Standing contact
 
 Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading. The shadow mask covered 168 sampled planted positions within two mask pixels per axis.
@@ -56,9 +68,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.282 | 12.162 | 0.117 |
-| 0 | Harsh | 8.338 | 9.644 | 0.112 |
-| 1 | Soft | 8.362 | 9.606 | 0.107 |
-| 1 | Harsh | 8.325 | 8.613 | 0.11 |
-| 2 | Soft | 8.338 | 8.78 | 0.108 |
-| 2 | Harsh | 8.331 | 8.463 | 0.118 |
+| 0 | Soft | 8.241 | 13.863 | 0.116 |
+| 0 | Harsh | 8.266 | 10.147 | 0.108 |
+| 1 | Soft | 8.312 | 8.718 | 0.112 |
+| 1 | Harsh | 8.344 | 8.488 | 0.112 |
+| 2 | Soft | 8.316 | 8.56 | 0.115 |
+| 2 | Harsh | 8.329 | 8.461 | 0.114 |
