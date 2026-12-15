@@ -242,3 +242,9 @@ Run `python3 check_tail_skin.py` in this directory with NumPy and FFmpeg. It pai
 Run `python3 check_ear_uv.py` here with NumPy. For each ear triangle whose center is below 2.06 m in the bind pose, the script measures the lowest color texture density across all directions on that triangle. The median increased from 58.0–58.5 to 89.4–93.2 texels per meter across the six ears. This measures texture coverage before filtering. The test also checks that other surfaces stay outside the two reserved regions.
 
 The ear clearance test above passed at 192 Walk and 384 EarFan poses per level. Each ear remained attached to the head and clear of the torso. No nonadjacent faces of the same ear intersected in those samples. The animation tracks match 7efdc96.
+
+## Lighting in the recordings
+
+[Compare the previous field lighting on the left and the new lighting on the right](lighting.mp4). Both views use the same geometry and animation. The [studio turntable](turntable.mp4) uses the revised preview script. Both setups use Reinhardt tone mapping and a weak diffuse light from below. The studio has neutral lights and the field uses a warmer sun. These are renderer settings. The GLBs are unchanged.
+
+For the field comparison, Godot 4.7.2 Web rendered six moving and six resting views per detail level. A matching magenta background pass isolated the animal, excluding a narrow border. Across 14,897,291 sampled pixels in 36 lossless frames, the number with at least one RGB channel at 255 fell from 481,883 to zero. Pixels with luma below 8 on a 0–255 scale changed from 1,604 to 1,378. These counts apply to the sampled field views before video compression. They do not measure the studio turntable or every frame in the film.
