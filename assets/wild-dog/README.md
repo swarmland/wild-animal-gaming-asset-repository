@@ -327,3 +327,9 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 [Compare the old sweep on the left with the new one on the right](whiskers.mp4). The shorter whiskers point forward while longer ones sweep back. Each tapers and bends under the existing head motion. [Compare detail levels](sniff-levels.mp4) from LOD0 through LOD2, left to right. LOD2 omits individual strands.
 
 Run `blender --background --factory-startup --python-exit-code 1 --python check_whiskers.py` here. At each of 97 Trot and 392 Listen keys the test traces every centerline through the deformed muzzle in head space. All 12,714 traces crossed the surface once. It checks the root rings for zero displacement and measures the largest change in segment length. It does not check between keys or test strand-to-strand contact.
+
+## Lighting in the recordings
+
+[Compare the previous field lighting on the left and the new lighting on the right](lighting.mp4). Both views use the same geometry and animation. The [studio turntable](turntable.mp4) uses the revised preview script. Both setups use Reinhardt tone mapping and a weak diffuse light from below. The studio has neutral lights and the field uses a warmer sun. These are renderer settings. The GLBs are unchanged.
+
+For the field comparison, Godot 4.7.2 Web rendered six moving and six resting views per detail level. A matching magenta background pass isolated the animal, excluding a narrow border. Across 9,647,984 sampled pixels in 36 lossless frames, the number with at least one RGB channel at 255 fell from 288,584 to zero. Pixels with luma below 8 on a 0–255 scale changed from 31,525 to 27,919. These counts apply to the sampled field views before video compression. They do not measure the studio turntable or every frame in the film.
