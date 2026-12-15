@@ -40,7 +40,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 34,824 / 14,726 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 39,880 / 16,022 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 0.171 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -114,3 +114,9 @@ Run the stance test above to check ear rotation, onset and loop closure. The sep
 ### Ground contact in the recordings
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
+
+### Cheek and chin
+
+[Compare the earlier model on the left with the new coat on the right](fringe.jpg). [Watch Listen at three levels of detail](detail.mp4).
+
+The rear cheek now shares the neck’s coat pattern. The chin and cheek carry 1,264 tapered tufts at LOD0 and 324 at LOD1. LOD2 uses the texture alone. In Blender, all 1,588 tuft centerlines crossed the head surface at rest. All bases use the head joint and have zero displacement in each morph target. The two surfaces still overlap, and a crease remains visible from below. The test covers the attachment of each tuft to the head. It does not check for contact between adjacent hairs.
