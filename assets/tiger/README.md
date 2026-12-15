@@ -188,7 +188,7 @@ Use the pose directory from the throat check above and run `python3 assets/tiger
 
 [Compare the previous hind legs on the left with this revision on the right](hocks.jpg), [watch the hocks during both behaviors](hocks.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](hocks-levels.mp4).
 
-Each lower hind leg now has its own cylindrical wrap. The pale inner fur comes from the existing tiger sheet. The dark bars taper and fork at different angles on the two legs. Their shapes are artistic choices. The upper thighs keep the previous texture projection.
+Each lower hind leg now has its own cylindrical wrap. The pale inner fur comes from the existing tiger sheet. The dark bars taper and fork at different angles on the two legs. Their shapes are artistic choices. The upper thighs were remapped separately in the next revision.
 
 These measurements compare the same triangles in e37f7fd and the revised meshes. The values are the 95th percentile of directional texture stretch over 60 Godot poses per clip. A value of 1 means equal texture scale in every direction.
 
@@ -198,6 +198,22 @@ These measurements compare the same triangles in e37f7fd and the revised meshes.
 | LOD1 | 704 | 16.36 → 1.97 | 16.36 → 1.90 |
 | LOD2 | 224 | 11.44 → 1.98 | 11.82 → 1.77 |
 
-Across 154, 106 and 66 coincident vertex pairs, normals, skinning and morph deltas matched. Mean absolute base color differences across the cuts were 1.31, 1.22 and 1.34 on a 0–255 scale. These bilinear samples exclude lighting and mipmapping.
+Across 154, 106 and 66 coincident vertex pairs, normals, skinning and morph deltas matched. Mean absolute base color differences across the cuts were 1.31, 1.22 and 1.34 in the original hock revision on a 0–255 scale. These bilinear samples exclude lighting and mipmapping.
 
 After generating the pose files with sample_throat.gd as above, run `python3 assets/tiger/check_forelegs.py -- "$poses" --hind` from the repository root. Omit `--hind` to check the forelegs. Both checks verify the current meshes against the hashes recorded by Godot.
+
+### Upper thigh stripes
+
+[Compare bd5dc11 on the left with the new wrap on the right](haunch.jpg), [watch both behaviors](haunch.mp4) or [compare levels 0 to 2 from left to right](haunch-levels.mp4).
+
+Each hip has a separate texture chart between the flank and hock. The chart keeps the boundary rings fixed while redistributing the stripes around the bend. The rear bars are hand-shaped approximations. Some stripes still narrow abruptly near the tail root.
+
+| Level | Hip triangles | Stalk stretch before → after | LookAround stretch before → after |
+| --- | ---: | ---: | ---: |
+| LOD0 | 900 | 16.87 → 3.14 | 15.38 → 2.76 |
+| LOD1 | 440 | 14.11 → 3.26 | 12.91 → 2.89 |
+| LOD2 | 164 | 13.97 → 3.40 | 13.66 → 3.34 |
+
+These are 95th percentile ratios of the larger to smaller texture scale across 60 poses per behavior. Each hip now has consistent UV orientation. The largest mean absolute RGB difference at any of the 148, 100 and 60 sampled seam pairs was 0.94 or less on a 0–255 scale, before lighting and mipmapping.
+
+Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/check_forelegs.py -- "$poses" --hip`. This also checks the shared normals, joint indices, weights and morph deltas.
