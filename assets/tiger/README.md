@@ -102,3 +102,11 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 [Watch Stalk followed by LookAround](tail.mp4). The camera follows one complete cycle of each at 30 fps, with a cut at 1.8 seconds. The tail remains a separate surface attached by overlap at the rump.
 
 The tail now has round cross-sections along its slope and the skin weights share each bend between adjacent joints. Compared with cdbb690, peak extension between adjacent ring centers during LookAround fell from 9.58% to 3.00% at LOD0, 7.93% to 3.11% at LOD1 and 3.21% to 1.54% at LOD2. Across 60 Godot poses per clip at each LOD, the tail remained in contact with the torso and had no self-intersections between nonadjacent triangles. The test excludes clip transitions. Extension is measured against each segment’s rest length. The center of the final ring followed the previous path to within 0.001 mm at the sampled times.
+
+## Ear shape and markings
+
+[Compare the earlier ears on the left with the revised ears on the right](ears.jpg). [Watch LookAround at all three detail levels](detail.mp4), from LOD0 on the left to LOD2 on the right.
+
+The ears now have recessed interiors, tapered edges and white spots on the dark backs. [Animal Diversity Web](https://animaldiversity.org/accounts/Panthera_tigris/) describes the markings. Their size and shape are artistic estimates. In 1,800 Godot poses across both clips and 2,160 transition samples, both ears stayed attached to the skull. Blender found no intersections between the ears or between nonadjacent triangles of either ear. I inspected 12 views at each detail level. Fur on the nape still stretches in some rear views.
+
+The clip checks sample Stalk 216 times and LookAround 384 times at 120 Hz per detail level. The transition test covers 45 samples from eight starting phases per direction and detail level. These checks use skin transforms on the ear and skull meshes. They exclude facial morphs and the separate whiskers.
