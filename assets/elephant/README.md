@@ -132,6 +132,12 @@ Walk now shifts the ankle bulge from the outside to the inside of each foot. Ear
 
 The direction of load transfer follows [Foot pressure distributions during walking in African elephants](https://pmc.ncbi.nlm.nih.gov/articles/PMC5098964/). The study measured pressure. The skin displacement is an animation choice. The stance test above checks the outer and inner animation weights during loading, release, swing and standing. Each lower leg uses a cylindrical skin patch with a cut at the heel. Check the heel seam and the faceted edges of the nails at close range, especially on LOD2.
 
+### Eyelid shading
+
+[Watch the previous eye on the left and the revision on the right](lid-shading.mp4). The lid now picks up the shading direction of the surrounding skin near the brow and cheek. This reduces the bright rim as the camera moves. The corners still look angular in close-up.
+
+Compared with 545ec76, only vertex colors, normals and Blink normal deltas on the front lid panels changed. The positions and animation tracks are identical. The Blender check below samples 101 closure weights per level and tests both front lid panels against the front of each cornea. It found no intersections in the 303 poses.
+
 ### Eyelid travel and hair
 
 [Compare the earlier open eye on the left with the new fit on the right](corners.jpg). In ed4d804, the margins disappeared into the cheek before they met. The opening now narrows sooner, the fold follows the eye surface farther and the corners have a softer highlight. At 37 mm either side of center, the vertical separation of the open margins fell from 9.29–11.20 mm to less than 0.11 mm across both eyes and all three LODs. These are measurements on the model. The check interpolates the free edges in each eye’s local plane and does not measure the entire perimeter.

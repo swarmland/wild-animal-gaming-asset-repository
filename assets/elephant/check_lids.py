@@ -34,6 +34,24 @@ for lod in range(3):
     hair=(u<21)&(w>94)&(w<131)
     lid=(u<232)&(w>=139)&(w<178)
     change=read(prim['targets'][0]['POSITION'],3)
+    # Exclude a later patch that shares the lid texture coordinates.
+    eye=(u<230)&(u>22)&(w<137)&(v[:,1]>2.4)
+    assert eye.sum()==528
+    lid&=np.arange(len(v))<=np.flatnonzero(lid)[[828,540,396][lod]-1]
+    row=np.zeros(len(v),int)
+    row[lid]=np.arange(lid.sum())%9
+    ring=np.zeros(len(v),int)
+    ring[eye]=np.arange(eye.sum())%264//24
+    lens=faces[(eye&(ring<=8))[faces].all(1)&(np.ptp(ring[faces],axis=1)==1)]
+    skin=faces[(lid&(row<=4))[faces].all(1)&(np.ptp(row[faces],axis=1)==1)]
+    def tree(tr,points):
+        use,idx=np.unique(tr,return_inverse=True)
+        return BVHTree.FromPolygons(points[use].tolist(),idx.reshape(-1,3).tolist(),all_triangles=True)
+    ball=tree(lens,v)
+    assert len(lens)==768 and len(skin)==[704,448,320][lod]
+    for t in np.linspace(0,1,101):
+        assert not tree(skin,v+change*t).overlap(ball), (path.name,t)
+    print('Both front lid surfaces clear the corneas at 101 weights')
     rim=lid & (abs(w-176)<.1) & (abs(u-122)<.1)
     print('central rim travel, mm',change[rim,1]*1000)
     assert rim.sum()==4 and change[rim,1].max()>abs(change[rim,1].min())
