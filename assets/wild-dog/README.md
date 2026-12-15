@@ -24,7 +24,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 35,244 / 15,234 / 4,758 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 32,560 / 14,054 / 4,414 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 2 mm longitudinal drift after adding travel and 0.67 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -32,7 +32,7 @@ Check the cheek texture transition and the ear edges in close-up. The five-minut
 
 ### Blink visibility
 
-Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the stationary surfaces during Listen. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The triangle counts are unchanged because some short cheek tufts were removed. Check the lid margins and reflections in close-up.
+Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the stationary surfaces during Listen. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The curved eyes use part of the previous cheek tuft budget. Check the lid margins and reflections in close-up.
 
 Run with a rendering display. The test colors the central iris region magenta, renders the animated mesh at three times and counts visible mask pixels in a 160 × 100 sample. It does not evaluate the appearance of the fur or the full eyelid perimeter.
 
@@ -41,6 +41,8 @@ for level in 0 1 2; do
   FAUNA_LOD=$level godot --path . --resolution 480x300 --script res://assets/wild-dog/preview.gd -- --check-blink || exit 1
 done
 ```
+
+The legs now share the torso surface at the shoulders and hips. A Blender triangle intersection test using 60 Godot poses per clip per LOD found no intersections between nonadjacent triangles in this surface across 360 poses. It excludes separate parts such as the head, tail and toes. Moving the forelegs forward and hind legs back by 18 mm each left at least 20 mm longitudinal clearance between same-side low paw vertices in 60 Trot samples per LOD. A sharp coat boundary remains on the rear thigh.
 
 ### Standing contact
 
@@ -68,9 +70,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.342 | 10.087 | 0.069 |
-| 0 | Harsh | 8.336 | 8.7 | 0.07 |
-| 1 | Soft | 8.351 | 9.449 | 0.073 |
-| 1 | Harsh | 8.358 | 8.971 | 0.073 |
-| 2 | Soft | 8.341 | 9.397 | 0.07 |
-| 2 | Harsh | 8.346 | 9.397 | 0.072 |
+| 0 | Soft | 8.332 | 9.835 | 0.071 |
+| 0 | Harsh | 8.338 | 9.239 | 0.068 |
+| 1 | Soft | 8.329 | 8.775 | 0.07 |
+| 1 | Harsh | 8.342 | 8.69 | 0.07 |
+| 2 | Soft | 8.333 | 8.654 | 0.07 |
+| 2 | Harsh | 8.292 | 8.697 | 0.068 |
