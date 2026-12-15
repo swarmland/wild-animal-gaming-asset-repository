@@ -96,3 +96,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 | 1 | Harsh | 8.342 | 8.69 | 0.07 |
 | 2 | Soft | 8.333 | 8.654 | 0.07 |
 | 2 | Harsh | 8.292 | 8.697 | 0.068 |
+
+## Outer thigh markings
+
+[Compare the old mapping on the left with the new mapping on the right](coat.jpg). The first two rows show Trot and the last shows Listen. The source coat, geometry, weights and animation are unchanged from a105d49.
+
+Run `python3 check_coat.py` from this directory with NumPy installed. The script measures the ratio of the largest and smallest texture scales on each rest-pose triangle in a fixed region of the outer thighs. A ratio of 1 indicates equal scale in every direction. The 95th percentile fell from 5.77 to 2.82 across 254 triangles at LOD0, from 3.20 to 2.89 across 119 at LOD1 and from 5.07 to 3.31 across 46 at LOD2. This test does not measure skin deformation during animation.
