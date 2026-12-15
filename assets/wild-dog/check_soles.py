@@ -74,7 +74,9 @@ for lod in range(3):
     u,w=(a('TEXCOORD_0')*2048).T
     cheek=(u>900)&(u<1210)&(w>709)&(w<890)&(a('POSITION')[:,0]>.55)
     assert cheek.sum()==4*[310,96,12][lod]
-    stable=(a('POSITION')[:,1]>.001)&~cheek
+    # The eyelid revision is covered in check_blink_path.py.
+    eyelid=((u>24)&(u<196)&(w>=138)&(w<168))|((u<16)&(w>139)&(w<160))
+    stable=(a('POSITION')[:,1]>.001)&~cheek&~eyelid
     start=a('POSITION')
     changed=stable & (v[:len(stable)]!=start).any(1)
     assert changed.sum()==(64 if lod==2 else 0)

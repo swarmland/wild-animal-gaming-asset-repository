@@ -406,3 +406,26 @@ python3 assets/wild-dog/check_temple_video.py
 ```
 
 The video test counts pixels below 115 on an 8-bit grayscale scale in the same 172 × 168 temple crop on each side of the comparison. Over frames 68 through 104 inclusive, the median dropped from 614 to zero. This measurement is specific to that crop and lighting.
+
+### Partial blink clearance
+
+[Compare 28f5f86 on the left with the current version on the right](blink.mp4). The clip shows LOD0 at one eighth speed. Look for the extra sliver of reflected light above the upper lid as the eye closes and reopens. [Watch all three levels at normal speed](blink-levels.mp4). The first 24 frames cover Trot and the next 96 cover Listen. [Follow the gaze through Listen](gaze.mp4).
+
+The previous open and closed poses passed the iris visibility test, but the cornea came through the upper lid between them. The upper fold now curves farther forward. Its hairs follow the same attachment triangles as they move. The shading fades into the socket. The eyelid outline is still angular in an extreme close-up, particularly at LOD2.
+
+The collision test checks both eyes together. Each level uses 101 evenly spaced Blink weights from 0 to 1, each tested at neutral gaze and half and full travel in both directions. The count is the number of combinations where any triangle on a front lid panel intersected a forward-facing cornea triangle. It excludes the buried back surfaces. These are sampled shape combinations, not a count of animation frames.
+
+| Detail | Combinations | Previous intersections by state | Current intersections by state |
+| --- | ---: | ---: | ---: |
+| LOD0 | 505 | 250 | 0 |
+| LOD1 | 505 | 270 | 0 |
+| LOD2 | 505 | 307 | 0 |
+
+Run from the repository root with Blender 5.2 and Git history including 28f5f86.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_blink_path.py
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_lid_fur.py
+```
+
+The new check also compares the animation tracks and verifies that the changed vertex data stays within the lid and hair regions. The historical cheek and sole comparisons exclude these regions. All 524 lid hairs intersected the moving lid at 21 blink weights, and no eye triangle centers were visible at full closure in the 18 sampled views.

@@ -46,7 +46,10 @@ for lod, count in enumerate([310, 96, 12]):
     mask=(u>900)&(u<1210)&(w>709)&(w<890)&(prev[:,0]>.55)
     locks=np.flatnonzero(mask).reshape(-1,4)
     assert len(locks)==count
-    mutable=[attrs[k] for k in ['POSITION','NORMAL','COLOR_0','TEXCOORD_0']]
+    # Only check_cheek's historical buffer comparison excludes the later eyelid pass.
+    # check_blink_path.py verifies that revision separately.
+    eyelid=((u>24)&(u<196)&(w>=138)&(w<168))|((u<16)&(w>139)&(w<160))
+    mutable=list(prim['targets'][0].values())+[attrs[k] for k in ['POSITION','NORMAL','COLOR_0','TEXCOORD_0']]
     mutable.extend(t['POSITION'] for t,k in zip(prim['targets'],gltf['meshes'][0]['extras']['targetNames']) if k.startswith(('Turn','Bob')))
     changed={gltf['accessors'][i]['bufferView'] for i in mutable}
     for i,buf in enumerate(gltf['bufferViews']):
@@ -54,7 +57,7 @@ for lod, count in enumerate([310, 96, 12]):
         new=data[off:off+buf['byteLength']]
         if i in changed:
             def outside(raw):
-                return np.frombuffer(raw,'u1').reshape(len(mask),-1)[~mask]
+                return np.frombuffer(raw,'u1').reshape(len(mask),-1)[~(mask|eyelid)]
             assert np.array_equal(outside(new),outside(original(i)))
         else:
             assert new==original(i)
