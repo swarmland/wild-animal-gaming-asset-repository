@@ -51,6 +51,18 @@ for lod, count in enumerate([550, 150, 0]):
     print(len(diff),'split points, mean absolute RGB difference',round(np.mean(diff),2))
 
     assert len(diff) == [22,14,7][lod] and np.mean(diff) < 10
+    # Sample the posterior shoulder join separately from the breast.
+    shoulder = []
+    region = (pix[:,0]>1540)&(v[:,0]>.12)&(v[:,0]<.24)&(v[:,1]<.72)
+    for i in np.flatnonzero(region):
+        k = leg.get(index[i])
+        if k is not None:
+            x,y = pix[[i,k]].astype(int).T
+            a,b = image[y,x]
+            shoulder.append(np.abs(a-b).mean())
+    print(len(shoulder), 'posterior shoulder splits, mean absolute RGB difference',
+          round(np.mean(shoulder),2))
+    assert len(shoulder) == [24,15,8][lod] and np.mean(shoulder) < 6
     if not count:
         continue
 

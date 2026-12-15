@@ -281,3 +281,19 @@ poses=$(mktemp -d)
 godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses"
 python3 assets/wild-dog/check_breath.py -- "$poses"
 ```
+
+## Shoulder coat
+
+[Compare eeac9d3 on the left with the revised coat on the right](shoulder.mp4) or [watch LOD0, LOD1 and LOD2 together](shoulder-levels.mp4). The first 0.8 seconds show Trot. The camera then moves across the chest during Listen. A dark streak behind the shoulder has been softened, and the fur pattern follows the elbow through flexion. The bent elbow still has a pointed contour.
+
+The revision moved 448, 176 and 50 texture coordinates respectively. Every triangle kept its UV winding. All position, normal, joint, weight, index, morph and animation accessor data stayed byte-identical. The texture stretch ratio compares maximum and minimum texel density on each triangle. A ratio of 1 indicates equal density in both directions.
+
+| Level | Triangles on both shoulders | Trot 95th percentile, old → new | Listen 95th percentile, old → new |
+|---|---:|---:|---:|
+| LOD0 | 1,024 | 23.50 → 4.34 | 23.82 → 3.14 |
+| LOD1 | 438 | 22.03 → 4.79 | 22.30 → 3.89 |
+| LOD2 | 153 | 13.96 → 6.05 | 13.88 → 5.93 |
+
+Each percentile pools the selected triangles over 60 Godot poses per clip. The selection uses the upper foreleg texture region and the bind position bounds in check_shoulder.py. Some triangles still stretch more, with a peak ratio of 21.85 during Trot at LOD1. To reproduce the current measurements, generate poses as in Breathing above, then run `python3 assets/wild-dog/check_shoulder.py -- "$poses"`.
+
+The posterior shoulder seam check in check_throat.py compares the base color texels at paired UVs sharing a 3D position. Mean absolute differences on a 0–255 scale dropped from 9.50 to 5.78 at 24 LOD0 points, 5.69 to 3.38 at 15 LOD1 points and 5.92 to 4.62 at 8 LOD2 points. The check samples the stored texture before lighting or filtering.
