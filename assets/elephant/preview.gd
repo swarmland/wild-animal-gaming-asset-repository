@@ -281,12 +281,17 @@ void fragment() {
                 camera.look_at_from_position(center + Vector3(cos(angle), 0.02, sin(angle)*side), center)
                 await RenderingServer.frame_post_draw
                 var frame := root.get_texture().get_image()
-                frame.resize(160, 100, Image.INTERPOLATE_NEAREST)
+                # Count at native resolution so a thin exposed sliver cannot
+                # disappear between downsampled pixels.
+                var width := frame.get_width()
+                var height := frame.get_height()
                 var hits := 0
-                for x in range(30, 130):
-                    for y in range(15, 85):
+                for x in range(int(width*.22), int(width*.78)):
+                    for y in range(int(height*.17), int(height*.83)):
                         var pixel := frame.get_pixel(x, y)
                         if pixel.r > 0.8 and pixel.b > 0.8 and pixel.g < 0.2:
+                            if phase == 0.0 and hits < 3:
+                                print("Exposed iris pixel ",x,",",y)
                             hits += 1
                 counts.append(hits)
             print(SPECIES, " side ", side, " angle ", angle, " iris samples ", counts)

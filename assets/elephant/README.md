@@ -34,7 +34,7 @@ The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins 
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 33,112 / 16,342 / 7,276 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 35,192 / 17,102 / 7,276 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 0.152 mm longitudinal drift after adding travel and 0.036 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -48,7 +48,7 @@ Use a rendering display for this test. It counts pixels in a mask of the central
 
 ```sh
 for level in 0 1 2; do
-  FAUNA_LOD=$level godot --path . --resolution 480x300 --script res://assets/elephant/preview.gd -- --check-blink || exit 1
+  FAUNA_LOD=$level godot --path . --resolution 1440x900 --script res://assets/elephant/preview.gd -- --check-blink || exit 1
 done
 ```
 
@@ -126,3 +126,13 @@ The elephant’s planted feet cast a tighter shadow than its raised trunk and to
 Walk now shifts the ankle bulge from the outside to the inside of each foot. EarFan holds an even load. Eight morph targets leave vertices at or below 145 mm unchanged in bind space. All 14 nail plates intersect the rigid pads at each detail level. Godot checked 201 Walk and 33 EarFan loading samples per foot per LOD. The timing and amount of bulge are artistic estimates.
 
 The direction of load transfer follows [Foot pressure distributions during walking in African elephants](https://pmc.ncbi.nlm.nih.gov/articles/PMC5098964/). The study measured pressure. The skin displacement is an animation choice. The stance test above checks the outer and inner animation weights during loading, release, swing and standing. Each lower leg uses a cylindrical skin patch with a cut at the heel. Check the heel seam and the faceted edges of the nails at close range, especially on LOD2.
+
+### Eyelid travel and hair
+
+[Compare the earlier blink on the left with this revision on the right](blink.jpg). [Watch the three levels of detail side by side](lids.mp4).
+
+At full closure the lower lid rises 22.54 mm at the center and the upper lid descends 14.70 mm in model space. All 18 Godot views at 1440 × 900 showed the central iris before and after the blink and zero exposed mask pixels at peak closure. All 208 LOD0 and 76 LOD1 eyelid hairs intersected lid skin at 21 sampled closure weights. LOD2 retains the blink without individual hairs.
+
+The [Elephant Medicine ophthalmology overview](https://www.elephantmedicine.info/ophthalmology) describes greater movement of the lower lid and hair growing from the eyelid skin. The displacement values and hair lengths are animation choices. The upper fold still looks angular in extreme close-up.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python check_lids.py` from this directory. The check uses the UV layout and triangle order of these exports. It tests geometric contact with the lids and does not check hair-to-hair intersections.
