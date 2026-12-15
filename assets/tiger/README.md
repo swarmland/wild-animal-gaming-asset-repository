@@ -32,7 +32,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in LookAround at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.25 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 49,564 / 19,410 / 4,996 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 49,852 / 19,618 / 4,996 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 0.093 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -389,3 +389,11 @@ The table shows the 95th percentile ratio of the larger to smaller texture scale
 | LOD2 | 82 | 5.226 | 2.349 | 5.068 | 1.441 |
 
 Generate fresh poses with sample_throat.gd as described above. Run `python3 assets/tiger/check_inner.py -- "$poses"` from a checkout that includes 2546782, with NumPy and FFmpeg installed. The checker compares the same triangle corners before and after the split, including normals, skin weights and morph targets. It checks both orientations and measures base color at 94, 64 and 38 border vertices. At corners with multiple neighbors it uses the closest color. The largest difference averaged over RGB was 5.10 on a 0–255 scale. Lighting and mipmaps can change the visible result.
+
+### Paw undersides
+
+[Compare 3e4d47e on the left with the new pads on the right](soles.mp4). [Compare all three detail levels](soles-levels.mp4). The diagnostic camera looks up through a hidden floor with a light below the paw. It follows the front foot for one Stalk cycle, the hind foot for another, then the front foot through LookAround from 3.6 seconds. [Watch the matching ground view](padload-levels.mp4).
+
+The central pad and four toes have separate patches of pebbled skin. Color, surface normals and roughness share the same outline. LOD0 and LOD1 add a rolled edge and sloped toe pads. LOD2 keeps the original triangle count and spreads each tip across three vertices. Across 64 horizontal toe sections its median tip angle widened from 70.6 to 111.2 degrees. The low-detail toes still look angular when magnified.
+
+Run `python3 assets/tiger/check_soles.py` from a checkout containing 3e4d47e with NumPy and FFmpeg. It verifies triangle counts, orientation, texture bounds and animation samples against that commit. The earlier inner shoulder test now excludes the revised toe region when comparing geometry with 2546782. Use the paw load test above for motion and floor clearance. Across the three levels all four toes met each pad at 21 load settings. Sampled stance slide stayed below 0.093 mm and minimum clearance was 0.0999 mm in the Godot test. These tests measure this rig and its playback settings on level ground.

@@ -50,7 +50,13 @@ for lod in range(3):
         begin=stop+8+b.get('byteOffset',0)
         return raw[begin:begin+b['byteLength']]
     before=np.frombuffer(previous(old['accessors'][prim['indices']]['bufferView']),'<u2').reshape(-1,3)
-    assert np.array_equal(before[~sleeve],faces[~sleeve])
+    # The later sole pass replaces the bottom caps and appends faces.
+    oldpos=np.frombuffer(previous(old['accessors'][attrs['POSITION']]['bufferView']),'<f4').reshape(-1,3)
+    # LOD2 additionally repositions toe crowns up to the fourth ring.
+    above=(oldpos[before,1]>(.056 if lod==2 else .005)).all(1)
+    assert np.all(above[np.flatnonzero(sleeve)])
+    stable=np.flatnonzero(above & ~sleeve[:len(before)])
+    assert np.array_equal(before[stable],faces[stable])
     for i,acc in enumerate(gltf['accessors']):
         if i in (prim['indices'],attrs['TEXCOORD_0']):continue
         oldacc=old['accessors'][i]
@@ -61,17 +67,17 @@ for lod in range(3):
         if acc['count']==len(v):
             a=np.frombuffer(original,'u1').reshape(oldacc['count'],-1)
             b=np.frombuffer(latest,'u1').reshape(len(v),-1)
-            assert np.array_equal(a[before],b[faces])
+            assert np.array_equal(a[before[above]],b[faces[:len(before)][above]])
         else:assert original==latest
     olduv=np.frombuffer(previous(old['accessors'][attrs['TEXCOORD_0']]['bufferView']),'<f4').reshape(-1,2)*2048
-    assert np.array_equal(olduv[before[~sleeve]],pix[faces[~sleeve]])
+    assert np.array_equal(olduv[before[stable]],pix[faces[stable]])
     for side in (-1,1):
         patch=pix[faces[sleeve & (v[faces,2].mean(1)*side>0)]]
         assert np.all(np.linalg.det(patch[:,1:]-patch[:,:1])*side<0)
     assert np.array_equal(old['animations'],gltf['animations'])
     rgb=subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],input=previous(old['images'][0]['bufferView']))
     y,x=np.where((np.frombuffer(rgb,'u1').reshape(image.shape)!=image).any(2))
-    assert np.all(((x>=1164)&(x<1522)&(y>=520)&(y<679))|((abs(x-1791.5)<101)&(y>=1088)&(y<1695)))
+    assert np.all(((x<332)&(y>=199)&(y<526))|((x>=1164)&(x<1522)&(y>=520)&(y<679))|((abs(x-1791.5)<101)&(y>=1088)&(y<1695)))
     def color(q):
         x,y=q-.5
         i,j=int(x),int(y)
@@ -84,7 +90,7 @@ for lod in range(3):
             errors.append(min(abs(color(pix[i])-color(pix[j])).mean() for j in other))
     print(len(errors),'border vertices, mean and worst RGB differences',np.mean(errors),max(errors))
     assert len(errors)==[94,64,38][lod] and np.mean(errors)<1 and max(errors)<6
-    base=olduv[before[sleeve]]
+    base=olduv[before[np.flatnonzero(sleeve)]]
     def stretch(tri):
         a,b=(tri[:,1:]-tri[:,:1]).transpose(1,0,2)
         d=np.linalg.norm(a,axis=1)
