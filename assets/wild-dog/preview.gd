@@ -6,9 +6,13 @@ const WIDTH = 2.4
 const CENTER = Vector3(0, 0.51, 0)
 var camera: Camera3D
 var player: AnimationPlayer
+var contact
 var elapsed := 0.0
 
 func _initialize():
+    setup.call_deferred()
+
+func setup():
     var state := GLTFState.new()
     state.handle_binary_image = GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED
     var doc := GLTFDocument.new()
@@ -21,6 +25,10 @@ func _initialize():
     var animal := doc.generate_scene(state, 30.0, false, false)
     root.add_child(animal)
     player = animal.find_children("*", "AnimationPlayer")[0]
+    player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+    contact = preload("res://assets/wild-dog/sole_contact.gd").new(animal, SPECIES)
+    for clip in CLIPS:
+        player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
     if "--check-stance" in OS.get_cmdline_user_args():
         check_stance(animal)
         return
@@ -43,19 +51,20 @@ func _initialize():
         root.add_child(light)
     show_pose(0.0)
 
-func show_pose(seconds: float):
+func show_pose(seconds: float, delta := 0.0):
     var clip: String = CLIPS[int(seconds / 4.0) % 2]
     if player.current_animation != clip:
-        player.play(clip)
-    player.seek(fmod(fmod(seconds, 4.0), player.get_animation(clip).length), true)
+        player.play(clip, 0.36 if seconds > 0 else 0.0)
+    player.advance(delta)
+    contact.resolve()
     var angle := TAU * seconds / 8.0
     camera.position = CENTER + Vector3(sin(angle), 0.16, cos(angle)) * WIDTH
     camera.look_at_from_position(camera.position, CENTER)
 
 func _process(delta):
     if player and camera:
-        show_pose(elapsed)
         elapsed += delta
+        show_pose(elapsed, delta)
     return false
 
 # Compare against the rig rest pose. Removing constant glTF tracks can
@@ -92,4 +101,21 @@ func check_stance(animal: Node3D) -> void:
             player.play(CLIPS[0])
             player.seek(stride * phase / 16.0, true)
     print(SPECIES, " worst standing foot displacement (mm) ", worst * 1000.0)
-    quit(0 if worst < 0.001 else 1)
+    var low := INF
+    for bone in feet:
+        if contact.soles[bone].is_empty():
+            push_error("No sole samples")
+            quit(1)
+            return
+    for phase in 16:
+        for direction in 2:
+            player.play(CLIPS[direction], 0.0)
+            player.seek(player.current_animation_length * phase / 16.0, true)
+            player.play(CLIPS[1-direction], 0.36)
+            for sample in 25:
+                player.advance(0.015)
+                contact.resolve()
+                for bone in feet:
+                    low = minf(low, contact.minimum(bone))
+    print(SPECIES, " lowest sole during transitions (mm) ", low * 1000.0)
+    quit(0 if worst < 0.001 and is_finite(low) and low >= 0.0 else 1)
