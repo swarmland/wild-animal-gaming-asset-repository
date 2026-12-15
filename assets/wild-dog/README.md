@@ -16,6 +16,10 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 The narrower jaw and rounded nose use a continuous facial texture. Eye and nose roughness vary separately from the coat. The field video closes in during Listen.
 
+The nasal texture now lines up with the modeled nostril recesses. The normal and roughness maps add fine relief to the nose and soften reflections inside each opening. Six headless Godot views per detail level cover the front, profile and oblique angles during Listen. The GLB buffers outside the three images are unchanged from 174afa7. The nostrils are shallow recesses, and the mouth stays closed. LOD2 shows a more angular jaw in close profile.
+
+[Compare the muzzle in three poses](muzzle.jpg). The earlier render is on the left and the current render is on the right.
+
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints delay the white tip through each swing. Each paw has four modeled toes, and the shoulders sit closer to the ribcage. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 [Watch the 3.2 second close-up loop](attention.mp4). Listen now turns quickly, tilts the head, pauses and returns. Peak local head rotation was 19.09 degrees. Whisker tips moved up to 6.49 mm relative to the muzzle. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Applying the Godot weights to the GLB vertices showed fixed whisker roots and less than 0.25% strand length change. LOD2 keeps the head motion and blink without hair animation.
