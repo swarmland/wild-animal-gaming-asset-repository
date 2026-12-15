@@ -165,3 +165,21 @@ poses=$(mktemp -d)
 godot --headless --path . --script assets/tiger/sample_throat.gd -- "$poses"
 blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_throat.py -- "$poses"
 ```
+
+## Foreleg markings
+
+[Compare the original profile projection on the left with the new forelegs on the right](forelegs.jpg), [watch both loops](forelegs.mp4) or [compare the three levels from left to right](forelegs-levels.mp4).
+
+Each foreleg has a separate cylindrical texture between wrist and elbow. The outer coat stays russet while pale fur and two tapered bars wrap around the inner leg. Their placement is an artistic choice. The geometry and triangle counts are unchanged.
+
+The table reports the 95th percentile of directional texture stretch on the same triangles in 8f93784 and this revision. It pools 60 poses per behavior. A ratio of 1 means equal texture scale in every direction.
+
+| Level | Triangles | Stalk before → after | LookAround before → after |
+| --- | ---: | ---: | ---: |
+| LOD0 | 1,152 | 7.53 → 1.98 | 7.81 → 1.96 |
+| LOD1 | 528 | 6.32 → 1.96 | 6.64 → 1.90 |
+| LOD2 | 168 | 5.73 → 1.94 | 5.52 → 1.84 |
+
+At the ring and rear cuts, 148, 102 and 64 pairs of coincident vertices had matching skin weights, joints, normals and morph deltas. Bilinear color samples at those pairs differed by 1.24, 1.36 and 1.18 on average across RGB channels on a 0–255 scale. The check samples the base texture before lighting and mipmapping.
+
+Use the pose directory from the throat check above and run `python3 assets/tiger/check_forelegs.py -- "$poses"` with NumPy and FFmpeg installed. The check measures the current GLBs and verifies their hashes against the Godot samples.
