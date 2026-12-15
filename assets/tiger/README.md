@@ -183,3 +183,21 @@ The table reports the 95th percentile of directional texture stretch on the same
 At the ring and rear cuts, 148, 102 and 64 pairs of coincident vertices had matching skin weights, joints, normals and morph deltas. Bilinear color samples at those pairs differed by 1.24, 1.36 and 1.18 on average across RGB channels on a 0–255 scale. The check samples the base texture before lighting and mipmapping.
 
 Use the pose directory from the throat check above and run `python3 assets/tiger/check_forelegs.py -- "$poses"` with NumPy and FFmpeg installed. The check measures the current GLBs and verifies their hashes against the Godot samples.
+
+## Hind-leg markings
+
+[Compare the previous hind legs on the left with this revision on the right](hocks.jpg), [watch the hocks during both behaviors](hocks.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](hocks-levels.mp4).
+
+Each lower hind leg now has its own cylindrical wrap. The pale inner fur comes from the existing tiger sheet. The dark bars taper and fork at different angles on the two legs. Their shapes are artistic choices. The upper thighs keep the previous texture projection.
+
+These measurements compare the same triangles in e37f7fd and the revised meshes. The values are the 95th percentile of directional texture stretch over 60 Godot poses per clip. A value of 1 means equal texture scale in every direction.
+
+| Level | Triangles | Stalk before → after | LookAround before → after |
+| --- | ---: | ---: | ---: |
+| LOD0 | 1,536 | 18.09 → 1.98 | 18.13 → 1.92 |
+| LOD1 | 704 | 16.36 → 1.97 | 16.36 → 1.90 |
+| LOD2 | 224 | 11.44 → 1.98 | 11.82 → 1.77 |
+
+Across 154, 106 and 66 coincident vertex pairs, normals, skinning and morph deltas matched. Mean absolute base color differences across the cuts were 1.31, 1.22 and 1.34 on a 0–255 scale. These bilinear samples exclude lighting and mipmapping.
+
+After generating the pose files with sample_throat.gd as above, run `python3 assets/tiger/check_forelegs.py -- "$poses" --hind` from the repository root. Omit `--hind` to check the forelegs. Both checks verify the current meshes against the hashes recorded by Godot.
