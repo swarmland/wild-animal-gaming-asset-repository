@@ -150,7 +150,15 @@ The two rounded edges of the trunk tip draw together during EarFan and flex ligh
 
 [Compare the previous and current tip](probe.jpg) from left to right. [Watch both loops](probe.mp4) or [compare the three levels of detail](probe-levels.mp4). The camera follows the final trunk joint. The 4.8-second clip shows Walk for 1.6 seconds, then EarFan for 3.2 seconds.
 
-The shaft centers stay fixed under the Probe deformation. The tip curls without closing completely. The fold along the septum still looks sharp in close-up, especially at LOD2.
+The shaft centers stay fixed under the Probe deformation. The tip curls without closing completely. [Watch the septum during gripping](septum.mp4). The previous mesh is on the left. The revision on the right rounds the ridge between the two passages, with a common curved profile down the center. The coarse rim still looks angular under magnification. A dark line remains in the center shading, even on LOD0.
+
+The tip checker compares the normals of adjacent triangles along the five shared center edges at 21 grip weights. It reports the largest angle across any of those edges. A smaller angle means a less abrupt turn. The angles describe this mesh and are not measured from a live elephant.
+
+| Detail | Previous peak | Revised peak | Rest → full grip |
+| --- | ---: | ---: | ---: |
+| LOD0 | 102.3° | 17.4° | 153.7 → 100.1 mm |
+| LOD1 | 102.4° | 24.1° | 151.3 → 98.7 mm |
+| LOD2 | 102.5° | 31.2° | 136.5 → 89.6 mm |
 
 Run `blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_tip.py` from the repository root. At each shape weight, the checker tests nonadjacent triangle intersections, winding and spacing between the two lowest edge landmarks. It casts 12 parallel rays around a 6 mm radius circle at each nostril to check clearance inside the recess. The ear clearance test above also records the Probe weight from Godot for every joint sample. Regenerate the pose files before running it.
 

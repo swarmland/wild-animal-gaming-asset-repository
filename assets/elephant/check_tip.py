@@ -43,6 +43,15 @@ for lod in range(3):
         a,b,c=p[tri].transpose(1,0,2)
         return np.cross(b-a,c-a)
     base=normals(xyz)
+    # Six midline vertices are shared between the two nasal rims.
+    u,h = (uv*[1536,1024]).T
+    bridge = ids[(abs(u-1297)<.001)&(h>881)&(h<887)&(v[:,0]>2.3)&(abs(v[:,2])<1.e-6)]
+    assert len(bridge) == 6
+    bridge = bridge[np.argsort(xyz[bridge,0])]
+    adjacent = np.array([np.flatnonzero(np.isin(tri,[i,j]).sum(axis=1)==2)
+                         for i,j in zip(bridge[:-1],bridge[1:])])
+    assert adjacent.shape == (5,2)
+    worst = 0.
     moving=np.linalg.norm(delta,axis=1)>0
     joint_names=[gltf['nodes'][n]['name'] for n in gltf['skins'][0]['joints']]
     assert np.all(read(attrs['JOINTS_0'],4)[moving,0]==joint_names.index('trunk11'))
@@ -68,7 +77,14 @@ for lod in range(3):
         if bad:
             print('intersections',len(bad),'first',pos[tri[list(bad[0])]])
             raise AssertionError('Intersection')
-        assert (np.sum(base*normals(pos),axis=1)>0).all()
+        cross = normals(pos)
+        assert (np.sum(base*cross,axis=1)>0).all()
+        unit = cross / np.linalg.norm(cross,axis=1,keepdims=True)
+        a,b = unit[adjacent[:,0]],unit[adjacent[:,1]]
+        angles = np.degrees(np.arccos(np.clip((a*b).sum(axis=1),-1.,1.)))
+        worst = max(worst,float(angles.max()))
+    print("Peak change in face normal across the septum (degrees)",round(worst,2))
+    assert worst < [20.,27.,35.][lod]
     print('edge spacing mm',np.round(np.array(span)[[0,-1]]*1000,1),'minimum passage ray Y',round(min(depths),4))
     assert min(depths)>.291
     assert span[0]-span[-1]>.035 and np.all(np.diff(span)<0)
