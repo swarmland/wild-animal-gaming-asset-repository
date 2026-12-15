@@ -76,7 +76,11 @@ for lod in range(3):
     assert cheek.sum()==4*[310,96,12][lod]
     # The eyelid revision is covered in check_blink_path.py.
     eyelid=((u>24)&(u<196)&(w>=138)&(w<168))|((u<16)&(w>139)&(w<160))
-    stable=(a('POSITION')[:,1]>.001)&~cheek&~eyelid
+    # check_muzzle.py verifies the subsequent bridge and whisker displacement.
+    x,y,z=a('POSITION').T
+    muzzle=(x>.785)&(y>.60)&(y<.86)
+    muzzle|=(u>=231.9)&(u<=240.1)&(w>=45.9)&(w<=92.1)&(x>.72)
+    stable=(y>.001)&~cheek&~eyelid&~muzzle
     start=a('POSITION')
     changed=stable & (v[:len(stable)]!=start).any(1)
     assert changed.sum()==(64 if lod==2 else 0)

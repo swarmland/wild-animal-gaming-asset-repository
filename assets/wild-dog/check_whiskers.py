@@ -40,7 +40,7 @@ for lod in range(3):
     delta = read(sniff['POSITION'], 3)
     moved = np.flatnonzero(np.any(delta,axis=1))
     assert len(moved) and moved.min() >= start and moved.max() < last
-    assert np.all(v[moved,0] > .86)
+    assert np.all(v[moved,0] > v[start:last,0].max() - .087)
     assert np.isfinite(read(sniff['NORMAL'], 3)).all()
     change = np.zeros_like(xyz)
     change[ids[moved]] = delta[moved]

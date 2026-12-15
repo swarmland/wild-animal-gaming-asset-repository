@@ -33,6 +33,9 @@ for lod in range(3):
     oldend=20+int.from_bytes(old[12:16],'little')
     prior=json.loads(old[20:oldend])
     assert doc['animations']==prior['animations']
+    # check_muzzle.py verifies the subsequent bridge and whisker displacement.
+    muzzle=(x>.785)&(y>.60)&(y<.86)
+    muzzle|=(u>=231.9)&(u<=240.1)&(w>=45.9)&(w<=92.1)&(x>.72)
     mask=hair|lid
     mutable=set(p['targets'][0].values())|{p['attributes'][k] for k in ['POSITION','NORMAL','COLOR_0']}
     allowed={doc['accessors'][k]['bufferView'] for k in mutable}
@@ -43,7 +46,10 @@ for lod in range(3):
         prev.append(raw)
         if i in allowed:
             def stable(buf):
-                return np.frombuffer(buf,'u1').reshape(len(mask),-1)[~mask]
+                region=mask
+                if i in [doc['accessors'][p['attributes'][key]]['bufferView'] for key in ('POSITION','NORMAL')]:
+                    region=mask|muzzle
+                return np.frombuffer(buf,'u1').reshape(len(mask),-1)[~region]
             assert np.array_equal(stable(raw),stable(chunks[i]))
         else:
             assert raw==chunks[i]

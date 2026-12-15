@@ -18,6 +18,10 @@ The narrower jaw and rounded nose use a continuous facial texture. Eye and nose 
 
 The nasal texture now lines up with the modeled nostril recesses. The normal and roughness maps add fine relief to the nose and soften reflections inside each opening. Six headless Godot views per detail level cover the front, profile and oblique angles during Listen. The texture pass in 98efa75 changed only the three embedded images. The later profile adjustment changes LOD2 geometry and shading. The nostrils are shallow recesses, and the mouth stays closed.
 
+[Compare the previous profile on the left with the revised one on the right](profile.mp4) or [inspect three angles from an earlier revision alongside the current model](profile.jpg). I shortened the nasal bridge by 16 mm at all three levels, keeping the nose tip and nostril folds together. This is an artistic estimate. The front view changes very little. The profile still has a smooth transition from forehead to nose.
+
+Run `python3 assets/wild-dog/check_muzzle.py` at the repository root with NumPy and commit 29618a6 available. The test checks the displacement against that revision, including the rigid shift of each whisker. Across 6,001 affected triangles outside the whiskers the minimum projected area ratio was 0.6827. Animation, UV and morph buffers were unchanged. The sniff and whisker checks now measure the nasal region within 87 mm of the nose tip so the same test follows the new position.
+
 Eight additional cross sections round the LOD2 chin, upper lip and nose. For 36 LOD0 centerline vertices from chin to bridge, the largest distance to the corresponding LOD2 profile polyline fell from 4.72 mm to 0.75 mm in the bind pose. This measures agreement between meshes. The face still shows facets at close range. Blender found no intersections between nonadjacent triangles on the revised head.
 
 [Compare the earlier and revised LOD2 profiles](jaw.jpg) from left to right. [Watch Listen at all three detail levels](detail.mp4), ordered LOD0, LOD1 and LOD2 from left to right.

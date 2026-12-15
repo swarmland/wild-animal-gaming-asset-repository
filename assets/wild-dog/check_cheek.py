@@ -49,6 +49,9 @@ for lod, count in enumerate([310, 96, 12]):
     # Only check_cheek's historical buffer comparison excludes the later eyelid pass.
     # check_blink_path.py verifies that revision separately.
     eyelid=((u>24)&(u<196)&(w>=138)&(w<168))|((u<16)&(w>139)&(w<160))
+    # check_muzzle.py verifies the subsequent bridge and whisker displacement.
+    muzzle=(prev[:,0]>.785)&(prev[:,1]>.60)&(prev[:,1]<.86)
+    muzzle|=(u>=231.9)&(u<=240.1)&(w>=45.9)&(w<=92.1)&(prev[:,0]>.72)
     mutable=list(prim['targets'][0].values())+[attrs[k] for k in ['POSITION','NORMAL','COLOR_0','TEXCOORD_0']]
     mutable.extend(t['POSITION'] for t,k in zip(prim['targets'],gltf['meshes'][0]['extras']['targetNames']) if k.startswith(('Turn','Bob')))
     changed={gltf['accessors'][i]['bufferView'] for i in mutable}
@@ -57,7 +60,10 @@ for lod, count in enumerate([310, 96, 12]):
         new=data[off:off+buf['byteLength']]
         if i in changed:
             def outside(raw):
-                return np.frombuffer(raw,'u1').reshape(len(mask),-1)[~(mask|eyelid)]
+                region=mask|eyelid
+                if i in [gltf['accessors'][attrs[key]]['bufferView'] for key in ('POSITION','NORMAL')]:
+                    region=region|muzzle
+                return np.frombuffer(raw,'u1').reshape(len(mask),-1)[~region]
             assert np.array_equal(outside(new),outside(original(i)))
         else:
             assert new==original(i)
