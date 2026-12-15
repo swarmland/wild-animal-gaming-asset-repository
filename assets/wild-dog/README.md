@@ -24,6 +24,10 @@ Eight additional cross sections round the LOD2 chin, upper lip and nose. For 36 
 
 [Compare the muzzle in three poses](muzzle.jpg). The earlier render is on the left and the current render is on the right.
 
+The preview now imports motion at the source rate of 120 Hz. The --check-stance test tracks rigid sole vertices initially within 5 mm of the floor through 177 points per stance on each foot. After adding travel, maximum longitudinal slide was below 0.171 mm across all LODs. A 30 Hz LOD0 control failed the same 0.25 mm test with 1.995 mm of slide. The test assumes a flat surface. The slow-motion clip shows one full stride at quarter speed.
+
+[Watch the fixed-ground stride in slow motion](stride.mp4).
+
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints delay the white tip through each swing. Each paw has four modeled toes, and the shoulders sit closer to the ribcage. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 [Watch the 3.2 second close-up loop](attention.mp4). Listen now turns quickly, tilts the head, pauses and returns. Peak local head rotation was 19.09 degrees. Whisker tips moved up to 6.49 mm relative to the muzzle. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Applying the Godot weights to the GLB vertices showed fixed whisker roots and less than 0.25% strand length change. LOD2 keeps the head motion and blink without hair animation.
@@ -38,7 +42,7 @@ The upper and lower eyelids use a Blink morph target in Listen at all three deta
 
 LOD0 / LOD1 / LOD2 contain 34,824 / 14,726 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
-Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 2 mm longitudinal drift after adding travel and 0.67 mm height change across the three LODs. Measurements use joint transforms on flat ground.
+Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 0.171 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
 Check the cheek texture transition and the ear edges in close-up. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
@@ -62,7 +66,7 @@ A fuller nose and rounded lower jaw replace the pointed profile. Each side carri
 
 Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading.
 
-Trot paws flex up to 31.3° during swing. The sampled planted soles cleared the floor by 0.19–0.86 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
+Trot paws flex during swing. The sampled planted soles cleared the floor by 0.808–0.872 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
 
 Run this check from the project root in Godot 4.7.2. The test compares foot joint origins to the skeleton rest pose at nine points in the standing clip. It exits with a failure if any displacement reaches 1 mm. It also checks rigid sole vertices against the floor after each of 25 steps of 15 ms, starting from 16 phases in each direction. This covers a 360 ms blend on a level surface. It excludes partially weighted vertices and uneven terrain.
 
