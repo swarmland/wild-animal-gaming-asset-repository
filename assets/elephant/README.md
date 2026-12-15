@@ -74,6 +74,10 @@ done
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
+Both ears now taper toward rounded rims. At revision f37bbd0, nonadjacent triangles crossed within each ear in every sampled pose. After reshaping the edges, Blender found no such crossings in 1,440 checks across two ears, 120 Godot poses per clip, two clips and three LODs. Each separate ear mesh still intersected the skull at every sample, as intended at the attachment. This test does not check the ears against the torso.
+
+[Watch a complete ear fan](fan.mp4) or [compare the old rims on the left with the new ones on the right](rims.jpg).
+
 Each elephant ear now has a separate joint for the outer edge. Its motion trails the root as the ear opens and folds. In 121 samples per clip at each LOD, both edges rotated more than 18° from their starting orientations in EarFan and more than 5° in Walk. The Godot --check-stance test checks the weights, motion and loop endpoints. See the frontal view near 9 seconds in the field recording.
 
 ## Ten-instance playback
