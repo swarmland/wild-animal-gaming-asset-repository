@@ -118,3 +118,7 @@ The clip checks sample Stalk 216 times and LookAround 384 times at 120 Hz per de
 The tiger’s crown and neck now share a directional fur pattern. The crown cap previously sampled a narrow band less than 1.2 texture pixels tall at each LOD. Its new planar patch spans about 109 × 57 pixels. All 194 cap triangles across the three LODs map inside that patch. I inspected 12 Godot views per LOD across Stalk and LookAround. The head and neck remain separate surfaces and a crease is visible in steep rear views.
 
 Run `python3 check_crown.py` with NumPy from this directory to check the cap UVs against their planar projection. The script uses the cap height, triangle counts and 2048-pixel texture layout of these exports. It tests texture coordinates only.
+
+### Ground contact in the recordings
+
+The tiger’s shadow now follows the shoulder motion and stays sharp under planted paws. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
