@@ -169,7 +169,7 @@ func check_stance(animal: Node3D) -> void:
         quit(1)
         return
     if not check_loading(animal):
-        push_error("Pad loading regression")
+        push_error("Trunk probing or pad loading regression")
         quit(1)
         return
     if not check_ears(animal):
@@ -181,6 +181,28 @@ func check_stance(animal: Node3D) -> void:
 # Sample imported values so a lost or reordered morph track fails here.
 func check_loading(animal: Node3D) -> bool:
     var surface: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
+    var probe := surface.find_blend_shape_by_name("Probe")
+    if probe < 0:
+        return false
+    for clip in CLIPS:
+        player.play(clip, 0.0)
+        var start := 0.0
+        var peak := 0.0
+        for step in 201:
+            player.seek(player.current_animation_length * step / 200.0, true)
+            var weight := surface.get_blend_shape_value(probe)
+            if not is_finite(weight) or weight < 0.0 or weight > 1.00001:
+                return false
+            peak = maxf(peak, weight)
+            if step == 0:
+                start = weight
+            elif step == 200 and absf(weight-start) > 0.00001:
+                return false
+        print(clip, " probe peak ", peak)
+        if clip == CLIPS[0] and (peak < 0.18 or peak > 0.19):
+            return false
+        if clip == CLIPS[1] and peak < 0.99:
+            return false
     var offsets := [0.0, 0.5, 0.25, 0.75]
     for leg in 4:
         var label: String = ["ForeNear", "ForeFar", "HindNear", "HindFar"][leg]

@@ -34,7 +34,7 @@ The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins 
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 35,192 / 17,102 / 7,276 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 35,624 / 17,270 / 7,344 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 0.152 mm longitudinal drift after adding travel and 0.036 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -136,3 +136,13 @@ At full closure the lower lid rises 22.54 mm at the center and the upper lid des
 The [Elephant Medicine ophthalmology overview](https://www.elephantmedicine.info/ophthalmology) describes greater movement of the lower lid and hair growing from the eyelid skin. The displacement values and hair lengths are animation choices. The upper fold still looks angular in extreme close-up.
 
 Run `blender --background --factory-startup --python-exit-code 1 --python check_lids.py` from this directory. The check uses the UV layout and triangle order of these exports. It tests geometric contact with the lids and does not check hair-to-hair intersections.
+
+### Trunk tip motion
+
+The two rounded edges of the trunk tip draw together during EarFan and flex lightly in Walk. At LOD0 their spacing changes from 154 mm to 100 mm over the Probe shape. Both nasal passages stayed open in 21 sampled shapes per LOD. Godot and Blender clearance checks included the animated tip in 1,728 poses. Timing and range are artistic estimates.
+
+[Compare the previous and current tip](probe.jpg) from left to right. [Watch both loops](probe.mp4) or [compare the three levels of detail](probe-levels.mp4). The camera follows the final trunk joint. The 4.8-second clip shows Walk for 1.6 seconds, then EarFan for 3.2 seconds.
+
+The shaft centers stay fixed under the Probe deformation. The tip curls without closing completely. The fold along the septum still looks sharp in close-up, especially at LOD2.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_tip.py` from the repository root. At each shape weight, the checker tests nonadjacent triangle intersections, winding and spacing between the two lowest edge landmarks. It casts 12 parallel rays around a 6 mm radius circle at each nostril to check clearance inside the recess. The ear clearance test above also records the Probe weight from Godot for every joint sample. Regenerate the pose files before running it.

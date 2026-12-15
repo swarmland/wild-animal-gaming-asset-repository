@@ -27,7 +27,12 @@ def check(path, directory):
     with (directory / (path.stem + ".earposes")).open("rb") as stream:
         if stream.readline().strip().decode() != hashlib.sha256(data).hexdigest():
             raise ValueError("Regenerate the poses for " + path.name)
-        poses = np.fromfile(stream, "<f4").reshape(576, len(names), 4, 3)
+        samples = np.fromfile(stream, "<f4").reshape(576, 1 + len(names)*12)
+        probe = samples[:, 0]
+        poses = samples[:, 1:].reshape(576, len(names), 4, 3)
+        assert np.isfinite(samples).all()
+        assert probe.min() >= 0 and probe.max() <= 1
+        assert .18 < probe[:192].max() < .19 and probe[192:].max() > .99
 
     # Weld UV cuts for connected-component and shared-corner tests.
     positions, source, ids = np.unique(read(attrs["POSITION"], 3), axis=0,
@@ -83,6 +88,8 @@ def check(path, directory):
     # None of these shells uses the separate eyelid morph.
     vertices = np.unique(np.concatenate(shells))
     points = positions[vertices]
+    index = model["meshes"][0]["extras"]["targetNames"].index("Probe")
+    squeeze = read(primitive["targets"][index]["POSITION"], 3)[source][vertices]
     skin = joints[vertices]
     factors = weights[vertices, :, None, None]
     polygons = [np.searchsorted(vertices, f) for f in shells]
@@ -90,7 +97,7 @@ def check(path, directory):
     free = points[polygons[1], 1].min(axis=1) < 1.72
     for frame, pose in enumerate(poses):
         transforms = (pose[skin] * factors).sum(axis=1)
-        xyz = np.einsum("ij,ijk->ik", points, transforms[:, :3]) + transforms[:, 3]
+        xyz = np.einsum("ij,ijk->ik", points + probe[frame]*squeeze, transforms[:, :3]) + transforms[:, 3]
         trees = [BVHTree.FromPolygons(xyz.tolist(), f.tolist(), all_triangles=True)
                  for f in polygons]
         centers = xyz[rings].mean(axis=1)

@@ -29,6 +29,10 @@ func sample():
             push_error("Could not open pose output")
             quit(1)
             return
+        var probe := mesh.find_blend_shape_by_name("Probe")
+        if probe < 0:
+            quit(1)
+            return
         file.store_line(FileAccess.get_sha256(path))
         for clip in ["Walk", "EarFan"]:
             player.play(clip, 0.0)
@@ -42,6 +46,7 @@ func sample():
                         bone = mesh.skin.get_bind_bone(i)
                     var t := rig.get_bone_global_pose(bone) * mesh.skin.get_bind_pose(i)
                     transforms.append_array([t.basis.x, t.basis.y, t.basis.z, t.origin])
+                file.store_float(mesh.get_blend_shape_value(probe))
                 file.store_buffer(transforms.to_byte_array())
         file.close()
         animal.free()
