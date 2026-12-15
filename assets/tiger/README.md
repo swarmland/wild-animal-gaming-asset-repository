@@ -48,15 +48,17 @@ done
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
+The lower jaw now tapers beneath the whisker pads. Cheek fur continues under the jaw to replace a gray texture band. LOD0 has 350 tapered tufts per cheek and LOD1 has 100, drawn from the existing throat geometry budget. LOD2 uses the reshaped silhouette and texture alone. Inspect the cheek-to-neck join and the stiff tips in extreme close-up.
+
 ## Ten-instance playback
 
 Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently animated instances shared the mesh and textures. Each lighting pass used 30 warm-up frames and 60 measured frames with VSync disabled. The final draw count was 10 in each pass. Animation time covers CPU calls to advance all ten players. The GPU counter returned zero and is unavailable. These are frame intervals under ambient and directional light. HDRI and isolated skinning measurements remain open.
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.338 | 8.738 | 0.082 |
-| 0 | Harsh | 8.352 | 8.662 | 0.085 |
-| 1 | Soft | 8.357 | 8.856 | 0.084 |
-| 1 | Harsh | 8.318 | 8.629 | 0.078 |
-| 2 | Soft | 8.377 | 8.68 | 0.081 |
-| 2 | Harsh | 8.321 | 8.537 | 0.081 |
+| 0 | Soft | 8.322 | 11.197 | 0.086 |
+| 0 | Harsh | 8.46 | 9.027 | 0.082 |
+| 1 | Soft | 8.281 | 9.767 | 0.08 |
+| 1 | Harsh | 8.319 | 9.591 | 0.079 |
+| 2 | Soft | 8.371 | 9.24 | 0.083 |
+| 2 | Harsh | 8.355 | 9.093 | 0.083 |
