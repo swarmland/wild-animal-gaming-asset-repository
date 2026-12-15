@@ -121,7 +121,7 @@ The wild dog’s raised paws cast softer shadows as they leave the ground. In th
 
 [Compare the earlier model on the left with the new coat on the right](fringe.jpg). [Watch Listen at three levels of detail](detail.mp4).
 
-The rear cheek now shares the neck’s coat pattern. The chin and cheek carry 1,264 tapered tufts at LOD0 and 324 at LOD1. LOD2 uses the texture alone. In Blender, all 1,588 tuft centerlines crossed the head surface at rest. All bases use the head joint and have zero displacement in each morph target. The two surfaces still overlap, and a crease remains visible from below. The test covers the attachment of each tuft to the head. It does not check for contact between adjacent hairs.
+The rear cheek now shares the neck’s coat pattern. The chin and cheek carry 1,264 tapered tufts at LOD0 and 324 at LOD1. LOD2 omits this fringe but retains the separate cheek tufts described below. In Blender, all 1,588 tuft centerlines crossed the head surface at rest. All bases use the head joint and have zero displacement in each morph target. The two surfaces still overlap, and a crease remains visible from below. The test covers the attachment of each tuft to the head. It does not check for contact between adjacent hairs.
 
 ### Eye movement
 
@@ -381,3 +381,28 @@ The longest run with all paws above the 3 mm threshold dropped from 217 to 125 m
 The previous toe and central pad surfaces overlapped in the ground plane, causing flecks to appear during motion. A narrower central contact patch, separate texture coordinates and a rounded edge now distinguish the four toes from the main pad. LOD2 keeps flat toe undersides. Its tip angles widened from a median of 73.2 to 109.6 degrees across 48 horizontal sections. The coarse outline remains angular at high magnification.
 
 Run `python3 assets/wild-dog/check_soles.py` from a checkout containing e4631ab with NumPy and FFmpeg. For each level the test checks 40 pairs of projected contact patches across the four feet. The number of overlapping pairs in the bind pose fell from 16 to zero. The minimum separating gaps were 1.02, 1.29 and 2.43 mm at LOD0, LOD1 and LOD2. These measurements cover the underside polygons only. Higher on the foot, each toe still intersects the main paw for attachment. The motion and claw checks above use 400 Godot poses per behavior and detail level.
+
+### Cheek tufts at the temple
+
+[Compare 3347ebb on the left with the revised LOD2 on the right](temple.mp4). [Compare the three current detail levels](temple-levels.mp4). The camera follows one side in Trot and the other in Listen, starting at 0.8 seconds. The 30 fps recording shows one full cycle of each. Look just behind the eye during the blink. The two dark triangles were exposed hair roots. A soft vertical transition in the coat and a faceted upper lid are still visible in close-up.
+
+This pass covers the separate set of 418 cheek tufts across the three levels. Each root now sits below the local head surface. The tuft follows the color, shading and normal of the cheek underneath it. The two higher detail levels retain their tip motion. Triangle counts and animation tracks are unchanged. The sole regression check now excludes the cheek vertices tested here.
+
+| Detail | Tufts | Former roots with exposed corners at rest | Former tips inside at rest | Minimum root depth in motion (mm) | Minimum tip clearance in motion (mm) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 310 | 12 | 132 | 1.44 | 2.43 |
+| LOD1 | 96 | 54 | 38 | 1.38 | 2.41 |
+| LOD2 | 12 | 12 | 2 | 1.57 | 3.65 |
+
+The test casts rays along the lateral head axis through each root corner and tip at 60 poses per loop. Every root corner stayed inside and every tip outside. All 50,160 centerlines crossed outward. This checks contact with the cheek surface at sampled poses. It does not test collisions between hairs.
+
+From a checkout with 3347ebb in Git history, run these commands with Godot 4.7.2, Blender, Python, NumPy and FFmpeg.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_cheek.py -- "$poses"
+python3 assets/wild-dog/check_temple_video.py
+```
+
+The video test counts pixels below 115 on an 8-bit grayscale scale in the same 172 × 168 temple crop on each side of the comparison. Over frames 68 through 104 inclusive, the median dropped from 614 to zero. This measurement is specific to that crop and lighting.

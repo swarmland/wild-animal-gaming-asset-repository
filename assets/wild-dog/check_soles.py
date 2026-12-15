@@ -70,7 +70,11 @@ for lod in range(3):
                 i=sampler[key]
                 assert np.array_equal(a(i),b(i))
     v=b('POSITION')
-    stable=a('POSITION')[:,1]>.001
+    # The later cheek tufts are compared separately in check_cheek.py.
+    u,w=(a('TEXCOORD_0')*2048).T
+    cheek=(u>900)&(u<1210)&(w>709)&(w<890)&(a('POSITION')[:,0]>.55)
+    assert cheek.sum()==4*[310,96,12][lod]
+    stable=(a('POSITION')[:,1]>.001)&~cheek
     start=a('POSITION')
     changed=stable & (v[:len(stable)]!=start).any(1)
     assert changed.sum()==(64 if lod==2 else 0)
