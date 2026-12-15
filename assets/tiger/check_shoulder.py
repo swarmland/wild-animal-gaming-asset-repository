@@ -23,7 +23,7 @@ def measure(path):
     uv = read(mesh['attributes']['TEXCOORD_0'], 2)[faces]
     x, y, z = triangles.mean(axis=1).T
     u,w=(uv.mean(1)*2048).T
-    region = (x > .17) & (x < .59) & (y > .345) & (y < .97) & (abs(z) > .115) & (u < 1536) & (w < 500)
+    region = (x > .17) & (x < .59) & (y > .345) & (y < .97) & (abs(z) > .115) & (((u < 1536) & (w < 500)) | ((u >= 1171) & (u <= 1514) & (w >= 527) & (w <= 671)))
     # Give each triangle a local plane with its first edge along the x axis.
     a, b = (triangles[region, 1:] - triangles[region, :1]).transpose(1, 0, 2)
     length = np.linalg.norm(a, axis=1)

@@ -13,13 +13,16 @@ def decode(blob):
  data=subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-f','rawvideo','-pix_fmt','rgb24','-'],input=blob)
  return np.frombuffer(data,np.uint8).reshape(2048,2048,3)
 for f in sorted(pathlib.Path('assets/tiger').glob('tiger-lod*.glb')):
- g,view,attr=read(f.read_bytes())
+ # The subsequent shoulder unwrap intentionally changed indices and the chest.
+ g,view,attr=read(subprocess.check_output(['git','show','2546782ec4c418080699e38f83f5f5914d8a7e19:'+str(f)]))
+ now,cur,_=read(f.read_bytes())
  old,v,_=read(subprocess.check_output(['git','show','a3875102966213b139aa0357a2a04a210bed9c49:'+str(f)]))
  idx=g['images'][0]['bufferView']
  assert len(g['bufferViews'])==len(old['bufferViews'])
  assert [i for i in range(len(g['bufferViews'])) if view(i)!=v(i)]==[idx]
  p=attr('POSITION');uv=attr('TEXCOORD_0')*2048
  a,b=decode(v(idx)),decode(view(idx))
+ assert np.array_equal(b[302:1088,1708:1876],decode(cur(now["images"][0]["bufferView"]))[302:1088,1708:1876])
  for doc in (g,old):
   for entry in doc['bufferViews']: entry.pop('byteOffset',None)
   doc['bufferViews'][idx].pop('byteLength')

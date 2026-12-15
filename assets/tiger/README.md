@@ -162,7 +162,7 @@ Run `blender --background --factory-startup --python-exit-code 1 --python check_
 
 The throat tufts now take their skin weights and color from triangles on the finished torso. The undercoat fades into the shoulder fur, keeping whisker markings from the side projection off the chest. A shadow remains where the jaw overlaps the neck. LOD2 uses the texture alone.
 
-All 550 throat tufts at LOD0 and 140 at LOD1 intersect the animated torso in 60 samples of each loop. Mean absolute RGB difference across the lower chest seam fell from 37.64 to 5.83 at LOD0, 40.98 to 4.40 at LOD1 and 23.46 to 5.83 at LOD2 on a 0–255 scale. The triangle counts are unchanged.
+All 550 throat tufts at LOD0 and 140 at LOD1 intersect the animated torso in 60 samples of each loop. Mean absolute RGB difference across the lower chest seam fell from 37.64 to 4.28 at LOD0, 40.98 to 3.42 at LOD1 and 23.46 to 4.29 at LOD2 on a 0–255 scale. The triangle counts are unchanged.
 
 The color check compares nearest texels at 24, 15 and 8 shared positions with separate torso and foreleg UVs. It measures the base color map before lighting. The attachment test casts a ray from each tuft base to its tip against the moving torso and forelegs. In 3ea362c, 182–237 centerlines missed per LOD0 pose and 56–71 per LOD1 pose. A miss can indicate a buried tuft or a detached one.
 
@@ -370,6 +370,22 @@ Depth here describes the mesh profile. It has not been calibrated against a live
 
 [Compare a387510 on the left with the new coat on the right](abdomen.mp4) or [watch LOD0, LOD1 and LOD2 side by side](abdomen-levels.mp4). Each 30 fps recording follows the belly from one flank to the other during Stalk, then repeats the arc during LookAround at 1.8 seconds.
 
-The old side projection stretched dark bands across the underside. The revised color map tapers the stripes into a pale center and adds fur along the body. The shading near the inner legs still shows some stretching. The center color and stripe shapes are artistic choices.
+The old side projection stretched dark bands across the underside. The revised color map tapers the stripes into a pale center and adds fur along the body. This recording predates the inner shoulder revision below. The center color and stripe shapes are artistic choices.
 
-Run `python3 assets/tiger/check_abdomen.py` from a checkout with Git history through a387510, NumPy and FFmpeg. Exactly 94,000 color texels changed at each level. The test verifies that the changes stay in the abdominal strip and compares 6 × 6 texel neighborhoods at 40, 28 and 10 shared rim vertices respectively. These neighborhoods match the previous base texture. The test also compares every other GLB buffer view byte for byte. It does not test filtering at lower mip levels.
+Run `python3 assets/tiger/check_abdomen.py` from a checkout with Git history including a387510 and 2546782, NumPy and FFmpeg. The checker compares those two revisions and also verifies the current belly strip below texture row 1088 (smaller row indices). Exactly 94,000 color texels changed at each level in that earlier pass. The test verifies that the changes stay in the abdominal strip and compares 6 × 6 texel neighborhoods at 40, 28 and 10 shared rim vertices respectively. These neighborhoods match the previous base texture. The test also compares every other GLB buffer view byte for byte. It does not test filtering at lower mip levels.
+
+### Inner shoulders
+
+[Compare 2546782 on the left with the new mapping on the right](inner.mp4). [View LOD0, LOD1 and LOD2 from left to right](inner-levels.mp4). Each clip shows Stalk followed by LookAround at 1.8 seconds. The view passes underneath the forelegs to expose the stretched bands that were visible across the chest.
+
+Each inner shoulder has a separate UV patch. Pale fur continues from the chest into the legs. Some compression remains when the elbow swings forward, and the paw outlines still look angular up close.
+
+The table shows the 95th percentile ratio of the larger to smaller texture scale, measured over 60 Godot poses per behavior. A value of one indicates equal scale in both directions.
+
+| Detail | Triangles | Stalk before | Stalk after | LookAround before | LookAround after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 450 | 8.319 | 3.202 | 5.260 | 1.385 |
+| LOD1 | 220 | 7.306 | 3.119 | 5.257 | 1.635 |
+| LOD2 | 82 | 5.226 | 2.349 | 5.068 | 1.441 |
+
+Generate fresh poses with sample_throat.gd as described above. Run `python3 assets/tiger/check_inner.py -- "$poses"` from a checkout that includes 2546782, with NumPy and FFmpeg installed. The checker compares the same triangle corners before and after the split, including normals, skin weights and morph targets. It checks both orientations and measures base color at 94, 64 and 38 border vertices. At corners with multiple neighbors it uses the closest color. The largest difference averaged over RGB was 5.10 on a 0–255 scale. Lighting and mipmaps can change the visible result.

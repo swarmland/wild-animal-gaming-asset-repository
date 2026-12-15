@@ -39,7 +39,7 @@ for lod, count in enumerate([550, 140, 0]):
     # Match the torso atlas to the corresponding leg texel across UV splits.
     index = ids.reshape(-1)
     leg = {}
-    for i in np.flatnonzero(pix[:,0] < 1350):
+    for i in np.flatnonzero(pix[:,0] < 1536):
         leg.setdefault(index[i], i)
     diff=[]
     for i in np.flatnonzero((pix[:,0]>1540)&(v[:,0]>.32)&(v[:,0]<.72)&(v[:,1]<.8)):
