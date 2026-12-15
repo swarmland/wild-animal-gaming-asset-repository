@@ -14,12 +14,28 @@ FAUNA_LOD=0 godot --path . --script res://assets/tiger/preview.gd
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
+[Watch the moving-ground field recording](field.mp4). The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
+
 ## Checks and limits
 
 LOD0 / LOD1 / LOD2 contain 41,988 / 20,340 / 12,284 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square. Separate closed parts overlap at joints. Each file embeds base color and metallic-roughness maps.
 
-Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 31 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 3.31 mm longitudinal drift after adding travel and 0.76 mm height change across the three LODs. Measurements use joint transforms on flat ground.
+Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 3.31 mm longitudinal drift after adding travel and 0.76 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
-Cheek fur is represented by opaque shapes. Shoulder contours need further blending. Uneven terrain, full behavior coverage and the ten-instance benchmark remain open.
+Cheek fur is represented by opaque shapes. Shoulder contours need further blending. Uneven terrain, full behavior coverage and full GPU and skinning profiling remain open.
 
 Original procedural meshes, rigs, animation and textures by myxoh with Codex, under the repository MIT license.
+
+
+## Ten-instance playback
+
+Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently animated instances shared the mesh and textures. Each lighting pass used 30 warm-up frames and 60 measured frames with VSync disabled. The final draw count was 10 in each pass. Animation time covers CPU calls to advance all ten players. The GPU counter returned zero and is unavailable. These are frame intervals under ambient and directional light. HDRI and isolated skinning measurements remain open.
+
+| LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
+| --- | --- | ---: | ---: | ---: |
+| 0 | Soft | 8.114 | 9.333 | 0.09 |
+| 0 | Harsh | 8.123 | 9.339 | 0.088 |
+| 1 | Soft | 8.104 | 9.332 | 0.085 |
+| 1 | Harsh | 8.114 | 9.335 | 0.088 |
+| 2 | Soft | 8.128 | 9.409 | 0.09 |
+| 2 | Harsh | 8.063 | 9.361 | 0.086 |
