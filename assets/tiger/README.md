@@ -20,7 +20,9 @@ A continuous facial texture blends the cheek stripes into the profile. Raised ey
 
 ## Checks and limits
 
-LOD0 / LOD1 / LOD2 contain 38,420 / 15,934 / 4,294 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
+The upper and lower eyelids use a Blink morph target in LookAround at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.25 seconds in the field recording. Timing is an animation choice.
+
+LOD0 / LOD1 / LOD2 contain 40,060 / 16,998 / 5,070 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 72% stance interval measured at most 3.31 mm longitudinal drift after adding travel and 0.76 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -36,9 +38,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.644 | 9.041 | 0.141 |
-| 0 | Harsh | 8.598 | 9.07 | 0.138 |
-| 1 | Soft | 8.296 | 9.058 | 0.109 |
-| 1 | Harsh | 8.662 | 9.036 | 0.152 |
-| 2 | Soft | 8.078 | 9.107 | 0.151 |
-| 2 | Harsh | 8.536 | 9.0 | 0.137 |
+| 0 | Soft | 8.338 | 8.737 | 0.163 |
+| 0 | Harsh | 8.402 | 8.83 | 0.18 |
+| 1 | Soft | 8.358 | 9.029 | 0.168 |
+| 1 | Harsh | 8.435 | 9.377 | 0.162 |
+| 2 | Soft | 8.333 | 8.704 | 0.154 |
+| 2 | Harsh | 8.31 | 8.587 | 0.149 |
