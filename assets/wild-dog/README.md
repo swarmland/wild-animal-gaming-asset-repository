@@ -48,15 +48,17 @@ done
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
+The revised muzzle has a tapered jaw, a mouth crease and recessed nostrils. The cupped ears have separate inner and outer texture mapping. The rear head seam previously stretched 110 LOD0 triangles across the atlas. In Godot the widest head triangle now spans 0.70% of the texture width at LOD0, 1.13% at LOD1 and 2.26% at LOD2. Run --check-stance to test for spans reaching 4%.
+
 ## Ten-instance playback
 
 Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently animated instances shared the mesh and textures. Each lighting pass used 30 warm-up frames and 60 measured frames with VSync disabled. The final draw count was 10 in each pass. Animation time covers CPU calls to advance all ten players. The GPU counter returned zero and is unavailable. These are frame intervals under ambient and directional light. HDRI and isolated skinning measurements remain open.
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.361 | 9.05 | 0.072 |
-| 0 | Harsh | 8.339 | 9.072 | 0.071 |
-| 1 | Soft | 8.321 | 8.612 | 0.073 |
-| 1 | Harsh | 8.319 | 9.071 | 0.073 |
-| 2 | Soft | 8.333 | 8.583 | 0.069 |
-| 2 | Harsh | 8.329 | 9.059 | 0.071 |
+| 0 | Soft | 8.337 | 8.581 | 0.073 |
+| 0 | Harsh | 8.313 | 8.523 | 0.068 |
+| 1 | Soft | 8.328 | 8.635 | 0.07 |
+| 1 | Harsh | 8.359 | 8.762 | 0.071 |
+| 2 | Soft | 8.336 | 8.646 | 0.074 |
+| 2 | Harsh | 8.318 | 8.655 | 0.069 |

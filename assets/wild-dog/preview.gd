@@ -118,4 +118,29 @@ func check_stance(animal: Node3D) -> void:
                 for bone in feet:
                     low = minf(low, contact.minimum(bone))
     print(SPECIES, " lowest sole during transitions (mm) ", low * 1000.0)
+    if not check_head_uv(animal):
+        push_error("Head texture wraps across the atlas")
+        quit(1)
+        return
     quit(0 if worst < 0.001 and is_finite(low) and low >= 0.0 else 1)
+
+# The cylindrical head occupies the lower left portion of the atlas.
+# A triangle straddling the rear cut must use a duplicate rim vertex.
+func check_head_uv(animal: Node3D) -> bool:
+    var source: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
+    var arrays := source.mesh.surface_get_arrays(0)
+    var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+    var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+    var count := 0
+    var widest := 0.0
+    for i in range(0, indices.size(), 3):
+        var a := uv[indices[i]]
+        var b := uv[indices[i+1]]
+        var c := uv[indices[i+2]]
+        var right := maxf(a.x, maxf(b.x, c.x))
+        if right >= 0.75 or minf(a.y, minf(b.y, c.y)) <= 0.502:
+            continue
+        widest = maxf(widest, right - minf(a.x, minf(b.x, c.x)))
+        count += 1
+    print(SPECIES, " head triangles ", count, " max horizontal UV span ", widest)
+    return count > 0 and widest < 0.04
