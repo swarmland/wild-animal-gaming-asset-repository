@@ -307,3 +307,9 @@ Run `python3 assets/tiger/check_rump.py` from the repository root with NumPy and
 Run `python3 check_tail_wrap.py` in this folder with NumPy and FFmpeg. The test compares the repeated 17-pixel strips across the cut in the three embedded maps. It also checks the seam vertices and the texture area reserved for the tail. The largest channel difference was zero across all three levels. This measures base textures before lighting and mipmapping.
 
 The updated tail passed the attachment and self-intersection checks at 60 samples each of Stalk and LookAround per detail level. The earlier hip comparison above records the tail pattern before this update.
+
+## Lighting in the recordings
+
+[Compare the previous field lighting on the left and the new lighting on the right](lighting.mp4). Both views use the same geometry and animation. The [studio turntable](turntable.mp4) uses the revised preview script. Both setups use Reinhardt tone mapping and a weak diffuse light from below. The studio has neutral lights and the field uses a warmer sun. These are renderer settings. The GLBs are unchanged.
+
+For the field comparison, Godot 4.7.2 Web rendered six moving and six resting views per detail level. A matching magenta background pass isolated the animal, excluding a narrow border. Across 10,744,691 sampled pixels in 36 lossless frames, the number with at least one RGB channel at 255 fell from 298,650 to zero. Pixels with luma below 8 on a 0–255 scale changed from 5,984 to 6,441. These counts apply to the sampled field views before video compression. They do not measure the studio turntable or every frame in the film.
