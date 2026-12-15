@@ -22,6 +22,8 @@ A continuous facial texture blends the cheek stripes into the profile. Raised ey
 
 ## Checks and limits
 
+The GLBs now carry a subtle shading tint in COLOR_0. It combines short-range visibility from six poses per clip with shading near the soles. The tint stays fixed as the mesh bends, so transient shadows still need a light source. The Godot preview enables vertex color modulation on import. In the field recording, contact shadows use the lowest skinned sole samples. Across the three LODs, the shadow mask covered all 168 sampled planted positions within two mask pixels per axis.
+
 A continuous torso texture carries the coat around the chest. The underside of the jaw uses a separate projection, and shoulder markings follow the adjacent flank. LOD0 and LOD1 add 550 and 140 tapered throat tufts respectively. LOD2 relies on the coat texture. Check the shoulder join during travel and the chin from below.
 
 The upper and lower eyelids use a Blink morph target in LookAround at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.25 seconds in the field recording. Timing is an animation choice.
@@ -50,7 +52,7 @@ The whisker pads project above the jaw crease. Each side carries 17 curved whisk
 
 ### Standing contact
 
-Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading. The shadow mask covered 168 sampled planted positions within two mask pixels per axis.
+Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading.
 
 Stalk paws flex up to 24.5° during swing. The sampled planted soles cleared the floor by 0.79–1.54 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
 
