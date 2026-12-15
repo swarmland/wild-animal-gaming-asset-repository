@@ -65,13 +65,18 @@ for lod in range(3):
         return raw[begin:begin+b['byteLength']]
     before=np.frombuffer(previous(old['accessors'][prim['indices']]['bufferView']),'<u2').reshape(-1,3)
     assert np.array_equal(before[~changed],faces[~changed])
-    for i,acc in enumerate(gltf['accessors']):
+    # Verify historical geometry at the last hide revision. The later changes
+    # to lid shading and Walk are checked separately by check_curl.py.
+    painted=subprocess.check_output(['git','show','545ec76:assets/elephant/'+path.name])
+    painted_end=20+int.from_bytes(painted[12:16],'little')
+    pigment=json.loads(painted[20:painted_end])
+    for i,acc in enumerate(pigment['accessors']):
         if i in (prim['indices'],attrs['TEXCOORD_0']):continue
         oldacc=old['accessors'][i]
-        buf=gltf['bufferViews'][acc['bufferView']]
-        offset=end+8+buf.get('byteOffset',0)
+        buf=pigment['bufferViews'][acc['bufferView']]
+        offset=painted_end+8+buf.get('byteOffset',0)
         original=previous(oldacc['bufferView'])
-        latest=data[offset:offset+buf['byteLength']]
+        latest=painted[offset:offset+buf['byteLength']]
         if acc['count']==len(v):
             a=np.frombuffer(original,'u1').reshape(oldacc['count'],-1)
             b=np.frombuffer(latest,'u1').reshape(len(v),-1)

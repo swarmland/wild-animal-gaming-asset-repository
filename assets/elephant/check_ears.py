@@ -103,6 +103,8 @@ def check(path, directory):
         raise ValueError("Unexpected trunk ordering")
     peak = 0.
     sweep = []
+    floor = float("inf")
+    walk_angles = []
     # None of these shells uses the separate eyelid morph.
     vertices = np.unique(np.concatenate(shells))
     points = positions[vertices]
@@ -129,6 +131,30 @@ def check(path, directory):
             raise ValueError(path.name + " intersecting tusk faces")
         cap = ordered[:[16,11,7][lod]]
         caps.append(np.searchsorted(vertices, cap))
+    if "--switches" in sys.argv:
+        with (directory / (path.stem + ".switches")).open("rb") as stream:
+            assert stream.readline().strip().decode() == hashlib.sha256(data).hexdigest()
+            samples = np.fromfile(stream, "<f4").reshape(1024, len(primitive["targets"]) + len(names)*12)
+        assert np.isfinite(samples).all()
+        # Restrict the collision query to the free shaft, torso and legs.
+        # Head, sockets and ears are tested separately in the loop pass.
+        groups = [polygons[1][free], polygons[0], *polygons[4:]]
+        used = np.unique(np.concatenate(groups))
+        local = [np.searchsorted(used, f).tolist() for f in groups]
+        shapes = np.stack([read(t["POSITION"], 3)[source][vertices][used] for t in primitive["targets"]])
+        for frame, sample in enumerate(samples):
+            pose = sample[len(shapes):].reshape(len(names),4,3)
+            transforms = (pose[skin[used]] * factors[used]).sum(axis=1)
+            xyz = np.einsum("ij,ijk->ik", points[used]+np.einsum("i,ijk->jk",sample[:len(shapes)],shapes), transforms[:,:3])+transforms[:,3]
+            floor = min(floor, float(xyz[local[0],1].min()))
+            verts = xyz.tolist()
+            shaft = BVHTree.FromPolygons(verts,local[0],all_triangles=True)
+            for other in local[1:]:
+                if shaft.overlap(BVHTree.FromPolygons(verts,other,all_triangles=True)):
+                    raise ValueError(f"{path.name} transition sample {frame} shaft collision")
+        print(path.name, "1024 transition poses, minimum free shaft height (m)", floor)
+        assert floor>0
+        return
     for frame, pose in enumerate(poses):
         transforms = (pose[skin] * factors).sum(axis=1)
         xyz = np.einsum("ij,ijk->ik", points + probe[frame]*squeeze, transforms[:, :3]) + transforms[:, 3]
@@ -141,6 +167,12 @@ def check(path, directory):
         if ratios.min() < .995 or ratios.max() > 1.014:
             raise ValueError(f"{path.name} sample {frame} excessive trunk deformation")
         head = trees[1]
+        if frame < 192:
+            line = centers[count//4]-centers[0]
+            walk_angles.append(np.degrees(np.arctan2(line[0],line[1])))
+        floor = min(floor, float(xyz[polygons[1][free],1].min()))
+        if any(free[a] for a,b in head.overlap(trees[0])):
+            raise ValueError(f"{path.name} sample {frame} free trunk touches torso or legs")
         f = polygons[1]
         if any(a < b and not set(f[a]).intersection(f[b]) for a, b in head.overlap(head)):
             raise ValueError(f"{path.name} sample {frame} trunk or skull self-intersection")
@@ -164,6 +196,8 @@ def check(path, directory):
             f = polygons[2 + side]
             if any(a < b and not set(f[a]).intersection(f[b]) for a, b in ear.overlap(ear)):
                 raise ValueError(label + " self-intersection")
+    print(path.name, "minimum free trunk height (m)", floor, "Walk distal angle range", min(walk_angles), max(walk_angles))
+    assert floor>0 and min(walk_angles)<0<max(walk_angles)
     travel = np.ptp(sweep[:192])
     print(path.name, "Walk tip lateral range relative to upper shaft (m)", travel)
     assert .30 < travel < .34

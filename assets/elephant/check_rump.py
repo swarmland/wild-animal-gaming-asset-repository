@@ -30,7 +30,10 @@ for lod in range(3):
     base='3a50a3d35df894341a584c35625e07d0aeeba2ec'
     old,previous,before=model(subprocess.check_output(['git','show',base+':'+str(path)]))
     doc,parts,after=model(path.read_bytes())
-    assert old==doc and previous==parts
+    # Later lid shading and Walk changes are covered by check_curl.py.
+    painted,buffers,colors=model(subprocess.check_output(['git','show','545ec76:'+str(path)]))
+    assert old==painted and previous==buffers
+    assert all(np.array_equal(a,b) for a,b in zip(colors,after))
     p=doc['meshes'][0]['primitives'][0]
     def read(idx,dtype,n):
         return np.frombuffer(parts[doc['accessors'][idx]['bufferView']],dtype).reshape(-1,n)

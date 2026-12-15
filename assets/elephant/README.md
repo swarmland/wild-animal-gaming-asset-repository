@@ -78,6 +78,22 @@ Both ears now taper toward rounded rims. At revision f37bbd0, nonadjacent triang
 
 The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear crossed the torso in 9 of 120 EarFan samples at LOD0. The revised meshes passed 3,456 checks at 120 Hz across Walk and EarFan, both ears and all three LODs. No sampled ear crossed the torso or itself. Both retained contact with the skull. The test excludes blends between clips.
 
+### Walking trunk motion
+
+[Compare the previous Walk on the left with the revised swing on the right](curl.mp4). [Watch Walk and EarFan at all three levels](curl-levels.mp4). Six lower joints flex in sequence. In Walk the lower quarter of the shaft swings from about 20° forward to 25° back relative to vertical in side view. The tip sweeps 309 mm laterally relative to the upper shaft. The timing and range are artistic estimates.
+
+The free shaft cleared the connected legs, torso and tusks in 1,728 loop samples and 3,072 transition samples. Minimum sampled height above the floor was 171 mm rounded to the nearest millimeter. During Walk the tip can overlap a foot in side view. The nearest sampled lower-trunk vertex to a front foot triangle was 97.8 mm away at LOD0, 99.3 mm at LOD1 and 99.4 mm at LOD2. This separate test includes nail shells and all shape keys. Vertex distances do not establish continuous clearance between frames.
+
+Run the ear clearance commands below first. Then run these from the repository root with the same pose directory and commits 545ec76 and afb0ae9 available. The switches test samples 32 frames at 24 fps from 16 starting phases in each direction per detail level. It checks the free shaft against the torso, legs and tusks during the blend. The nail shell check covers Walk.
+
+```sh
+python3 assets/elephant/check_curl.py
+godot --headless --path . --script assets/elephant/sample_ears.gd -- "$poses" --switches
+blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_ears.py -- "$poses" --switches
+godot --headless --path . --script assets/elephant/sample_chest.gd -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_tip_clearance.py -- "$poses"
+```
+
 ### Lower trunk
 
 [Compare the previous folds on the left with the new hide on the right](shaft.jpg). [Watch both versions in motion](folds.mp4). The first 4.8 seconds track the middle of the trunk. The second half follows the tip through the same Walk and EarFan loops. Each view pairs the previous draft on the left with the revision on the right.
@@ -86,7 +102,7 @@ Shorter crosswise creases and branching grooves interrupt the repeated rings. Th
 
 Run `python3 assets/elephant/check_folds.py` with NumPy and FFmpeg. It compares 73, 41 and 17 pairs of seam vertices respectively and checks matching eight-texel strips in all three maps. On the unwrapped shaft, it subtracts each column’s mean brightness and divides the standard deviation of row averages by the standard deviation of the whole patch. Strong bands that run all the way around the shaft increase this ratio. It fell from 0.420 to 0.344 while overall contrast rose from 16.11 to 16.69 on the 8-bit scale. This is a texture diagnostic. It cannot establish whether the folds match real skin.
 
-The earlier shaft revision added a continuous cylindrical hide texture and six repositioned joints. Peak extension between adjacent shaft ring centers during EarFan fell from 8.07% to 1.37% at LOD0, 7.51% to 0.92% at LOD1 and 7.15% to 0.71% at LOD2 compared with b9f110c. Across 1,728 Godot samples at 120 Hz, the joined head and trunk had no self-intersections between nonadjacent triangles and the free shaft cleared both tusks. The draft checker excludes transitions.
+The earlier shaft revision added a continuous cylindrical hide texture and six repositioned joints. Peak extension between adjacent shaft ring centers during EarFan fell from 8.07% to 1.37% at LOD0, 7.51% to 0.92% at LOD1 and 7.15% to 0.71% at LOD2 compared with b9f110c. Across 1,728 Godot samples at 120 Hz, the joined head and trunk had no self-intersections between nonadjacent triangles and the free shaft cleared both tusks. The loop test excludes transitions. The switches test covers them separately.
 
 The checker below measures changes against each segment’s rest length. It tests tusk contact on triangles that extend below 1.72 m in the rest mesh so the sockets can overlap the skull.
 
