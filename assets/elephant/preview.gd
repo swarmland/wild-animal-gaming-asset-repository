@@ -81,9 +81,15 @@ func setup():
 func show_pose(seconds: float, delta := 0.0):
     var clip: String = CLIPS[int(seconds / 4.0) % 2]
     if player.current_animation != clip:
-        player.play(clip, 0.36 if seconds > 0 else 0.0)
+        if player.current_animation.is_empty():
+            player.play(clip, 0.0)
+        else:
+            contact.begin(player, clip, clip == CLIPS[1])
     player.advance(delta)
-    contact.resolve()
+    if not contact.tracks.is_empty():
+        contact.advance_step(delta)
+    else:
+        contact.resolve()
     var angle := TAU * seconds / 8.0
     camera.position = CENTER + Vector3(sin(angle), 0.16, cos(angle)) * WIDTH
     camera.look_at_from_position(camera.position, CENTER)
