@@ -78,6 +78,14 @@ Both ears now taper toward rounded rims. At revision f37bbd0, nonadjacent triang
 
 The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear crossed the torso in 9 of 120 EarFan samples at LOD0. The revised meshes passed 3,456 checks at 120 Hz across Walk and EarFan, both ears and all three LODs. No sampled ear crossed the torso or itself. Both retained contact with the skull. The test excludes blends between clips.
 
+### Lower trunk
+
+[Compare the previous folds on the left with the new hide on the right](shaft.jpg). Both columns show the same phases and camera angles relative to the tip.
+
+The lower trunk now has a continuous cylindrical hide texture and six repositioned joints. Peak extension between adjacent shaft ring centers during EarFan fell from 8.07% to 1.37% at LOD0, 7.51% to 0.92% at LOD1 and 7.15% to 0.71% at LOD2 compared with b9f110c. Across 1,728 Godot samples at 120 Hz, the joined head and trunk had no self-intersections between nonadjacent triangles and the free shaft cleared both tusks. The draft checker excludes transitions.
+
+The checker below measures changes against each segment’s rest length. It tests tusk contact on triangles that extend below 1.72 m in the rest mesh so the sockets can overlap the skull.
+
 ### Recheck ear clearance
 
 Run from the repository root with Godot 4.7.2 and Blender 5.2. The first command creates a temporary directory for the poses. The Blender script checks the GLB hash before applying the exported transforms. It assumes this export's mesh layout and separate ear components.
