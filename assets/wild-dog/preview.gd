@@ -214,6 +214,13 @@ func check_follow_through(animal: Node3D) -> bool:
         var start := Quaternion.IDENTITY
         var initial := PackedFloat32Array()
         var peak := 0.0
+        var ears := [rig.find_bone("ear1"), rig.find_bone("ear-1")]
+        if ears.has(-1):
+            return false
+        var rest: Array[Quaternion] = []
+        var onset := [-1.0, -1.0]
+        var flick_start: Array[Quaternion] = []
+        var flick := [0.0, 0.0]
         var response := 0.0
         for sample in 241:
             player.seek(player.current_animation_length * sample / 240.0, true)
@@ -225,6 +232,20 @@ func check_follow_through(animal: Node3D) -> bool:
             elif sample == 240 and not start.is_equal_approx(rotation):
                 return false
             peak = maxf(peak, rotation.angle_to(start))
+            for side in 2:
+                var ear := rig.get_bone_pose_rotation(ears[side])
+                if not ear.is_finite():
+                    return false
+                if sample == 0:
+                    rest.append(ear)
+                elif sample == 240 and not ear.is_equal_approx(rest[side]):
+                    return false
+                if onset[side] < 0.0 and ear.angle_to(rest[side]) > deg_to_rad(2.0):
+                    onset[side] = player.current_animation_length * sample / 240.0
+                if sample == 159:
+                    flick_start.append(ear)
+                if sample >= 159 and sample <= 183:
+                    flick[side] = maxf(flick[side], rad_to_deg(ear.angle_to(flick_start[side])))
             for i in count:
                 var weight := source.get_blend_shape_value(i)
                 if not is_finite(weight) or weight < -0.00001 or weight > 1.00001:
@@ -235,6 +256,12 @@ func check_follow_through(animal: Node3D) -> bool:
                     return false
                 if i > 0:
                     response = maxf(response, absf(weight - initial[i]))
+        if onset.has(-1.0):
+            return false
+        if clip == CLIPS[1]:
+            print("Listen ear onset seconds ", onset, " flick degrees ", flick)
+            if onset[1] - onset[0] < 0.05 or flick[0] > 1.0 or flick[1] < 12.0:
+                return false
         print(clip, " peak head degrees ", rad_to_deg(peak), " hair weight change ", response)
         if peak < deg_to_rad(12.0 if clip == CLIPS[1] else 1.0):
             return false

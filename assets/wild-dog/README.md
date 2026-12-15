@@ -80,7 +80,7 @@ done
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
-The revised muzzle has a tapered jaw, a mouth crease and recessed nostrils. The cupped ears have separate inner and outer texture mapping. The rear head seam previously stretched 110 LOD0 triangles across the atlas. In Godot the widest head triangle now spans 0.70% of the texture width at LOD0, 1.13% at LOD1 and 2.26% at LOD2. Run --check-stance to test for spans reaching 4%.
+The revised muzzle has a tapered jaw, a mouth crease and recessed nostrils. Each ear now uses one continuous texture around its rim. The rear head seam previously stretched 110 LOD0 triangles across the atlas. In Godot the widest head triangle now spans 0.70% of the texture width at LOD0, 1.13% at LOD1 and 2.26% at LOD2. Run --check-stance to test for spans reaching 4%.
 
 ## Ten-instance playback
 
@@ -102,3 +102,11 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 [Compare the old mapping on the left with the new mapping on the right](coat.jpg). The first two rows show Trot and the last shows Listen. The source coat, geometry, weights and animation are unchanged from a105d49.
 
 Run `python3 check_coat.py` from this directory with NumPy installed. The script measures the ratio of the largest and smallest texture scales on each rest-pose triangle in a fixed region of the outer thighs. A ratio of 1 indicates equal scale in every direction. The 95th percentile fell from 5.77 to 2.82 across 254 triangles at LOD0, from 3.20 to 2.89 across 119 at LOD1 and from 5.07 to 3.31 across 46 at LOD2. This test does not measure skin deformation during animation.
+
+## Ear motion and texture
+
+[Compare the previous ears on the left with the revised ears on the right](ears.jpg). [Watch all three detail levels](detail.mp4). The fur blends across the rolled rims, with the texture cut on the back of each ear.
+
+Listen now turns one ear before the other, holds through the head tilt and adds a one-sided flick. At all three LODs the ears crossed 2° of local rotation 80 ms apart. Between 2.12 and 2.44 seconds one moved 17.82° and the other moved less than 0.1°. These are authored timings. The ear roots stayed attached and the ears neither crossed each other nor folded through themselves in 1,440 clip poses and 2,160 transition poses sampled in Godot. The upper rims cleared the neck. The roots overlap the head and neck by design.
+
+Run the stance test above to check ear rotation, onset and loop closure. The separate Blender check used 120 samples per second, including 45 poses per switch from eight starting phases in both directions. Neck clearance covers triangles entirely above 0.93 m in the rest pose.
