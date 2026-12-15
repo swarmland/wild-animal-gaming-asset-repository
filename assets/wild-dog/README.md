@@ -123,11 +123,19 @@ The rear cheek now shares the neck’s coat pattern. The chin and cheek carry 1,
 
 ### Eye movement
 
-In Listen, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to about 50–52% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in Listen and stayed at zero during Trot at all three LODs. The timing is hand-authored.
+In Listen, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to about 42–43% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in Listen and stayed at zero during Trot at all three LODs. The timing is hand-authored.
 
 [Compare the earlier gaze revisions](eyes.jpg) with the earlier version on the left. [Watch the gaze and blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The camera follows the head so the motion of the iris remains visible.
 
 The two gaze shapes deform the curved front of each eye and keep the rim fixed. In 21 bind-pose samples per direction no affected triangle reversed orientation. The stance test checks that the imported shapes never pull in opposite directions at once. The blink mask measures central iris visibility only. The lid creases and fur still look stylized at this magnification.
+### Eyelid corners
+
+[Compare the original margins on the left with the revised fit on the right](margin.jpg). Each row shows one mesh level, starting with LOD0. The margin now meets at a consistent position as mesh detail changes. The roughness map softens the highlight where the lid merges into the cheek. The crease still looks angular at very close range.
+
+The wild dog’s open margins measured 2.26, 1.59 and 4.28 mm apart at LOD0, LOD1 and LOD2 in e644272. They now measure 0.084 mm at all three levels. Measurements use the vertical gap at 95% of the modeled eye radius on both sides of center. At full Blink, no eye triangle center was visible in the 18 sampled Blender views.
+
+The additional check in check_lid_fur.py casts rays from each eye triangle center toward three directions per eye at zero and full blink weight with neutral gaze. It includes the outer edge beyond the central iris mask. It can miss narrow gaps between samples.
+
 ### Eyelid fur
 
 The lids carry 376 short hairs at LOD0 and 148 at LOD1. In Blender all 524 strands intersected the lid mesh at each of 21 blink weights. LOD2 omits the strands. The lower lid blends further into the cheek. The edge of the closed upper lid remains visible in close-up.
@@ -230,7 +238,7 @@ At LOD1 the tail shot averaged 24 and 39 nearly white pixels in Trot and Listen 
 
 ## Optional eye reflections in Godot
 
-[Compare three views](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s plains image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
+[Compare three views from the previous lid geometry](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s plains image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
 
 The GLBs and the default preview work independently of this effect. To try it in a Godot scene, pass a mipmapped landscape texture with sky in its upper half and a material instance unique to this animal. This uses the material’s next pass and adds a transparent draw of the mesh. Disable it for distant shots if fill rate is a concern.
 
