@@ -40,7 +40,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 43,640 / 17,502 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 49,840 / 19,862 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 0.171 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -135,3 +135,19 @@ The lids carry 376 short hairs at LOD0 and 148 at LOD1. In Blender all 524 stran
 [Inspect the lids before and after](lids.jpg). The earlier mesh appears on the left. Watch [the eye movement at all three levels](gaze.mp4) to inspect the moving crease and hair tips.
 
 Run `blender --background --factory-startup --python-exit-code 1 --python check_lid_fur.py` in this directory. The test checks contact with the lid surface across the Blink shape, welded edge counts and UV areas. It cannot tell whether a hair is visible above the surrounding coat.
+
+### Tail movement and coat
+
+[Compare the former and revised tail](tail.jpg) with the earlier model on the left. [Watch Trot and Listen](tail.mp4) at LOD0 or [compare all three levels](tail-levels.mp4) from highest to lowest detail.
+
+The tail has 1,550 tapered tufts at LOD0 and 590 at LOD1. LOD2 uses the wider tip without individual tufts. In 60 Godot poses per clip and level, peak extension between neighboring tail sections fell from 3.38% in f583a74 to 1.17%. Every tuft centerline intersected the skinned tail in every sampled pose. The fur follows the tail joints and has no independent wind simulation.
+
+Each tuft inherits the skin weights of its attachment triangle. Its shading uses nearby exposed coat samples because the buried roots receive little light. Check the outer white fringe in backlight, where some strands look stiff.
+
+From the project root, run these commands with an empty temporary folder. Godot exports the joint transforms and Blender checks the tuft centerlines and the distances between neighboring ring centers. The 1.5% tolerance is a regression check for these meshes.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_tail.gd -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_tail.py -- "$poses"
+```
