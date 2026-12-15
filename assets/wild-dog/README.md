@@ -357,4 +357,17 @@ The controller samples each destination pose when loading the animal. A new requ
 
 Run `godot --headless --path . --script res://assets/wild-dog/check_reversal.gd`. The test reverses both transitions at four fractions of the step from eight starting phases, at 24 and 60 fps across all three detail levels. Across 384 reversals, the largest difference in average ground speed between the two frames straddling the switch was 8.30% of gait speed, down from about 91%. At the call itself, the ankle’s forward coordinate stayed fixed. This checks the intermediate rig state before the next rendered frame.
 
-The worst cumulative ankle travel during contact after a reversal was 8.61 mm using the 3 mm threshold above. The trot includes unsupported frames. Their timing still needs comparison with real footage. Vertical movement at the leg root reached 83.8 mm in a single 24 fps frame. Rapid switches can still look abrupt.
+The worst cumulative ankle travel during contact after a reversal was 8.69 mm using the 3 mm threshold above. The trot includes unsupported frames. Their timing still needs comparison with real footage.
+
+## Leg movement during rapid restarts
+
+[Watch the former controller on the left and the revised one on the right](joints.mp4). Both recordings run at half speed and show a stop request halfway through the gait, reversed about a tenth of the way through the stop. The controller selects a pair of paws to stagger during restart and gives a trailing paw an earlier lift. The knee bends further during the swing.
+
+The same 384 cases in `check_reversal.gd` measure the maximum single-frame change in height of a hip or shoulder and the maximum 3D distance travelled by a knee in the stationary model frame. Each column reports its own worst sample across all legs.
+
+| FPS | Leg root before → after (mm) | Knee before → after (mm) |
+| ---: | ---: | ---: |
+| 24 | 83.8 → 71.5 | 120.7 → 116.9 |
+| 60 | 35.6 → 31.4 | 50.9 → 53.1 |
+
+The longest run with all paws above the 3 mm threshold dropped from 217 to 125 ms across the two frame rates. Peak knee travel increased by 2.2 mm at 60 fps. Worst contact travel increased from 8.61 to 8.69 mm. These checks measure continuity on level ground. Wildlife footage is still needed to judge natural timing.
