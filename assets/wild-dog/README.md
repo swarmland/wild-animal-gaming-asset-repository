@@ -40,7 +40,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 49,840 / 19,862 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 49,872 / 19,894 / 4,958 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail, toes and claws remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 0.171 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -58,7 +58,7 @@ for level in 0 1 2; do
 done
 ```
 
-The legs now share the torso surface at the shoulders and hips. A Blender triangle intersection test using 60 Godot poses per clip per LOD found no intersections between nonadjacent triangles in this surface across 360 poses. It excludes separate parts such as the head, tail and toes. Moving the forelegs forward and hind legs back by 18 mm each left at least 20 mm longitudinal clearance between same-side low paw vertices in 60 Trot samples per LOD. A sharp coat boundary remains on the rear thigh.
+The legs now share the torso surface at the shoulders and hips. A Blender triangle intersection test using 60 Godot poses per clip per LOD found no intersections between nonadjacent triangles in this surface across 360 poses. It excludes separate parts such as the head, tail and toes. Before adding the claws, moving the forelegs forward and hind legs back by 18 mm each left at least 20 mm longitudinal clearance between same-side low paw vertices in 60 Trot samples per LOD. A sharp coat boundary remains on the rear thigh.
 
 A fuller nose and rounded lower jaw replace the pointed profile. Each side carries 9 tapered whiskers at LOD0 and 4 at LOD1. Blender found no self-intersections between nonadjacent triangles on the main head surface at any LOD. Every modeled whisker intersects the muzzle at rest. LOD2 omits the modeled whiskers. Four head angles per LOD and the blink masks were checked in the Godot 4.7.2 Web export using headless Chrome. Fine strands can shimmer in motion.
 
@@ -158,7 +158,7 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 The short throat tufts take their position, color and skin weights from the finished torso triangles. Their illumination comes from the exposed coat. The pale breast marking continues onto the forelegs. Its shape is an artistic choice. LOD2 uses the texture alone, and the transition under the dark chin is still visible in close-up.
 
-All 550 throat tufts at LOD0 and 150 at LOD1 intersected the animated torso or upper forelegs in 60 samples of each behavior. Mean absolute RGB difference at the chest seam fell from 49.47 to 3.62 at LOD0, 37.17 to 3.55 at LOD1 and 42.29 to 4.29 at LOD2 on a 0–255 scale. Triangle counts are unchanged.
+All 550 throat tufts at LOD0 and 150 at LOD1 intersected the animated torso or upper forelegs in 60 samples of each behavior. Mean absolute RGB difference at the chest seam fell from 49.47 to 3.62 at LOD0, 37.17 to 3.55 at LOD1 and 42.29 to 4.29 at LOD2 on a 0–255 scale. That throat update preserved triangle counts.
 
 In 923219a, 182–194 tuft centerlines missed per pose at LOD0 and 52–58 at LOD1. A miss can mean a buried or detached tuft. The checker casts rays from tuft roots to tips against the animated body. It compares nearest base color texels at 22, 14 and 7 shared chest positions with different UVs, before lighting. These measurements cover the sampled points and poses.
 
@@ -177,3 +177,19 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 The Sniff shape lifts the upper rim and widens both nostrils. Listen has two quick intakes and a softer third pulse. Trot uses a smaller, even motion. The timing is an animation choice. The stance test counts the upward crossings of weights 0.50 in Listen and 0.24 in Trot and checks that both clips close.
 
 Run `blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_sniff.py` from the repository root. At 21 weights between rest and full flare the affected faces retained at least 81% of their projected rest area. No nonadjacent muzzle triangles intersected. All 18 LOD0 and 8 LOD1 whisker root centers remained inside the muzzle. LOD2 omits the whiskers. Maximum displacement at full weight was 4.51, 4.50 and 3.95 mm respectively. This test isolates the nasal shape in head space.
+
+### Toes and claws
+
+[Compare the previous paws on the left with the new ones on the right](paws.jpg), [watch Trot and Listen](paws.mp4) or [view LOD0 through LOD2 from left to right](paws-levels.mp4).
+
+Each paw has four knuckles and four curved claws. The toe fur darkens toward the pads. Both the toes and claws follow the foot bone rigidly. A claw intersects its own digit but clears the main paw surface. This version adds 32 triangles at LOD0 and LOD1 and removes 32 at LOD2.
+
+Godot sampled 400 poses per behavior per level. The lowest claw vertices stayed 3.31, 3.55 and 3.58 mm above the flat floor. The minimum longitudinal gap between low rigid vertices on the front and rear paws on the same side was 10.04, 10.43 and 11.89 mm. The gap is smaller than before the claws were added. The measurement includes all rigid foot vertices below 60 mm in the bind pose. It excludes transitions and uneven terrain.
+
+The separate stance test still measured less than 0.171 mm of longitudinal slide. Run these commands from the repository root for the attachment and clearance checks. The optional flag writes a separate file for each level with the GLB hash, morph weights and bone transforms.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses" --paws
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_paws.py -- "$poses"
+```

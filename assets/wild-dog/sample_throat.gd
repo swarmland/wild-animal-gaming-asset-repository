@@ -5,7 +5,9 @@ func _initialize():
 
 func sample():
     var args := OS.get_cmdline_user_args()
-    if args.size() != 1 or not DirAccess.dir_exists_absolute(args[0]):
+    var paws := args.size() == 2 and args[1] == "--paws"
+    var count := 400 if paws else 60
+    if (args.size() != 1 and not paws) or not DirAccess.dir_exists_absolute(args[0]):
         push_error("Supply an existing output directory after --")
         quit(1)
         return
@@ -23,15 +25,15 @@ func sample():
         var rig: Skeleton3D = animal.find_children("*", "Skeleton3D")[0]
         var player: AnimationPlayer = animal.find_children("*", "AnimationPlayer")[0]
         player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-        var file := FileAccess.open(args[0].path_join(stem + ".pose"), FileAccess.WRITE)
+        var file := FileAccess.open(args[0].path_join(stem + (".paws" if paws else ".pose")), FileAccess.WRITE)
         if not file:
             quit(1)
             return
         file.store_line(FileAccess.get_sha256("res://assets/wild-dog/" + stem + ".glb"))
         for clip in ["Trot", "Listen"]:
             player.play(clip, 0.0)
-            for frame in 60:
-                player.seek(player.current_animation_length * frame / 60.0, true)
+            for frame in count:
+                player.seek(player.current_animation_length * frame / float(count), true)
                 rig.force_update_all_bone_transforms()
                 for index in mesh.get_blend_shape_count():
                     file.store_float(mesh.get_blend_shape_value(index))
