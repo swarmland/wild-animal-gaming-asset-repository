@@ -267,3 +267,17 @@ To enable the effect in preview.gd, insert this line once after setting the vert
 ```gdscript
     preload("res://assets/wild-dog/mantle.gd").attach(material, SPECIES == "wild-dog")
 ```
+
+## Breathing
+
+[Watch nose and ribs together](breath.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](breath-levels.mp4). The first 0.8 seconds show Trot. Listen plays twice, first from above and then from the side. The first two quick sniffs share a breath. A smaller expansion accompanies the third sniff. These are artistic timing and amplitude choices pending comparison to wildlife footage.
+
+The Inhale shape broadens the lower ribs and lowers the belly slightly. Its surface normals follow the deformation. Across 60 Godot poses per clip per LOD, the largest range of sideways displacements from Inhale alone was 5.8–6.2 mm during Trot and 16–17 mm during Listen. All affected triangles retained at least 95% of their area projected onto the corresponding triangle plane without Inhale. This local test does not exclude collisions between distant triangles.
+
+Run from the repository root with Godot 4.7.2 and Python with NumPy installed.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses"
+python3 assets/wild-dog/check_breath.py -- "$poses"
+```
