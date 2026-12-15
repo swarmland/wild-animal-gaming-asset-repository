@@ -228,3 +228,9 @@ All 14 nails now follow the curve of the foot with a rounded crown, flatter lowe
 The contours use 22, 16 and 10 samples per ring at LOD0, LOD1 and LOD2. Compared with 7135671 this adds 2,912, 1,120 and 280 triangles respectively. Earlier performance figures predate the geometry change.
 
 Run `blender --background --factory-startup --python-exit-code 1 --python check_nails.py` in this directory. The check identifies each closed shell by the exported triangle order and UV patch. It verifies the foot joint shared by each plate and its contact surface, checks a central ray for visible relief and tests the loading shapes at 17 blends. The ray does not measure the full perimeter.
+
+### Tail and rump texture check
+
+[Before and after](tail-skin.mp4) shows the old mapping on the left and the revised mapping on the right. [All three detail levels](tail-levels.mp4) run from highest to lowest detail, left to right. Each clip covers Walk followed by EarFan. Separate texture regions keep the dark gap in the profile image off the rump and give the shaft a continuous wrap.
+
+Run `python3 check_tail_skin.py` in this directory with NumPy and FFmpeg. It pairs coincident vertices across both cuts and samples the embedded maps with bilinear filtering. At the shaft cut all sampled values match. At the rump boundary the largest differences in encoded color, roughness and normal channels are 14.34, 19.71 and 41.12 or less on a 0–255 scale. These bounds catch regressions at vertices. They do not guarantee identical shading along entire edges or at lower mip levels.
