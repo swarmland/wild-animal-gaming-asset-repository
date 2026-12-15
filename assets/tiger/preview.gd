@@ -123,6 +123,10 @@ func check_stance(animal: Node3D) -> void:
                 for bone in feet:
                     low = minf(low, contact.minimum(bone))
     print(SPECIES, " lowest sole during transitions (mm) ", low * 1000.0)
+    if not check_follow_through(animal):
+        push_error("Head or hair animation regression")
+        quit(1)
+        return
     if not check_head_uv(animal):
         push_error("Head texture wraps across the atlas")
         quit(1)
@@ -149,6 +153,49 @@ func check_head_uv(animal: Node3D) -> bool:
         count += 1
     print(SPECIES, " head triangles ", count, " max horizontal UV span ", widest)
     return count > 0 and widest < 0.04
+
+# Verify the imported animation curves as played by Godot, including both
+# sides of the loop. LOD2 retains head movement and the eyelid track.
+func check_follow_through(animal: Node3D) -> bool:
+    var source: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
+    var rig: Skeleton3D = animal.find_children("*", "Skeleton3D")[0]
+    var joint := rig.find_bone("head")
+    var detail := clampi(int(OS.get_environment("FAUNA_LOD")), 0, 2)
+    var count := source.get_blend_shape_count()
+    if joint < 0 or count != (1 if detail == 2 else 5):
+        return false
+    for clip in CLIPS:
+        player.play(clip, 0.0)
+        var start := Quaternion.IDENTITY
+        var initial := PackedFloat32Array()
+        var peak := 0.0
+        var response := 0.0
+        for sample in 241:
+            player.seek(player.current_animation_length * sample / 240.0, true)
+            var rotation := rig.get_bone_pose_rotation(joint)
+            if not rotation.is_finite():
+                return false
+            if sample == 0:
+                start = rotation
+            elif sample == 240 and not start.is_equal_approx(rotation):
+                return false
+            peak = maxf(peak, rotation.angle_to(start))
+            for i in count:
+                var weight := source.get_blend_shape_value(i)
+                if not is_finite(weight) or weight < -0.00001 or weight > 1.00001:
+                    return false
+                if sample == 0:
+                    initial.append(weight)
+                elif sample == 240 and absf(weight - initial[i]) > 0.00001:
+                    return false
+                if i > 0:
+                    response = maxf(response, absf(weight - initial[i]))
+        print(clip, " peak head degrees ", rad_to_deg(peak), " hair weight change ", response)
+        if peak < deg_to_rad(12.0 if clip == CLIPS[1] else 1.0):
+            return false
+        if detail < 2 and response < 0.01:
+            return false
+    return true
 
 # Render a mask of the central iris region using the actual skinned mesh.
 # A visible iris before and after closure prevents an empty render passing.

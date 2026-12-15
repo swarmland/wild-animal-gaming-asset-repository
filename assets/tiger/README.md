@@ -18,6 +18,8 @@ A continuous facial texture blends the cheek stripes into the profile. Raised ey
 
 [Watch the moving-ground field recording](field.mp4). Five additional tail joints delay the tip through each swing. Broader forelegs support the chest, and each paw now has four modeled toes. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
+[Watch the 3.2 second close-up loop](attention.mp4). LookAround now pauses between two slow turns. Peak local head rotation was 13.97 degrees. Whisker tips moved up to 4.24 mm relative to the muzzle. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Applying the Godot weights to the GLB vertices showed fixed whisker roots and less than 0.25% strand length change. LOD2 keeps the head motion and blink without hair animation.
+
 ## Checks and limits
 
 A continuous torso texture carries the coat around the chest. The underside of the jaw uses a separate projection, and shoulder markings follow the adjacent flank. LOD0 and LOD1 add 550 and 140 tapered throat tufts respectively. LOD2 relies on the coat texture. Check the shoulder join during travel and the chin from below.
@@ -44,7 +46,7 @@ done
 
 The legs now share the torso surface at the shoulders and hips. A Blender triangle intersection test using 60 Godot poses per clip per LOD found no intersections between nonadjacent triangles in this surface across 360 poses. It excludes separate parts such as the head, tail and toes. Some stripes still stretch around the thigh during Stalk.
 
-The whisker pads project above the jaw crease. Each side carries 17 curved whiskers and 218 short chin tufts at LOD0, with 8 whiskers and 70 chin tufts at LOD1. Blender found no self-intersections between nonadjacent triangles on the main head surface at any LOD. Every modeled whisker intersects the muzzle at rest. Whiskers follow the head rigidly and LOD2 omits the strands. Four head angles per LOD and the blink masks were checked in the Godot 4.7.2 Web export using headless Chrome. Fine strands can shimmer in motion.
+The whisker pads project above the jaw crease. Each side carries 17 curved whiskers and 218 short chin tufts at LOD0, with 8 whiskers and 70 chin tufts at LOD1. Blender found no self-intersections between nonadjacent triangles on the main head surface at any LOD. Every modeled whisker intersects the muzzle at rest. LOD2 omits the modeled whiskers. Four head angles per LOD and the blink masks were checked in the Godot 4.7.2 Web export using headless Chrome. Fine strands can shimmer in motion.
 
 ### Standing contact
 
@@ -64,7 +66,7 @@ done
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
-The lower jaw now tapers beneath the whisker pads. Cheek fur continues under the jaw to replace a gray texture band. LOD0 has 350 tapered tufts per cheek and LOD1 has 100, drawn from the existing throat geometry budget. LOD2 uses the reshaped silhouette and texture alone. Inspect the cheek-to-neck join and the stiff tips in extreme close-up.
+The lower jaw now tapers beneath the whisker pads. Cheek fur continues under the jaw to replace a gray texture band. LOD0 has 350 tapered tufts per cheek and LOD1 has 100, drawn from the existing throat geometry budget. LOD2 uses the reshaped silhouette and texture alone. Inspect the cheek-to-neck join and the moving tips in extreme close-up.
 
 The nape now uses a transverse fur patch. The rear head seam previously stretched 140 LOD0 triangles across the atlas. In Godot the widest head triangle now spans 0.70% of the texture width at LOD0, 1.13% at LOD1 and 2.26% at LOD2. Run --check-stance to test for spans reaching 4%.
 
