@@ -77,7 +77,9 @@ for lod in range(3):
     assert np.array_equal(old['animations'],gltf['animations'])
     rgb=subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],input=previous(old['images'][0]['bufferView']))
     y,x=np.where((np.frombuffer(rgb,'u1').reshape(image.shape)!=image).any(2))
-    assert np.all(((x<332)&(y>=199)&(y<526))|((x>=1164)&(x<1522)&(y>=520)&(y<679))|((abs(x-1791.5)<101)&(y>=1088)&(y<1695)))
+    # check_cuffs.py separately compares the two outer foreleg patches to b6a5ae3.
+    cuffs=(x>=786)&(x<887)&(((y>=132)&(y<258))|((y>=327)&(y<453)))
+    assert np.all(cuffs|((x<332)&(y>=199)&(y<526))|((x>=1164)&(x<1522)&(y>=520)&(y<679))|((abs(x-1791.5)<101)&(y>=1088)&(y<1695)))
     def color(q):
         x,y=q-.5
         i,j=int(x),int(y)

@@ -178,7 +178,7 @@ blender --background --factory-startup --python-exit-code 1 --python assets/tige
 
 [Compare the original profile projection on the left with the new forelegs on the right](forelegs.jpg), [watch both loops](forelegs.mp4) or [compare the three levels from left to right](forelegs-levels.mp4).
 
-Each foreleg has a separate cylindrical texture between wrist and elbow. The outer coat stays russet while pale fur and two tapered bars wrap around the inner leg. Their placement is an artistic choice. The geometry and triangle counts are unchanged.
+Each foreleg has a separate cylindrical texture between wrist and elbow. The original wrap shows pale inner fur and two tapered bars. See the outer foreleg update below for the current pattern. Their placement is an artistic choice. The geometry and triangle counts are unchanged.
 
 The table reports the 95th percentile of directional texture stretch on the same triangles in 8f93784 and this revision. It pools 60 poses per behavior. A ratio of 1 means equal texture scale in every direction.
 
@@ -397,3 +397,24 @@ Generate fresh poses with sample_throat.gd as described above. Run `python3 asse
 The central pad and four toes have separate patches of pebbled skin. Color, surface normals and roughness share the same outline. LOD0 and LOD1 add a rolled edge and sloped toe pads. LOD2 keeps the original triangle count and spreads each tip across three vertices. Across 64 horizontal toe sections its median tip angle widened from 70.6 to 111.2 degrees. The low-detail toes still look angular when magnified.
 
 Run `python3 assets/tiger/check_soles.py` from a checkout containing 3e4d47e with NumPy and FFmpeg. It verifies triangle counts, orientation, texture bounds and animation samples against that commit. The earlier inner shoulder test now excludes the revised toe region when comparing geometry with 2546782. Use the paw load test above for motion and floor clearance. Across the three levels all four toes met each pad at 21 load settings. Sampled stance slide stayed below 0.093 mm and minimum clearance was 0.0999 mm in the Godot test. These tests measure this rig and its playback settings on level ground.
+
+### Outer foreleg coat
+
+[Compare b6a5ae3 on the left with the current version on the right](cuffs.mp4). [View LOD0, LOD1 and LOD2 side by side](cuffs-levels.mp4). These 30 fps Godot recordings follow one side through Stalk and switch to the opposite side for LookAround at 1.8 seconds.
+
+The dark bars now follow the curve of the outer leg and taper into the orange coat. The left and right patterns differ, with lighter fur near the wrists. These markings are an artistic choice. The exact shapes have not been checked against a photographed individual. At the lowest detail level the pale chest border still forms a sharp point above the leg.
+
+Run the following from the repository root with b6a5ae3 in Git history, NumPy, FFmpeg and Godot 4.7.2.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/tiger/sample_throat.gd -- "$poses"
+python3 assets/tiger/check_cuffs.py
+python3 assets/tiger/check_forelegs.py -- "$poses"
+python3 assets/tiger/check_inner.py -- "$poses"
+python3 assets/tiger/check_soles.py
+```
+
+The color check verifies that only two base color rectangles changed. All other buffers match b6a5ae3 byte for byte. The inner shoulder and sole checks exclude those two rectangles from their earlier color comparisons. For each bar, the new check counts contiguous columns from the rear toward the front with a three-pixel vertical mean below 108 in the red channel. The two upper bars went from 27 columns each to 68 and 60. The lower bars went from 26 each to 48 and 53. These are texture measurements, independent of lighting.
+
+Across 60 poses per clip per level, the 95th percentile foreleg stretch ratio peaked at 1.942. All 314 cut pairs matched in normals, joint indices, weights and morph deltas. The largest base color difference averaged over RGB was 7.11 or less on a 0–255 scale.

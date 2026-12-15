@@ -86,6 +86,10 @@ for lod in range(3):
     assert np.all(np.linalg.det(st[:,1:]-st[:,:1])>0)
     for i in range(3):
         y,x=np.where((old_image(i)!=new_image(i)).any(2))
+        if i==0:
+            # Only the base color has a later revision, verified by check_cuffs.py.
+            cuffs=(x>=786)&(x<887)&(((y>=132)&(y<258))|((y>=327)&(y<453)))
+            x,y=x[~cuffs],y[~cuffs]
         assert len(x)>0 and (x<332).all() and y.min()>=199 and y.max()<526
     rest=2048*b('TEXCOORD_0')[g[~cap]]
     assert not np.any((rest[:,:,0].min(1)<332)&(rest[:,:,1].max(1)>=199)&(rest[:,:,1].min(1)<526))
