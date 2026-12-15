@@ -365,3 +365,11 @@ Run `blender --background --factory-startup --python-exit-code 1 --python assets
 | LOD2 | 0.20 / 0.00 mm | 6.34 / 6.71 mm |
 
 Depth here describes the mesh profile. It has not been calibrated against a live tiger.
+
+### Belly fur
+
+[Compare a387510 on the left with the new coat on the right](abdomen.mp4) or [watch LOD0, LOD1 and LOD2 side by side](abdomen-levels.mp4). Each 30 fps recording follows the belly from one flank to the other during Stalk, then repeats the arc during LookAround at 1.8 seconds.
+
+The old side projection stretched dark bands across the underside. The revised color map tapers the stripes into a pale center and adds fur along the body. The shading near the inner legs still shows some stretching. The center color and stripe shapes are artistic choices.
+
+Run `python3 assets/tiger/check_abdomen.py` from a checkout with Git history through a387510, NumPy and FFmpeg. Exactly 94,000 color texels changed at each level. The test verifies that the changes stay in the abdominal strip and compares 6 × 6 texel neighborhoods at 40, 28 and 10 shared rim vertices respectively. These neighborhoods match the previous base texture. The test also compares every other GLB buffer view byte for byte. It does not test filtering at lower mip levels.
