@@ -27,7 +27,11 @@ for lod in range(3):
     base = 'b6a5ae39716a20f0634e105194be2c4e8a802dad'
     old,parts,before = unpack(subprocess.check_output(['git','show',base+':'+str(path)]))
     new,latest,after = unpack(path.read_bytes())
-    assert old == new and parts == latest
+    # Compare complete buffers at the texture revision, then verify that
+    # today's base color still matches. Later lid and gait edits have separate checks.
+    painted,buffers,rgb = unpack(subprocess.check_output(['git','show','193c07eab45c57b833ad27a33da1ff34a86a05dc:'+str(path)]))
+    assert old == painted and parts == buffers
+    assert np.array_equal(rgb,after)
     y,x = np.where((before != after).any(2))
     # check_join.py covers the later inner shoulder patches.
     join=(x>=1164)&(x<1522)&(y>=520)&(y<679)

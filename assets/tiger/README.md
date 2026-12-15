@@ -4,6 +4,12 @@
 
 The Stalk cycle covers 0.96 m in 1.8 s at 0.5333 m/s along +X. LookAround runs for 3.2 s. Both clips are in place. Timing is an animation choice.
 
+## Stalk posture
+
+[Compare 457f435 on the left with the lower stance on the right](prowl.mp4). [Watch the shoulders from both sides](stalk-levels.mp4) at LOD0 through LOD2 from left to right. The head moves 45 mm lower and 20 mm forward in the body frame during Stalk. These distances are artistic estimates. The head rises into LookAround. The new weights share the pull of the foreleg with the chest, though the elbow still compresses and the cheek fur has a visible edge.
+
+Run `python3 assets/tiger/check_stalk.py -- "$poses"` after generating the .paws samples with sample_throat.gd and --paws. The test requires commit 457f435 and checks the entire GLB against the intended changes. It samples 400 poses per loop and 25 frames from each of 32 transitions per level. Among 3,791, 1,468 and 412 triangles around the neck and upper forelegs respectively, no sampled face reversed relative to its bind orientation. Minimum retained triangle area was 19.5%, 22.8% and 40.3% respectively. This test does not cover the full mesh.
+
 ## Preview
 
 Run from the project root with Godot 4.7.2. Choose 0, 1 or 2 for FAUNA_LOD.
@@ -386,13 +392,13 @@ Run `python3 assets/tiger/check_abdomen.py` from a checkout with Git history inc
 
 Each inner shoulder has a separate UV patch. Pale fur continues from the chest into the legs. Some compression remains when the elbow swings forward, and the paw outlines still look angular up close.
 
-The table shows the 95th percentile ratio of the larger to smaller texture scale, measured over 60 Godot poses per behavior. A value of one indicates equal scale in both directions.
+Both columns use the current poses and compare the old UV layout with the current one. The table shows the 95th percentile ratio of the larger to smaller texture scale, measured over 60 Godot poses per behavior. A value of one indicates equal scale in both directions.
 
 | Detail | Triangles | Stalk before | Stalk after | LookAround before | LookAround after |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| LOD0 | 450 | 8.319 | 3.202 | 5.260 | 1.385 |
-| LOD1 | 220 | 7.306 | 3.119 | 5.257 | 1.635 |
-| LOD2 | 82 | 5.226 | 2.349 | 5.068 | 1.441 |
+| LOD0 | 450 | 8.390 | 3.204 | 5.260 | 1.384 |
+| LOD1 | 220 | 7.438 | 3.148 | 5.257 | 1.633 |
+| LOD2 | 82 | 5.326 | 2.437 | 5.068 | 1.440 |
 
 Generate fresh poses with sample_throat.gd as described above. Run `python3 assets/tiger/check_inner.py -- "$poses"` from a checkout that includes 2546782, with NumPy and FFmpeg installed. The checker compares the same triangle corners before and after the split, including normals, skin weights and morph targets. It checks both orientations and measures base color at 94, 64 and 38 border vertices. At corners with multiple neighbors it uses the closest color. The largest difference averaged over RGB in the earlier revision was 5.10 on a 0–255 scale. Lighting and mipmaps can change the visible result.
 
@@ -421,7 +427,7 @@ python3 assets/tiger/check_inner.py -- "$poses"
 python3 assets/tiger/check_soles.py
 ```
 
-The outer leg check compares the two foreleg rectangles and excludes the later inner shoulder update. All other buffers match b6a5ae3 byte for byte. The inner shoulder and sole checks exclude those two rectangles from their earlier color comparisons. For each bar, the new check counts contiguous columns from the rear toward the front with a three-pixel vertical mean below 108 in the red channel. The two upper bars went from 27 columns each to 68 and 60. The lower bars went from 26 each to 48 and 53. These are texture measurements, independent of lighting.
+The outer leg check compares the two foreleg rectangles and excludes the later inner shoulder update. The buffer comparison uses 193c07e and checks that current base color still matches that revision. The inner shoulder and sole checks exclude those two rectangles from their earlier color comparisons. For each bar, the new check counts contiguous columns from the rear toward the front with a three-pixel vertical mean below 108 in the red channel. The two upper bars went from 27 columns each to 68 and 60. The lower bars went from 26 each to 48 and 53. These are texture measurements, independent of lighting.
 
 Across 60 poses per clip per level, the 95th percentile foreleg stretch ratio peaked at 1.942. All 314 cut pairs matched in normals, joint indices, weights and morph deltas. The largest base color difference averaged over RGB was 7.11 or less on a 0–255 scale.
 
@@ -439,4 +445,4 @@ The table compares absolute differences averaged over RGB on a 0–255 scale. We
 | LOD1 | 4,096 | 3.73 → 1.01 | 16.53 → 3.38 | 127.00 → 24.85 |
 | LOD2 | 2,432 | 5.46 → 0.99 | 32.04 → 3.16 | 116.50 → 13.01 |
 
-Run `python3 assets/tiger/check_join.py` from the repository root with NumPy, FFmpeg and Git history including f82d21b. This verifies all buffers outside the base color image and bounds the altered texels to the shoulder region. The earlier outer leg and sole tests exclude that region. The inner shoulder vertex test still covers all 196 border vertices. Its largest difference averaged over RGB was 5.21 or less. All 690 throat tuft centerlines intersected the torso across 60 poses per loop at their respective levels.
+Run `python3 assets/tiger/check_join.py` from the repository root with NumPy, FFmpeg and Git history including f82d21b and 193c07e. This verifies the non-color buffers at 193c07e against f82d21b, checks the current base color against 193c07e and bounds the altered texels to the shoulder region. The earlier outer leg and sole tests exclude that region. The inner shoulder vertex test still covers all 196 border vertices. Its largest difference averaged over RGB was 5.21 or less. All 690 throat tuft centerlines intersected the torso across 60 poses per loop at their respective levels.

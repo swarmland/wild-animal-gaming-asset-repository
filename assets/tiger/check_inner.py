@@ -67,7 +67,19 @@ for lod in range(3):
         if acc['count']==len(v):
             a=np.frombuffer(original,'u1').reshape(oldacc['count'],-1)
             b=np.frombuffer(latest,'u1').reshape(len(v),-1)
-            assert np.array_equal(a[before[above]],b[faces[:len(before)][above]])
+            keep=above.copy()
+            if i in (attrs['COLOR_0'],attrs['POSITION'],attrs['NORMAL'],*prim['targets'][0].values()):
+                # check_blink_path verifies the earlier lid revision.
+                u,w=pix.T
+                lid=((u>24)&(u<196)&(w>=138)&(w<168))|((u<16)&(w>139)&(w<160))
+                keep &= ~lid[before].any(1)
+            if i==attrs['WEIGHTS_0']:
+                # The later shoulder transfer is verified in check_stalk.py.
+                keep &= ~((oldpos[before,0]>.405)&(oldpos[before,1]>.345)).any(1)
+            assert np.array_equal(a[before[keep]],b[faces[:len(before)][keep]])
+        elif i==46:  # Stalk head translation, verified against the channel in check_stalk.py
+            diff=np.frombuffer(latest,'<f4').reshape(-1,3)-np.frombuffer(original,'<f4').reshape(-1,3)
+            assert np.allclose(diff,[.020,0,-.045],atol=1e-7)
         else:assert original==latest
     olduv=np.frombuffer(previous(old['accessors'][attrs['TEXCOORD_0']]['bufferView']),'<f4').reshape(-1,2)*2048
     assert np.array_equal(olduv[before[stable]],pix[faces[stable]])

@@ -66,6 +66,9 @@ for lod in range(3):
     for key in old['meshes'][0]['primitives'][0]['attributes']:
         stable=~vertex if key in ('POSITION','NORMAL','TEXCOORD_0') else np.ones_like(vertex)
         if key in ('POSITION','NORMAL','COLOR_0'):stable &= ~lid
+        if key=='WEIGHTS_0':
+            # check_stalk.py verifies the transfer above the forelegs.
+            stable &= (a('POSITION')[:,0]<=.405)|(a('POSITION')[:,1]<=.345)
         if key=='POSITION':stable &= ~moved
         assert np.array_equal(a(key)[stable],b(key)[:len(vertex)][stable])
     for target in p['targets']:
@@ -85,7 +88,10 @@ for lod in range(3):
         for sampler in clip['samplers']:
             for key in ('input','output'):
                 i=sampler[key]
-                assert np.array_equal(a(i),b(i))
+                if i==46:  # Stalk head translation, checked in check_stalk.py
+                    assert np.allclose(b(i)-a(i),[.020,0,-.045],atol=1e-7)
+                else:
+                    assert np.array_equal(a(i),b(i))
     foot=b('POSITION')[:,1]<.005
     cap=foot[g].all(1)
     xyz=b('POSITION')[g[cap]]

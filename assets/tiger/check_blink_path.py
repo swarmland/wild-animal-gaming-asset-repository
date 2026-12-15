@@ -45,6 +45,13 @@ for lod in range(3):
             def stable(buf):
                 return np.frombuffer(buf,'u1').reshape(len(mask),-1)[~mask]
             assert np.array_equal(stable(raw),stable(chunks[i]))
+        elif i==doc['accessors'][p['attributes']['WEIGHTS_0']]['bufferView']:
+            # check_stalk.py verifies the exact shoulder transfer.
+            changed=np.frombuffer(raw,'<f4').reshape(-1,4)!=np.frombuffer(chunks[i],'<f4').reshape(-1,4)
+            assert not changed[mask|eye].any()
+        elif i==46:  # Stalk head translation, verified against the channel in check_stalk.py
+            diff=np.frombuffer(chunks[i],'<f4').reshape(-1,3)-np.frombuffer(raw,'<f4').reshape(-1,3)
+            assert np.allclose(diff,[.020,0,-.045],atol=1e-7)
         else:
             assert raw==chunks[i]
     def previous(k):
