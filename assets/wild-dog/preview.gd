@@ -34,6 +34,8 @@ func setup():
         return
     material.vertex_color_use_as_albedo = true
     material.vertex_color_is_srgb = false
+    if "--coat" in OS.get_cmdline_user_args():
+        preload("res://assets/wild-dog/mantle.gd").attach(material, true)
     player = animal.find_children("*", "AnimationPlayer")[0]
     player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
     contact = preload("res://assets/wild-dog/sole_contact.gd").new(animal, SPECIES)

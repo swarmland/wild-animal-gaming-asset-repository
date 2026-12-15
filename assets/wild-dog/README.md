@@ -262,16 +262,30 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 ## Optional short coat in Godot
 
+[Compare the earlier coat on the left with the new facial hair on the right](face-coat.mp4). [Watch the three detail levels](face-levels.mp4) from left to right. Both clips show 0.8 seconds of Trot and 3.2 seconds of Listen. The camera follows the head. The right side adds short hairs on the cheeks and brow. The mask fades around the eye sockets, nose and central bridge. Hair direction follows the head as it turns.
+
+Run the preview from the repository root with the optional coat enabled.
+
+```sh
+FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd -- --coat
+```
+
+The facial effect shares the five existing transparent passes. At full coverage the outer layer extends 4.16 mm along the surface normal, with a separate sweep along the skin. The GLBs and the plain preview stay unchanged. The playable Wildlife Naturalist build enables the coat by default. Press G to toggle it.
+
+Run `python3 assets/wild-dog/check_face_coat.py` with NumPy and FFmpeg to compare synchronized halves of the LOD0 recording. After reducing each half to 520 × 430, the peak frame-to-frame change in the mean luma contribution was 0.12/255 in Trot and 0.25/255 in Listen. Averaging can hide shimmer in individual strands. The edge behind the ear remains visible under magnification.
+
+### Earlier back and shoulder comparison
+
 [Compare the plain material on the left and guard hairs on the right](guard-hairs.mp4). [Inspect the effect across LOD0, LOD1 and LOD2](coat-levels.mp4). Each shot lasts 96 frames at 30 fps. The first shot slows Trot to make the shoulder motion easier to see. The second plays Listen at its original speed.
 
 The optional Godot guard hair effect uses five transparent passes over the skinned back and shoulders. Each Trot and Listen comparison covers one cycle per behavior. In the LOD0 comparison the largest frame-to-frame change in the effect’s mean luma contribution was below 0.3/255 in a fixed crop. Local shimmer and native GPU cost remain unmeasured. The crop spans 960 × 480 pixels starting at (240, 96) in the 1440 × 900 frames. The comparison averages grayscale differences after reducing the crop to half size. This can hide changes in individual strands.
 
 The shader follows the existing skin weights and blend shapes. It uses the dorsal part of the supplied texture atlas and sweeps the layers toward the tail. The five extra draws use the whole surface, with a mask restricting the visible effect. The earlier performance numbers do not include this option. The GLBs work independently of it.
 
-To enable the effect in preview.gd, insert this line once after setting the vertex color flags on the animal’s own material. If using the reflection pass, attach that first. For a shared material, apply this once per material, outside the instance loop.
+For a custom scene, insert this line once after setting the vertex color flags on the animal’s own material. If using the reflection pass, attach that first. For a shared material, apply this once per material, outside the instance loop.
 
 ```gdscript
-    preload("res://assets/wild-dog/mantle.gd").attach(material, SPECIES == "wild-dog")
+    preload("res://assets/wild-dog/mantle.gd").attach(material, true)
 ```
 
 ## Breathing
