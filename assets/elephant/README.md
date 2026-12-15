@@ -22,6 +22,10 @@ The field camera now moves in during EarFan so you can inspect the ear roots, tr
 
 The GLBs now carry a subtle shading tint in COLOR_0. It combines short-range visibility from six poses per clip with shading near the soles. The tint stays fixed as the mesh bends, so transient shadows still need a light source. The Godot preview enables vertex color modulation on import. In the field recording, contact shadows use the lowest skinned sole samples. Across the three LODs, the shadow mask covered all 168 sampled planted positions within two mask pixels per axis.
 
+The upper trunk now samples both sides of the hide separately. Its normal map follows the creases. The texture seam runs under the trunk. Across the three LODs, all 50 seam pairs have identical positions, normals, joint indices, skin weights and vertex colors. The bind-pose triangle positions match 9473846. Some stretching remains on the inside of the bend.
+
+[Compare the earlier and current frontal views](trunk.jpg) from left to right.
+
 The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins taper and fold with distance from the attachment. Each clip was sampled at 121 poses per LOD in Godot. A Blender triangle overlap check found no tusk intersections with the trunk across those 726 poses.
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
@@ -46,7 +50,7 @@ done
 
 The four legs now join the torso at the hips and shoulders. Blender found no intersections between nonadjacent triangles on that connected surface across 360 Godot poses (60 per behavior at each LOD). Separate parts such as the ears, nails and head are outside this check. The tusks now follow a smooth curve and use a separate ivory texture strip. Some skin folds still stretch along the back of the thigh.
 
-The forehead and trunk now form one connected surface. Split texture vertices at the join have identical skin weights. Blender found no intersections between nonadjacent triangles on the joined head and trunk in 121 Godot poses per clip per LOD (726 poses). This check excludes the eyes, ears and body. Wrinkles around the upper trunk remain mirrored. The silent videos use the Godot 4.7.2 Web export rendered in headless Chrome.
+The forehead and trunk now form one connected surface. Split texture vertices at the join have identical skin weights. Blender found no intersections between nonadjacent triangles on the joined head and trunk in 121 Godot poses per clip per LOD (726 poses). This check excludes the eyes, ears and body. The silent videos use the Godot 4.7.2 Web export rendered in headless Chrome.
 
 ### Standing contact
 
