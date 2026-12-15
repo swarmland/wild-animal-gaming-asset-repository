@@ -118,3 +118,11 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 ### Ground contact in the recordings
 
 The elephant’s planted feet cast a tighter shadow than its raised trunk and torso. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
+
+## Foot loading and nails
+
+[Compare the original on the left with the revision on the right](feet.jpg). [Watch a full stride at quarter speed](stride.mp4).
+
+Walk now shifts the ankle bulge from the outside to the inside of each foot. EarFan holds an even load. Eight morph targets leave vertices at or below 145 mm unchanged in bind space. All 14 nail plates intersect the rigid pads at each detail level. Godot checked 201 Walk and 33 EarFan loading samples per foot per LOD. The timing and amount of bulge are artistic estimates.
+
+The direction of load transfer follows [Foot pressure distributions during walking in African elephants](https://pmc.ncbi.nlm.nih.gov/articles/PMC5098964/). The study measured pressure. The skin displacement is an animation choice. The stance test above checks the outer and inner animation weights during loading, release, swing and standing. Each lower leg uses a cylindrical skin patch with a cut at the heel. Check the heel seam and the faceted edges of the nails at close range, especially on LOD2.

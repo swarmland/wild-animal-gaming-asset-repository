@@ -168,11 +168,48 @@ func check_stance(animal: Node3D) -> void:
         push_error("Walk sole contact regression")
         quit(1)
         return
+    if not check_loading(animal):
+        push_error("Pad loading regression")
+        quit(1)
+        return
     if not check_ears(animal):
         push_error("Ear rig regression")
         quit(1)
         return
     quit(0 if worst < 0.001 and is_finite(low) and low >= 0.0 else 1)
+
+# Sample imported values so a lost or reordered morph track fails here.
+func check_loading(animal: Node3D) -> bool:
+    var surface: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
+    var offsets := [0.0, 0.5, 0.25, 0.75]
+    for leg in 4:
+        var label: String = ["ForeNear", "ForeFar", "HindNear", "HindFar"][leg]
+        var outer := surface.find_blend_shape_by_name(label + "Outer")
+        var inner := surface.find_blend_shape_by_name(label + "Inner")
+        if mini(outer, inner) < 0:
+            return false
+        player.play(CLIPS[0], 0.0)
+        for k in 201:
+            var u := k / 200.0
+            player.seek(player.current_animation_length * fposmod(u - offsets[leg], 1.0), true)
+            var a := surface.get_blend_shape_value(outer)
+            var b := surface.get_blend_shape_value(inner)
+            if not is_finite(a+b) or minf(a,b) < -0.001 or a+b > 1.001:
+                return false
+            if u >= 0.69 and a+b > 0.001:
+                return false
+            if u >= 0.13 and u <= 0.51 and a+b < 0.99:
+                return false
+            if (k == 30 and a-b < 0.6) or (k == 100 and b-a < 0.6):
+                return false
+        player.play(CLIPS[1], 0.0)
+        for k in 33:
+            player.seek(player.current_animation_length * k / 32.0, true)
+            for index in [outer,inner]:
+                if not is_equal_approx(surface.get_blend_shape_value(index), 0.36):
+                    return false
+    print("Checked outer and inner loading on four feet during Walk and EarFan")
+    return true
 
 # Check that both flexible margins are weighted and follow their own tracks.
 func check_ears(animal: Node3D) -> bool:
