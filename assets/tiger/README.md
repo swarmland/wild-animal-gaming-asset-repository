@@ -283,3 +283,19 @@ To enable the effect in preview.gd, insert this line once after setting the vert
 ```gdscript
     preload("res://assets/tiger/mantle.gd").attach(material, SPECIES == "wild-dog")
 ```
+
+### Tail base and outer thigh coat
+
+[Compare 9d6ddb3 on the left with this revision on the right](rump.mp4). Watch the stripe ends as the thigh swings through Stalk, then look underneath the tail as it moves during LookAround. [Compare the current levels of detail from left to right](haunch-levels.mp4).
+
+The two thigh textures use the hip surface position to place the lower bars. The upper stripes follow the coat at each flank, with shorter irregular hairs along their edges. The only texture coordinates changed are on the disk under the tail. Previously, each triangle on this disk sampled its own narrow strip of coat. The triangles now share one flat projection with matching color at the rim. Mesh positions, skin weights, morph targets and animation tracks stayed unchanged. Some stripes still bend abruptly on the inner thigh and at the upper LOD2 join. A narrow band of shadow remains below the tail.
+
+The table reports absolute differences averaged over the three RGB channels on a 0–255 scale. The check samples 17 evenly spaced points per border edge, including both endpoints, using bilinear filtering on the embedded color map before lighting.
+
+| Level | Samples | Mean before → after | Peak before → after |
+|---|---:|---:|---:|
+| LOD0 | 612 | 38.14 → 0.55 | 101.44 → 6.17 |
+| LOD1 | 408 | 41.28 → 0.58 | 117.08 → 5.02 |
+| LOD2 | 272 | 34.05 → 0.58 | 83.93 → 2.31 |
+
+Run `python3 assets/tiger/check_rump.py` from the repository root with NumPy and FFmpeg. The check also verifies shared UVs within the disk, clearance from other texture regions and agreement with the planar projection. Use the hip test above to verify the animated thigh seams.
