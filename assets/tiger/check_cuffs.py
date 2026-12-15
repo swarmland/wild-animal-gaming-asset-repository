@@ -29,6 +29,9 @@ for lod in range(3):
     new,latest,after = unpack(path.read_bytes())
     assert old == new and parts == latest
     y,x = np.where((before != after).any(2))
+    # check_join.py covers the later inner shoulder patches.
+    join=(x>=1164)&(x<1522)&(y>=520)&(y<679)
+    x,y=x[~join],y[~join]
     assert ((x>=786)&(x<887)&(((y>=132)&(y<258))|((y>=327)&(y<453)))).all()
     print(path.name, len(x), 'changed color texels')
     for offset in (0,195):

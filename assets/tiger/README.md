@@ -388,7 +388,7 @@ The table shows the 95th percentile ratio of the larger to smaller texture scale
 | LOD1 | 220 | 7.306 | 3.119 | 5.257 | 1.635 |
 | LOD2 | 82 | 5.226 | 2.349 | 5.068 | 1.441 |
 
-Generate fresh poses with sample_throat.gd as described above. Run `python3 assets/tiger/check_inner.py -- "$poses"` from a checkout that includes 2546782, with NumPy and FFmpeg installed. The checker compares the same triangle corners before and after the split, including normals, skin weights and morph targets. It checks both orientations and measures base color at 94, 64 and 38 border vertices. At corners with multiple neighbors it uses the closest color. The largest difference averaged over RGB was 5.10 on a 0–255 scale. Lighting and mipmaps can change the visible result.
+Generate fresh poses with sample_throat.gd as described above. Run `python3 assets/tiger/check_inner.py -- "$poses"` from a checkout that includes 2546782, with NumPy and FFmpeg installed. The checker compares the same triangle corners before and after the split, including normals, skin weights and morph targets. It checks both orientations and measures base color at 94, 64 and 38 border vertices. At corners with multiple neighbors it uses the closest color. The largest difference averaged over RGB in the earlier revision was 5.10 on a 0–255 scale. Lighting and mipmaps can change the visible result.
 
 ### Paw undersides
 
@@ -402,7 +402,7 @@ Run `python3 assets/tiger/check_soles.py` from a checkout containing 3e4d47e wit
 
 [Compare b6a5ae3 on the left with the current version on the right](cuffs.mp4). [View LOD0, LOD1 and LOD2 side by side](cuffs-levels.mp4). These 30 fps Godot recordings follow one side through Stalk and switch to the opposite side for LookAround at 1.8 seconds.
 
-The dark bars now follow the curve of the outer leg and taper into the orange coat. The left and right patterns differ, with lighter fur near the wrists. These markings are an artistic choice. The exact shapes have not been checked against a photographed individual. At the lowest detail level the pale chest border still forms a sharp point above the leg.
+The dark bars now follow the curve of the outer leg and taper into the orange coat. The left and right patterns differ, with lighter fur near the wrists. These markings are an artistic choice. The exact shapes have not been checked against a photographed individual. The chest border in these clips predates the following revision.
 
 Run the following from the repository root with b6a5ae3 in Git history, NumPy, FFmpeg and Godot 4.7.2.
 
@@ -415,6 +415,22 @@ python3 assets/tiger/check_inner.py -- "$poses"
 python3 assets/tiger/check_soles.py
 ```
 
-The color check verifies that only two base color rectangles changed. All other buffers match b6a5ae3 byte for byte. The inner shoulder and sole checks exclude those two rectangles from their earlier color comparisons. For each bar, the new check counts contiguous columns from the rear toward the front with a three-pixel vertical mean below 108 in the red channel. The two upper bars went from 27 columns each to 68 and 60. The lower bars went from 26 each to 48 and 53. These are texture measurements, independent of lighting.
+The outer leg check compares the two foreleg rectangles and excludes the later inner shoulder update. All other buffers match b6a5ae3 byte for byte. The inner shoulder and sole checks exclude those two rectangles from their earlier color comparisons. For each bar, the new check counts contiguous columns from the rear toward the front with a three-pixel vertical mean below 108 in the red channel. The two upper bars went from 27 columns each to 68 and 60. The lower bars went from 26 each to 48 and 53. These are texture measurements, independent of lighting.
 
 Across 60 poses per clip per level, the 95th percentile foreleg stretch ratio peaked at 1.942. All 314 cut pairs matched in normals, joint indices, weights and morph deltas. The largest base color difference averaged over RGB was 7.11 or less on a 0–255 scale.
+
+### Inner shoulder color
+
+[Compare LOD2 at f82d21b on the left with the revised coat on the right](join.mp4). [Watch all three levels from the outside](join-levels.mp4) or [follow the camera under the chest](inside-levels.mp4). Each recording shows Stalk for 1.8 seconds followed by LookAround for 3.2 seconds.
+
+The old color map pulled unrelated stripes into the corners where three texture patches meet. Each border now takes its color from the adjacent triangle along the same edge. The pale fur fades toward the orange outer coat. The edge of the chest still looks angular at LOD2 when the leg swings forward.
+
+The table compares absolute differences averaged over RGB on a 0–255 scale. We used 64 evenly spaced interior samples per shared edge with bilinear filtering and no lighting. Each pair shows the previous and current values.
+
+| Detail | Samples | Mean | 95th percentile | Peak |
+| --- | ---: | ---: | ---: | ---: |
+| LOD0 | 6,016 | 3.18 → 0.98 | 9.63 → 3.01 | 139.29 → 43.37 |
+| LOD1 | 4,096 | 3.73 → 1.01 | 16.53 → 3.38 | 127.00 → 24.85 |
+| LOD2 | 2,432 | 5.46 → 0.99 | 32.04 → 3.16 | 116.50 → 13.01 |
+
+Run `python3 assets/tiger/check_join.py` from the repository root with NumPy, FFmpeg and Git history including f82d21b. This verifies all buffers outside the base color image and bounds the altered texels to the shoulder region. The earlier outer leg and sole tests exclude that region. The inner shoulder vertex test still covers all 196 border vertices. Its largest difference averaged over RGB was 5.21 or less. All 690 throat tuft centerlines intersected the torso across 60 poses per loop at their respective levels.

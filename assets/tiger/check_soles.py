@@ -88,6 +88,9 @@ for lod in range(3):
         y,x=np.where((old_image(i)!=new_image(i)).any(2))
         if i==0:
             # Only the base color has a later revision, verified by check_cuffs.py.
+            # check_join.py covers the later inner shoulder patches.
+            join=(x>=1164)&(x<1522)&(y>=520)&(y<679)
+            x,y=x[~join],y[~join]
             cuffs=(x>=786)&(x<887)&(((y>=132)&(y<258))|((y>=327)&(y<453)))
             x,y=x[~cuffs],y[~cuffs]
         assert len(x)>0 and (x<332).all() and y.min()>=199 and y.max()<526
