@@ -189,3 +189,21 @@ The comparison tracks foreground soil through 31 pairs of frames from the 24 fps
 | Peak shaft extension at LOD2 | 0.71% | 0.65% |
 
 Run sample_ears.gd and check_ears.py as above. Travel measures the range of the difference in lateral position between the lowest and highest shaft ring centers. Extension uses the distance between neighboring centers compared with the bind pose. All 1,728 sampled poses passed the existing shaft, ear, head and tusk clearance checks with Probe active.
+
+## Optional eye reflections in Godot
+
+[Compare three views](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](lids.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s plains image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
+
+The GLBs and the default preview work independently of this effect. To try it in a Godot scene, pass a mipmapped landscape texture with sky in its upper half and a material instance unique to this animal. This uses the material’s next pass and adds a transparent draw of the mesh. Disable it for distant shots if fill rate is a concern.
+
+```gdscript
+func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
+    var sheen := ShaderMaterial.new()
+    sheen.shader = preload("res://assets/elephant/cornea.gdshader")
+    sheen.set_shader_parameter("habitat", landscape)
+    sheen.set_shader_parameter("atlas_size", Vector2(1536, 1024))
+    sheen.set_shader_parameter("iris", Vector2(122, 74))
+    sheen.set_shader_parameter("radius", 46.0)
+    sheen.set_shader_parameter("forest", false)
+    material.next_pass = sheen
+```
