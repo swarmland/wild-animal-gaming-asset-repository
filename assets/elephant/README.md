@@ -234,3 +234,11 @@ Run `blender --background --factory-startup --python-exit-code 1 --python check_
 [Before and after](tail-skin.mp4) shows the old mapping on the left and the revised mapping on the right. [All three detail levels](tail-levels.mp4) run from highest to lowest detail, left to right. Each clip covers Walk followed by EarFan. Separate texture regions keep the dark gap in the profile image off the rump and give the shaft a continuous wrap.
 
 Run `python3 check_tail_skin.py` in this directory with NumPy and FFmpeg. It pairs coincident vertices across both cuts and samples the embedded maps with bilinear filtering. At the shaft cut all sampled values match. At the rump boundary the largest differences in encoded color, roughness and normal channels are 14.34, 19.71 and 41.12 or less on a 0–255 scale. These bounds catch regressions at vertices. They do not guarantee identical shading along entire edges or at lower mip levels.
+
+### Ear folds and texture detail
+
+[Compare 7efdc96 on the left with the revised ears on the right](ear-skin.mp4). [Watch all three levels from left to right](ear-levels.mp4). The camera moves behind the near ear during Walk, then shows the opposite ear during EarFan. The upper and outer folds have different contours on each side. Fine branching and skin mottling are procedural. The back edge can still appear angular at the lowest detail level.
+
+Run `python3 check_ear_uv.py` here with NumPy. For each ear triangle whose center is below 2.06 m in the bind pose, the script measures the lowest color texture density across all directions on that triangle. The median increased from 58.0–58.5 to 89.4–93.2 texels per meter across the six ears. This measures texture coverage before filtering. The test also checks that other surfaces stay outside the two reserved regions.
+
+The ear clearance test above passed at 192 Walk and 384 EarFan poses per level. Each ear remained attached to the head and clear of the torso. No nonadjacent faces of the same ear intersected in those samples. The animation tracks match 7efdc96.
