@@ -16,7 +16,11 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 The narrower jaw and rounded nose use a continuous facial texture. Eye and nose roughness vary separately from the coat. The field video closes in during Listen.
 
-The nasal texture now lines up with the modeled nostril recesses. The normal and roughness maps add fine relief to the nose and soften reflections inside each opening. Six headless Godot views per detail level cover the front, profile and oblique angles during Listen. The GLB buffers outside the three images are unchanged from 174afa7. The nostrils are shallow recesses, and the mouth stays closed. LOD2 shows a more angular jaw in close profile.
+The nasal texture now lines up with the modeled nostril recesses. The normal and roughness maps add fine relief to the nose and soften reflections inside each opening. Six headless Godot views per detail level cover the front, profile and oblique angles during Listen. The GLB buffers outside the three images are unchanged from 174afa7. The nostrils are shallow recesses, and the mouth stays closed.
+
+Eight additional cross sections round the LOD2 chin, upper lip and nose. For 36 LOD0 centerline vertices from chin to bridge, the largest distance to the corresponding LOD2 profile polyline fell from 4.72 mm to 0.75 mm in the bind pose. This measures agreement between meshes. The face still shows facets at close range. Blender found no intersections between nonadjacent triangles on the revised head.
+
+[Compare the earlier and revised LOD2 profiles](jaw.jpg) from left to right. [Watch Listen at all three detail levels](detail.mp4), ordered LOD0, LOD1 and LOD2 from left to right.
 
 [Compare the muzzle in three poses](muzzle.jpg). The earlier render is on the left and the current render is on the right.
 
@@ -32,7 +36,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 34,824 / 14,726 / 4,478 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 34,824 / 14,726 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail and individual toes remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 2 mm longitudinal drift after adding travel and 0.67 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
