@@ -82,7 +82,7 @@ The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear
 
 [Compare the previous folds on the left with the new hide on the right](shaft.jpg). Both columns show the same phases and camera angles relative to the tip.
 
-The lower trunk now has a continuous cylindrical hide texture and six repositioned joints. Peak extension between adjacent shaft ring centers during EarFan fell from 8.07% to 1.37% at LOD0, 7.51% to 0.92% at LOD1 and 7.15% to 0.71% at LOD2 compared with b9f110c. Across 1,728 Godot samples at 120 Hz, the joined head and trunk had no self-intersections between nonadjacent triangles and the free shaft cleared both tusks. The draft checker excludes transitions.
+The earlier shaft revision added a continuous cylindrical hide texture and six repositioned joints. Peak extension between adjacent shaft ring centers during EarFan fell from 8.07% to 1.37% at LOD0, 7.51% to 0.92% at LOD1 and 7.15% to 0.71% at LOD2 compared with b9f110c. Across 1,728 Godot samples at 120 Hz, the joined head and trunk had no self-intersections between nonadjacent triangles and the free shaft cleared both tusks. The draft checker excludes transitions.
 
 The checker below measures changes against each segment’s rest length. It tests tusk contact on triangles that extend below 1.72 m in the rest mesh so the sockets can overlap the skull.
 
@@ -118,7 +118,7 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 ### Ground contact in the recordings
 
-The elephant’s planted feet cast a tighter shadow than its raised trunk and torso. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
+The elephant’s planted feet cast a tighter shadow than its raised trunk and torso. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. That lighting pass affected the demo renderer and footage only.
 
 ## Foot loading and nails
 
@@ -173,3 +173,19 @@ The ivory now has a continuous cylindrical texture with a cut on the inner face.
 The field demo now anchors the soil to the animal’s travel as the camera turns. Median foreground detail correlation four frames apart rose from 0.007 to 0.921 in the full showcase. The distant scenery remains a flat backdrop. The renderer blends two orientations of the dirt texture at oblique angles. Fine details can soften during the blend.
 
 The comparison tracks foreground soil through 31 pairs of frames from the 24 fps showcase using the camera path and expected travel. It measures how well the same ground detail persists after reprojection. The separate stance tests cover joint movement. This change affects the external showcase and recordings only.
+
+### Trunk sweep and delayed curl
+
+[Watch the front and side views together](reach.mp4) or [compare the old and new poses](reach.jpg). Each pair of columns shows 7707ae5 followed by the revised motion. The fixed cameras show in-place clips with a cut after 48 frames of Walk, followed by 96 frames of EarFan. Use [the field scene](field.mp4) for moving ground.
+
+[Compare the frontal sweep](sweep-levels.mp4) and [side view](reach-levels.mp4) at LOD0, LOD1 and LOD2 from left to right. The 12 joints bend in sequence. The tip also moves laterally during Walk. The timing and range are artistic choices.
+
+| Measure | Earlier motion | Revised motion |
+| --- | ---: | ---: |
+| Walk tip travel across the body relative to the upper shaft | 1.7 cm | 32.1 cm |
+| EarFan delay between peak local flexion at the base and tip | 0.00 s | 0.60 s |
+| Peak shaft extension at LOD0 | 1.37% | 1.20% |
+| Peak shaft extension at LOD1 | 0.92% | 0.83% |
+| Peak shaft extension at LOD2 | 0.71% | 0.65% |
+
+Run sample_ears.gd and check_ears.py as above. Travel measures the range of the difference in lateral position between the lowest and highest shaft ring centers. Extension uses the distance between neighboring centers compared with the bind pose. All 1,728 sampled poses passed the existing shaft, ear, head and tusk clearance checks with Probe active.

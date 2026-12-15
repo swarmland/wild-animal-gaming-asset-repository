@@ -102,6 +102,7 @@ def check(path, directory):
     if not (rest[0, 1] < .27 and rest[-1, 1] > 1.64 and np.all(np.diff(rest[:, 1]) > 0)):
         raise ValueError("Unexpected trunk ordering")
     peak = 0.
+    sweep = []
     # None of these shells uses the separate eyelid morph.
     vertices = np.unique(np.concatenate(shells))
     points = positions[vertices]
@@ -134,6 +135,7 @@ def check(path, directory):
         trees = [BVHTree.FromPolygons(xyz.tolist(), f.tolist(), all_triangles=True)
                  for f in polygons]
         centers = xyz[rings].mean(axis=1)
+        sweep.append(centers[0, 2] - centers[-1, 2])
         ratios = np.linalg.norm(np.diff(centers, axis=0), axis=1) / lengths
         peak = max(peak, float(ratios.max() - 1))
         if ratios.min() < .995 or ratios.max() > 1.014:
@@ -162,6 +164,23 @@ def check(path, directory):
             f = polygons[2 + side]
             if any(a < b and not set(f[a]).intersection(f[b]) for a, b in ear.overlap(ear)):
                 raise ValueError(label + " self-intersection")
+    travel = np.ptp(sweep[:192])
+    print(path.name, "Walk tip lateral range relative to upper shaft (m)", travel)
+    assert .30 < travel < .34
+    peak_frame = {}
+    clip = next(a for a in model["animations"] if a["name"] == "EarFan")
+    for channel in clip["channels"]:
+        target = channel["target"]
+        name = model["nodes"][target["node"]]["name"]
+        if name in ("trunk0", "trunk11") and target["path"] == "rotation":
+            sampler = clip["samplers"][channel["sampler"]]
+            rot = read(sampler["output"], 4)
+            seconds = read(sampler["input"], 1).ravel()
+            assert np.allclose(rot[0], rot[-1])
+            peak_frame[name] = seconds[np.argmin(2*np.arctan2(rot[:, 1], rot[:, 3]))]
+    delay = peak_frame["trunk11"] - peak_frame["trunk0"]
+    print("EarFan delay between peak base and tip flexion (s)", delay)
+    assert 0 < delay < 1
     print(path.name, f"passed 192 Walk and 384 EarFan poses, peak shaft extension {peak:.2%}, minimum root depth {1000*min_depth:.1f} mm")
 
 
