@@ -4,6 +4,12 @@
 
 The Stalk cycle covers 0.96 m in 1.8 s at 0.5333 m/s along +X. LookAround runs for 3.2 s. Both clips are in place. Timing is an animation choice.
 
+## Cheek fur in motion
+
+[Compare 366d478 on the left with the shorter swept tufts on the right](ruff.mp4). [Watch all three levels together](face-levels.mp4). Both videos follow the head for one Stalk and one LookAround cycle with the optional Godot coat enabled. The 700 modeled tufts at LOD0 and 200 at LOD1 now taper toward the neck. LOD2 has no modeled cheek tufts and is unchanged.
+
+Each tuft has a triangular base perpendicular to the shaft. The four directional blend shapes move its tip across the shaft, keeping the base fixed. The same Stalk test below reconstructs the edit with groom_cheeks.py and checks signed volume in head space using the imported animation weights. Across 1,600 samples per edited level, all tuft volumes stayed within 0.001% of their rest values. This checks inversion and collapse. It does not measure how much of each tuft emerges from the skin. A few short dark hairs remain visible near the ear.
+
 ## Stalk posture
 
 [Compare 457f435 on the left with the lower stance on the right](prowl.mp4). [Watch the shoulders from both sides](stalk-levels.mp4) at LOD0 through LOD2 from left to right. The head moves 45 mm lower and 20 mm forward in the body frame during Stalk. These distances are artistic estimates. The head rises into LookAround. The new weights share the pull of the foreleg with the chest, though the elbow still compresses and the cheek fur has a visible edge.
@@ -286,7 +292,7 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 Pass `--coat` after the preview's `--` separator. In Wildlife Naturalist the coat starts enabled and G toggles it. The same five passes now sweep fur over the cheeks toward the neck, tapering around the eyes and nose. The GLBs are unchanged.
 
-[Compare the previous coat on the left with the cheek fur on the right](face-coat.mp4) or [watch LOD0 through LOD2 side by side](face-levels.mp4). Each 30 fps film shows 54 frames of Stalk followed by 96 of LookAround. The camera follows the head. Some lower cheek bristles still look dark in profile and stripe edges soften in front view.
+[Compare the previous coat on the left with the cheek fur on the right](face-coat.mp4). This earlier 30 fps shader comparison predates the geometry change and shows 54 frames of Stalk followed by 96 of LookAround. The camera follows the head. Some lower cheek bristles still look dark in profile and stripe edges soften in front view.
 
 Run `python3 check_face_coat.py` with NumPy and FFmpeg to compare the synchronized halves at half resolution. The largest frame-to-frame change in the average brightness difference was 0.11 grayscale units in Stalk and 0.34 in LookAround on a 0–255 scale. The average cannot rule out flicker in individual hairs.
 

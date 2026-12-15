@@ -54,6 +54,8 @@ for lod in range(3):
     weights-=loss
     weights[np.arange(len(x)),body.argmax(1)]+=loss.sum(1)
     print('reweighted',np.count_nonzero(loss),loss.max())
+    from groom_cheeks import groom
+    roots = groom(expect,lod)
     assert data==expect
     assert np.allclose(weights.sum(1),1.,atol=1e-5)
     assert np.all(weights>=0)
@@ -91,3 +93,18 @@ for lod in range(3):
         print(path.name,clip,len(tri),values.min(),values.max(),(values<0).sum())
         assert values.min()>.15 and values.max()<1.8
     assert np.min(areas)>.18
+    if roots.size:
+        # Every tuft is rigidly attached to the head. Evaluate its signed
+        # volume in head space for all sampled blend shape combinations.
+        ids = roots[:,None] + np.arange(4)
+        assert np.allclose(w[ids], 1)
+        shape = np.array([read(t['POSITION'],3)[ids] for t in prim['targets']])
+        assert not shape[:,:,:3].any()
+        a,b,c,tip = v[ids].transpose(1,0,2)
+        normal = np.cross(b-a,c-a)
+        volume = np.sum(normal*(tip-a),axis=1)
+        assert np.all(volume>1e-12)
+        change = np.einsum('ijk,jk->ij',shape[:,:,3],normal) / volume
+        signed = 1 + samples[:,:len(shape)] @ change
+        print('tuft signed volume ratios', signed.min(), signed.max())
+        assert signed.min()>.999 and signed.max()<1.001
