@@ -18,6 +18,8 @@ The narrower jaw and rounded nose use a continuous facial texture. Eye and nose 
 
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints delay the white tip through each swing. Each paw has four modeled toes, and the shoulders sit closer to the ribcage. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
+[Watch the 3.2 second close-up loop](attention.mp4). Listen now turns quickly, tilts the head, pauses and returns. Peak local head rotation was 19.09 degrees. Whisker tips moved up to 6.49 mm relative to the muzzle. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Applying the Godot weights to the GLB vertices showed fixed whisker roots and less than 0.25% strand length change. LOD2 keeps the head motion and blink without hair animation.
+
 ## Checks and limits
 
 A continuous torso texture carries the coat around the chest. The underside of the jaw uses a separate projection, and shoulder markings follow the adjacent flank. LOD0 and LOD1 add 550 and 150 tapered throat tufts respectively. LOD2 relies on the coat texture. Check the shoulder join during travel and the chin from below.
@@ -44,7 +46,7 @@ done
 
 The legs now share the torso surface at the shoulders and hips. A Blender triangle intersection test using 60 Godot poses per clip per LOD found no intersections between nonadjacent triangles in this surface across 360 poses. It excludes separate parts such as the head, tail and toes. Moving the forelegs forward and hind legs back by 18 mm each left at least 20 mm longitudinal clearance between same-side low paw vertices in 60 Trot samples per LOD. A sharp coat boundary remains on the rear thigh.
 
-A fuller nose and rounded lower jaw replace the pointed profile. Each side carries 9 tapered whiskers at LOD0 and 4 at LOD1. Blender found no self-intersections between nonadjacent triangles on the main head surface at any LOD. Every modeled whisker intersects the muzzle at rest. Whiskers follow the head rigidly and LOD2 omits the strands. Four head angles per LOD and the blink masks were checked in the Godot 4.7.2 Web export using headless Chrome. Fine strands can shimmer in motion.
+A fuller nose and rounded lower jaw replace the pointed profile. Each side carries 9 tapered whiskers at LOD0 and 4 at LOD1. Blender found no self-intersections between nonadjacent triangles on the main head surface at any LOD. Every modeled whisker intersects the muzzle at rest. LOD2 omits the modeled whiskers. Four head angles per LOD and the blink masks were checked in the Godot 4.7.2 Web export using headless Chrome. Fine strands can shimmer in motion.
 
 ### Standing contact
 
