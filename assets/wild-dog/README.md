@@ -22,7 +22,9 @@ Eight additional cross sections round the LOD2 chin, upper lip and nose. For 36 
 
 [Compare the earlier and revised LOD2 profiles](jaw.jpg) from left to right. [Watch Listen at all three detail levels](detail.mp4), ordered LOD0, LOD1 and LOD2 from left to right.
 
-[Compare the muzzle in three poses](muzzle.jpg). The earlier render is on the left and the current render is on the right.
+[Inspect six views of the muzzle](muzzle.jpg). The nasal wings now extend into a tapered crease. The leather texture and highlights use the measured width of each cross section of the snout. The openings are sculpted depressions with no internal airway.
+
+The Blender check in `check_sniff.py` traces each wing from the front at 1 mm intervals in height, 34 mm off center at rest and 37 mm at full flare. Relief is the largest setback from the line between the two ends of that vertical profile. The previous profile flattened at some weights at every detail level. Across both sides and 21 weights, minimum relief was 3.55 mm at LOD0, 0.80 mm at LOD1 and 1.55 mm at LOD2. The largest left-right difference was 0.64 mm. These values describe the exported mesh, not measurements of a live animal.
 
 The preview now imports motion at the source rate of 120 Hz. The --check-stance test tracks rigid sole vertices initially within 5 mm of the floor through 177 points per stance on each foot. After adding travel, maximum longitudinal slide was below 0.171 mm across all LODs. A 30 Hz LOD0 control failed the same 0.25 mm test with 1.995 mm of slide. The test assumes a flat surface. The slow-motion clip shows one full stride at quarter speed.
 
@@ -180,7 +182,7 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 ### Scent sampling
 
-[Watch Trot and Listen up close](sniff.mp4) or [compare all three detail levels](sniff-levels.mp4). [The stills](sniff.jpg) show the previous material on the left and the revised nostril shading and motion on the right.
+[Watch Trot and Listen up close](sniff.mp4) or [compare all three detail levels](sniff-levels.mp4). [The stills](sniff.jpg) show the previous material on the left and the reshaped rim and revised shading on the right.
 
 The Sniff shape lifts the upper rim and widens both nostrils. Listen has two quick intakes and a softer third pulse. Trot uses a smaller, even motion. The timing is an animation choice. The stance test counts the upward crossings of weights 0.50 in Listen and 0.24 in Trot and checks that both clips close.
 

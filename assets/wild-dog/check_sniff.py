@@ -62,14 +62,32 @@ for lod in range(3):
         return np.cross(b-a,c-a)
     rest = area(xyz)
     low = 1.
+    depths = []
+    asymmetry = []
     for weight in np.linspace(0.,1.,21):
         points = xyz + weight*change
         ratios = (area(points)*rest).sum(1)/(rest*rest).sum(1)
         low = min(low,ratios.min())
         tree = BVHTree.FromPolygons(points.tolist(),patch.tolist(),all_triangles=True)
+        # Trace the outer wing in the head frame. Compare the deepest
+        # point with a chord between the upper and lower edges of the rim.
+        pair = []
+        for side in (-1,1):
+            contour = []
+            for mm in range(722,754):
+                hit = tree.ray_cast((1.,mm*.001,side*(.034+.003*weight)),(-1.,0.,0.))[0]
+                assert hit is not None
+                contour.append(hit.x*1000)
+            pair.append(max(np.linspace(contour[0],contour[-1],len(contour))-contour))
+        asymmetry.append(abs(pair[0]-pair[1]))
+        depths.append(min(pair))
         for root in roots:
             near, normal, _, _ = tree.find_nearest(root)
             assert np.dot(root-np.array(near),normal) < 0
         assert not any(a < b and not set(patch[a]).intersection(patch[b]) for a,b in tree.overlap(tree))
+    print('outer wing relief mm',min(depths),max(depths),"max difference",max(asymmetry))
+    # Coarser lofts have fewer samples across the folded edge.
+    assert min(depths) > [3., .7, 1.3][lod]
+    assert max(asymmetry) < .75
     print('nasal vertices',len(moved),'max mm',np.linalg.norm(change,axis=1).max()*1000,'min projected area ratio',low)
     assert low > .80 and .003 < np.linalg.norm(change,axis=1).max() < .005
