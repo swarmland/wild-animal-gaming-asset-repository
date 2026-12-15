@@ -80,7 +80,7 @@ Original meshes, skeleton, weights, animations and procedural surface maps by my
 
 The lower jaw now tapers beneath the whisker pads. Cheek fur continues under the jaw to replace a gray texture band. LOD0 has 350 tapered tufts per cheek and LOD1 has 100, drawn from the existing throat geometry budget. LOD2 uses the reshaped silhouette and texture alone. Inspect the cheek-to-neck join and the moving tips in extreme close-up.
 
-The nape now uses a transverse fur patch. The rear head seam previously stretched 140 LOD0 triangles across the atlas. In Godot the widest head triangle now spans 0.70% of the texture width at LOD0, 1.13% at LOD1 and 2.26% at LOD2. Run --check-stance to test for spans reaching 4%.
+The rear head seam previously stretched 140 LOD0 triangles across the atlas. In Godot the widest head triangle now spans 0.70% of the texture width at LOD0, 1.13% at LOD1 and 2.26% at LOD2. Run --check-stance to test for spans reaching 4%.
 
 ## Ten-instance playback
 
@@ -107,6 +107,14 @@ The tail now has round cross-sections along its slope and the skin weights share
 
 [Compare the earlier ears on the left with the revised ears on the right](ears.jpg). [Watch LookAround at all three detail levels](detail.mp4), from LOD0 on the left to LOD2 on the right.
 
-The ears now have recessed interiors, tapered edges and white spots on the dark backs. [Animal Diversity Web](https://animaldiversity.org/accounts/Panthera_tigris/) describes the markings. Their size and shape are artistic estimates. In 1,800 Godot poses across both clips and 2,160 transition samples, both ears stayed attached to the skull. Blender found no intersections between the ears or between nonadjacent triangles of either ear. I inspected 12 views at each detail level. Fur on the nape still stretches in some rear views.
+The ears now have recessed interiors, tapered edges and white spots on the dark backs. [Animal Diversity Web](https://animaldiversity.org/accounts/Panthera_tigris/) describes the markings. Their size and shape are artistic estimates. In 1,800 Godot poses across both clips and 2,160 transition samples, both ears stayed attached to the skull. Blender found no intersections between the ears or between nonadjacent triangles of either ear. I inspected 12 views at each detail level.
 
 The clip checks sample Stalk 216 times and LookAround 384 times at 120 Hz per detail level. The transition test covers 45 samples from eight starting phases per direction and detail level. These checks use skin transforms on the ear and skull meshes. They exclude facial morphs and the separate whiskers.
+
+## Crown and neck
+
+[Compare the previous coat on the left with the revised coat on the right](nape.jpg). The first two rows show Stalk. The last two show LookAround.
+
+The tiger’s crown and neck now share a directional fur pattern. The crown cap previously sampled a narrow band less than 1.2 texture pixels tall at each LOD. Its new planar patch spans about 109 × 57 pixels. All 194 cap triangles across the three LODs map inside that patch. I inspected 12 Godot views per LOD across Stalk and LookAround. The head and neck remain separate surfaces and a crease is visible in steep rear views.
+
+Run `python3 check_crown.py` with NumPy from this directory to check the cap UVs against their planar projection. The script uses the cap height, triangle counts and 2048-pixel texture layout of these exports. It tests texture coordinates only.
