@@ -147,3 +147,21 @@ The lids carry 376 short hairs at LOD0 and 148 at LOD1. In Blender all 524 stran
 [Inspect the lids before and after](lids.jpg). [Check the corners at LOD2](corners.jpg). The earlier mesh appears on the left. Watch [the eye movement at all three levels](gaze.mp4) to inspect the moving crease and hair tips.
 
 Run `blender --background --factory-startup --python-exit-code 1 --python check_lid_fur.py` in this directory. The test checks contact with the lid surface across the Blink shape, welded edge counts and UV areas. It cannot tell whether a hair is visible above the surrounding coat.
+
+### Throat and chest
+
+[Compare the old and new coat](throat.jpg) from left to right. [Watch both loops](throat.mp4) or [compare all three detail levels](throat-levels.mp4). The first 1.8 seconds show Stalk and the next 3.2 seconds show LookAround.
+
+The throat tufts now take their skin weights and color from triangles on the finished torso. The undercoat fades into the shoulder fur, keeping whisker markings from the side projection off the chest. A shadow remains where the jaw overlaps the neck. LOD2 uses the texture alone.
+
+All 550 throat tufts at LOD0 and 140 at LOD1 intersect the animated torso in 60 samples of each loop. Mean absolute RGB difference across the lower chest seam fell from 37.64 to 5.83 at LOD0, 40.98 to 4.40 at LOD1 and 23.46 to 5.83 at LOD2 on a 0–255 scale. The triangle counts are unchanged.
+
+The color check compares nearest texels at 24, 15 and 8 shared positions with separate torso and foreleg UVs. It measures the base color map before lighting. The attachment test casts a ray from each tuft base to its tip against the moving torso and forelegs. In 3ea362c, 182–237 centerlines missed per LOD0 pose and 56–71 per LOD1 pose. A miss can indicate a buried tuft or a detached one.
+
+Run from the repository root with FFmpeg on the search path. The pose file includes a GLB hash, the imported blend weights and the skin transforms.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/tiger/sample_throat.gd -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_throat.py -- "$poses"
+```
