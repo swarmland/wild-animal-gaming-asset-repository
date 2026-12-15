@@ -130,6 +130,8 @@ The direction of load transfer follows [Foot pressure distributions during walki
 
 ### Eyelid travel and hair
 
+[Compare the earlier open eye on the left with the new fit on the right](corners.jpg). In ed4d804, the margins disappeared into the cheek before they met. The opening now narrows sooner, the fold follows the eye surface farther and the corners have a softer highlight. At 37 mm either side of center, the vertical separation of the open margins fell from 9.29–11.20 mm to less than 0.11 mm across both eyes and all three LODs. These are measurements on the model. The check interpolates the free edges in each eye’s local plane and does not measure the entire perimeter.
+
 [Compare the earlier blink on the left with this revision on the right](blink.jpg). [Watch the three levels of detail side by side](lids.mp4).
 
 At full closure the lower lid rises 22.54 mm at the center and the upper lid descends 14.70 mm in model space. All 18 Godot views at 1440 × 900 showed the central iris before and after the blink and zero exposed mask pixels at peak closure. All 208 LOD0 and 76 LOD1 eyelid hairs intersected lid skin at 21 sampled closure weights. LOD2 retains the blink without individual hairs.
@@ -192,7 +194,7 @@ Run sample_ears.gd and check_ears.py as above. Travel measures the range of the 
 
 ## Optional eye reflections in Godot
 
-[Compare three views](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](lids.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s plains image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
+[Compare three views from the previous lid geometry](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](lids.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s plains image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
 
 The GLBs and the default preview work independently of this effect. To try it in a Godot scene, pass a mipmapped landscape texture with sky in its upper half and a material instance unique to this animal. This uses the material’s next pass and adds a transparent draw of the mesh. Disable it for distant shots if fill rate is a concern.
 

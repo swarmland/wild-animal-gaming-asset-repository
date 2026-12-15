@@ -43,6 +43,17 @@ for lod in range(3):
         for direction in [-1,1]:
             edge=lid & (abs(w-176)<.1) & (v[:,2]*side>0) & (change[:,1]*direction>0)
             assert np.ptp(v[edge]@tangent)>.110
+        # Compare the upper and lower free margins 37 mm to either
+        # side of center in the local plane of each eye, in the open pose.
+        heights=[]
+        for direction in [-1,1]:
+            edge=lid & (abs(w-176)<.1) & (v[:,2]*side>0) & (change[:,1]*direction>0)
+            offset=(v[edge]-[1.882,2.556,.557*side])@tangent
+            order=offset.argsort()
+            heights.append(np.interp([-.037,.037],offset[order],v[edge,1][order]))
+        gap=1000*np.abs(heights[0]-heights[1])
+        print('open corner separation in mm',side,gap)
+        assert gap.max()<.15
     count=[208,76,0][lod]
     strands=faces[hair[faces].all(1)]
     skin=faces[lid[faces].all(1)]
