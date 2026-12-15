@@ -48,13 +48,13 @@ Check the cheek texture transition and the ear edges in close-up. The five-minut
 
 ### Blink visibility
 
-Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the stationary surfaces during Listen. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The curved eyes use part of the previous cheek tuft budget. Check the lid margins and reflections in close-up.
+Curved eye surfaces carry radial irises and pupils with low roughness. The lids move over the curved surfaces during Listen. The Godot --check-blink render test sampled each eye at three angles and all three LODs. All 18 views showed the central iris before and after the blink and hid it at peak closure. The curved eyes use part of the previous cheek tuft budget. Check the lid margins and reflections in close-up.
 
-Run with a rendering display. The test colors the central iris region magenta, renders the animated mesh at three times and counts visible mask pixels in a 160 × 100 sample. It does not evaluate the appearance of the fur or the full eyelid perimeter.
+Run with a rendering display. The test colors the central iris region magenta, renders the animated mesh at three times and counts visible mask pixels across the full 1440 × 900 viewport. It does not evaluate the appearance of the fur or the full eyelid perimeter.
 
 ```sh
 for level in 0 1 2; do
-  FAUNA_LOD=$level godot --path . --resolution 480x300 --script res://assets/wild-dog/preview.gd -- --check-blink || exit 1
+  FAUNA_LOD=$level godot --path . --resolution 1440x900 --script res://assets/wild-dog/preview.gd -- --check-blink || exit 1
 done
 ```
 
@@ -120,3 +120,13 @@ The wild dog’s raised paws cast softer shadows as they leave the ground. In th
 [Compare the earlier model on the left with the new coat on the right](fringe.jpg). [Watch Listen at three levels of detail](detail.mp4).
 
 The rear cheek now shares the neck’s coat pattern. The chin and cheek carry 1,264 tapered tufts at LOD0 and 324 at LOD1. LOD2 uses the texture alone. In Blender, all 1,588 tuft centerlines crossed the head surface at rest. All bases use the head joint and have zero displacement in each morph target. The two surfaces still overlap, and a crease remains visible from below. The test covers the attachment of each tuft to the head. It does not check for contact between adjacent hairs.
+
+### Eye movement
+
+In Listen, both irises shift up to 2.5 mm along the head’s lateral axis as the head starts each turn. The eyelid opening now tapers to 53–55% of its center height at three quarters of the corneal radius. Both gaze directions reached full weight in Listen and stayed at zero during Trot at all three LODs. The timing is hand-authored.
+
+[Compare the old and new eyes](eyes.jpg) with the earlier version on the left. [Watch the gaze and blink](gaze.mp4) at LOD0, LOD1 and LOD2 from left to right. The camera follows the head so the motion of the iris remains visible.
+
+The two gaze shapes deform the curved front of each eye and keep the rim fixed. In 21 bind-pose samples per direction no affected triangle reversed orientation. The stance test checks that the imported shapes never pull in opposite directions at once. The blink mask measures central iris visibility only. The lid creases and fur still look stylized at this magnification.
+
+The closed eyelid still has a hard edge in extreme close-up.
