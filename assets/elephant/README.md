@@ -348,3 +348,28 @@ python3 assets/elephant/check_chest.py --hind -- "$poses"
 ```
 
 Across all three levels the closest matching color differed by less than one step averaged over RGB at each of 212 border vertices. The 1,484 samples between vertices gave mean differences of 2.41, 1.89 and 1.26 by level, with a peak of 25.26 on a 0–255 scale.
+
+### Rump folds and flank transition
+
+[Compare LOD2 before and after](rump.mp4). [Inspect the three current levels from highest to lowest](rump-levels.mp4). The Godot camera travels behind the elephant through Walk and EarFan at 30 fps. EarFan starts at 1.6 seconds. The prior hind leg clips above show the surface before this pass.
+
+The new color, roughness and normal maps vary the orientation of the folds behind the tail and carry the flank pattern over the seam. At the lowest level, some folds close to the thigh still follow the angles of the mesh. The lower edge appears softer than the surrounding hide.
+
+We sampled the seam at 32 evenly spaced positions per edge, including its first vertex. Each entry gives the mean absolute difference across the three encoded channels on a 0–255 scale. The first number is from 3a50a3d. The second is from this revision.
+
+| Detail | Samples | Base color | Roughness map | Normal map |
+| --- | ---: | ---: | ---: | ---: |
+| LOD0 | 1,152 | 3.00 → 1.00 | 2.64 → 0.11 | 9.44 → 0.61 |
+| LOD1 | 768 | 3.91 → 0.98 | 2.73 → 0.11 | 9.44 → 0.63 |
+| LOD2 | 512 | 5.93 → 1.14 | 2.87 → 0.11 | 9.67 → 0.67 |
+
+The comparison uses bilinear samples at the original texture resolution. It excludes lighting and lower mip levels. The ratio of mean absolute vertical to horizontal brightness changes in the central patch moved from 1.35 to about 0.99 at all levels. That measures how strongly the pattern favors one direction. It cannot establish anatomical accuracy.
+
+From the repository root with 3a50a3d in Git history, NumPy and FFmpeg, run the following checks.
+
+```sh
+python3 assets/elephant/check_rump.py
+python3 assets/elephant/check_tail_skin.py
+```
+
+The first check limits changes to the two texture rectangles and verifies that all non-image buffers match the previous version. The earlier leg tests exclude these rectangles from their image comparisons. The separate tail motion test above found no detached roots across 1,728 sampled poses.

@@ -10,6 +10,10 @@ baseline = '93cdd2924751fcf1cb081036ca01f951df43f6ba' if hind else 'e508d5643a49
 def rear(x,y):
     return ((x>=10)&(x<230)&(y>=905)&(y<1015)) | ((x>=1303)&(x<1523)&(y>=484)&(y<594))
 
+def rump(x,y):
+    # check_rump.py compares both of these rectangles against 3a50a3d.
+    return ((x>=84)&(x<152)&(y>=272)&(y<532)) | ((x>=1208)&(x<1342)&(y>=216)&(y<452))
+
 for lod in range(3):
     path = Path(__file__).parent / f'elephant-lod{lod}.glb'
     data = path.read_bytes()
@@ -81,7 +85,7 @@ for lod in range(3):
     assert np.array_equal(old['animations'],gltf['animations'])
     rgb=subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],input=previous(old['images'][0]['bufferView']))
     y,x=np.where((np.frombuffer(rgb,'u1').reshape(image.shape)!=image).any(2))
-    assert np.all(rear(x,y) | ((not hind) & (((x>=1136)&(x<1228)|(x>=1265)&(x<1357))&(y>=844)&(y<1016))))
+    assert np.all(rump(x,y) | rear(x,y) | ((not hind) & (((x>=1136)&(x<1228)|(x>=1265)&(x<1357))&(y>=844)&(y<1016))))
     for item in gltf['images'][1:]:
         index=item['bufferView']
         buf=gltf['bufferViews'][index]
@@ -91,7 +95,7 @@ for lod in range(3):
             return np.frombuffer(image_bytes,'u1').reshape(1024,1024,3)
         y,x=np.where((decode(previous(index))!=decode(data[first:first+buf['byteLength']])).any(2))
         x=(x+.5)*1.5
-        assert np.all(rear(x,y) | ((not hind) & (((x>=1135)&(x<1229)|(x>=1264)&(x<1358))&(y>=844)&(y<1016))))
+        assert np.all(rump(x,y) | rear(x,y) | ((not hind) & (((x>=1135)&(x<1229)|(x>=1264)&(x<1358))&(y>=844)&(y<1016))))
     def color(q):
         x,y=q-.5
         i,j=int(x),int(y)
