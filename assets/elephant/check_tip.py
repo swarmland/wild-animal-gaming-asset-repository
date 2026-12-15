@@ -45,7 +45,7 @@ for lod in range(3):
     base=normals(xyz)
     # Six midline vertices are shared between the two nasal rims.
     u,h = (uv*[1536,1024]).T
-    bridge = ids[(abs(u-1297)<.001)&(h>881)&(h<887)&(v[:,0]>2.3)&(abs(v[:,2])<1.e-6)]
+    bridge = ids[(v[:,0]>2.33)&(v[:,0]<2.47)&(v[:,1]<.26)&(abs(v[:,2])<1.e-6)]
     assert len(bridge) == 6
     bridge = bridge[np.argsort(xyz[bridge,0])]
     adjacent = np.array([np.flatnonzero(np.isin(tri,[i,j]).sum(axis=1)==2)

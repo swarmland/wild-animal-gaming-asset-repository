@@ -150,7 +150,11 @@ The two rounded edges of the trunk tip draw together during EarFan and flex ligh
 
 [Compare the previous and current tip](probe.jpg) from left to right. [Watch both loops](probe.mp4) or [compare the three levels of detail](probe-levels.mp4). The camera follows the final trunk joint. The 4.8-second clip shows Walk for 1.6 seconds, then EarFan for 3.2 seconds.
 
-The shaft centers stay fixed under the Probe deformation. The tip curls without closing completely. [Watch the septum during gripping](septum.mp4). The previous mesh is on the left. The revision on the right rounds the ridge between the two passages, with a common curved profile down the center. The coarse rim still looks angular under magnification. A dark line remains in the center shading, even on LOD0.
+The shaft centers stay fixed under the Probe deformation. The tip curls without closing completely. [Watch the septum during gripping](septum.mp4). This earlier comparison shows the geometry change that rounded the ridge between the two passages. The dark streak in that recording came from the old texture layout.
+
+[Compare the previous texture on the left with the revised one on the right](pad.mp4). The six center vertices now span 140 texels on a dedicated disk instead of 4.29 on the shaft projection. Each nostril has its own set of nested ellipses. These carry the skin grain over the edge and into the opening. Texture coordinates and three embedded images changed from b8474d6. All geometry and motion streams match that revision byte for byte. The coarse silhouette still shows corners in extreme close-ups.
+
+Run `python3 assets/elephant/check_pad.py` from the repository root with NumPy and FFmpeg. The checker measures chart area, triangle orientation and the gap to surrounding UVs. It compares both sides of the join at 40, 28 and 20 rim vertices respectively. Bilinear samples of the base level differed by at most 0.91 of 255 in the color map and matched in both the roughness and normal maps. This test does not measure lower mip levels or lighting differences across the join.
 
 The tip checker compares the normals of adjacent triangles along the five shared center edges at 21 grip weights. It reports the largest angle across any of those edges. A smaller angle means a less abrupt turn. The angles describe this mesh and are not measured from a live elephant.
 
