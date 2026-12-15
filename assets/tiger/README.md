@@ -225,3 +225,21 @@ Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/ch
 The field demo now anchors the soil to the animal’s travel as the camera turns. Median foreground detail correlation four frames apart rose from 0.003 to 0.968 in the full showcase. The distant scenery remains a flat backdrop. The renderer blends two orientations of the dirt texture at oblique angles. Fine details can soften during the blend.
 
 The comparison tracks foreground soil through 31 pairs of frames from the 24 fps showcase using the camera path and expected travel. It measures how well the same ground detail persists after reprojection. The separate stance tests cover joint movement. This change affects the external showcase and recordings only.
+
+### Paw loading
+
+[Compare the previous paws on the left with the new shapes on the right](padload.jpg). [Watch the close-up](padload.mp4) or [compare the three levels of detail](padload-levels.mp4) from left to right. The camera follows a forepaw and then a hind paw for one Stalk cycle each, followed by a forepaw in LookAround.
+
+Four independent shapes widen the pads and lower the knuckles as weight transfers. The underside stays fixed through the lowest 6 mm. The paw behind the toes is shorter so the knuckles remain visible. The timing and amplitude are artistic estimates. The toes remain overlapping meshes and look angular at close range.
+
+At full load the paw width measured 20–50 mm above the sole increased by 10.8–12.9 mm across the three levels. Peak downward compression was 7.8 mm. The additional shapes increased the combined GLB size by about 5 MB without adding triangles.
+
+The checker reconstructs 400 poses per behavior and 800 blended poses per level using the imported joint transforms and morph weights. Stalk slide remained below 0.093 mm on the sampled soles. With the preview’s ground correction, minimum clearance during transitions exceeded 0.09 mm. The separate attachment test checks that each toe intersects the main pad at 21 load weights. It excludes intersections between different toes.
+
+Run from the repository root with Godot and Blender available.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/tiger/sample_throat.gd -- "$poses" --paws
+blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_paw_load.py -- "$poses"
+```

@@ -203,7 +203,7 @@ func check_follow_through(animal: Node3D) -> bool:
     var joint := rig.find_bone("head")
     var detail := clampi(int(OS.get_environment("FAUNA_LOD")), 0, 2)
     var count := source.get_blend_shape_count()
-    if joint < 0 or count != (5 if detail == 2 else 9):
+    if joint < 0 or count != (9 if detail == 2 else 13):
         return false
     for clip in CLIPS:
         player.play(clip, 0.0)
