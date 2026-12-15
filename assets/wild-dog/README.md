@@ -333,3 +333,18 @@ Run `blender --background --factory-startup --python-exit-code 1 --python check_
 [Compare the previous field lighting on the left and the new lighting on the right](lighting.mp4). Both views use the same geometry and animation. The [studio turntable](turntable.mp4) uses the revised preview script. Both setups use Reinhardt tone mapping and a weak diffuse light from below. The studio has neutral lights and the field uses a warmer sun. These are renderer settings. The GLBs are unchanged.
 
 For the field comparison, Godot 4.7.2 Web rendered six moving and six resting views per detail level. A matching magenta background pass isolated the animal, excluding a narrow border. Across 9,647,984 sampled pixels in 36 lossless frames, the number with at least one RGB channel at 255 fell from 288,584 to zero. Pixels with luma below 8 on a 0–255 scale changed from 31,525 to 27,919. These counts apply to the sampled field views before video compression. They do not measure the studio turntable or every frame in the film.
+
+## Starting and stopping
+
+[Compare the former blend on the left with the revised steps on the right](steps.mp4). The field camera shows a stop at 1.2 seconds and a restart at 3.73 seconds. The upper body still blends over 0.36 seconds. The legs change gait over 0.44 seconds. Each swing has a separate window, with the foot anchored relative to the moving ground between swings. The script solves the two leg segments in the sagittal plane. It assumes these rigs’ equal segment lengths and a flat floor.
+
+The [turntable](turntable.mp4) uses the same leg solver in place. In a traveling scene, advance the player first and apply the distance returned by `advance_step(delta)` along the forward axis while the step is active. These changes are in the Godot scripts. The GLB clips have not changed.
+
+Run `godot --headless --path . --script res://assets/wild-dog/check_steps.gd` from the repository root. At each of three detail levels, it tests 16 phases in each direction at 24 and 60 fps. It sums absolute forward travel per ankle in ground coordinates over consecutive samples where the lowest rigid sole point is within 3 mm of the floor. The test compares both methods over the same time interval, including the first sample at or after the end of the step.
+
+| Direction | Previous worst | Revised worst |
+| --- | ---: | ---: |
+| Stop | 320.62 mm | 2.5 mm |
+| Start | 142.96 mm | 2.05 mm |
+
+The metric excludes airborne intervals, toe deformation and lateral slip. It covers uninterrupted switches between loops. It does not test reversals during a step or uneven ground.
