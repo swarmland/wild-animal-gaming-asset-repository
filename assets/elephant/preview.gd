@@ -25,6 +25,15 @@ func setup():
     # Preserve constant foot tracks when transitioning to the standing pose.
     var animal := doc.generate_scene(state, 30.0, false, false)
     root.add_child(animal)
+    # Runtime imports need explicit vertex color modulation for the baked shading.
+    var hide: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
+    var material := hide.mesh.surface_get_material(0) as BaseMaterial3D
+    if not material or not (hide.mesh.surface_get_format(0) & Mesh.ARRAY_FORMAT_COLOR):
+        push_error("Missing vertex colors or surface material")
+        quit(1)
+        return
+    material.vertex_color_use_as_albedo = true
+    material.vertex_color_is_srgb = false
     player = animal.find_children("*", "AnimationPlayer")[0]
     player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
     contact = preload("res://assets/elephant/sole_contact.gd").new(animal, SPECIES)

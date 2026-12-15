@@ -20,6 +20,8 @@ The field camera now moves in during EarFan so you can inspect the ear roots, tr
 
 ## Checks and limits
 
+The GLBs now carry a subtle shading tint in COLOR_0. It combines short-range visibility from six poses per clip with shading near the soles. The tint stays fixed as the mesh bends, so transient shadows still need a light source. The Godot preview enables vertex color modulation on import. In the field recording, contact shadows use the lowest skinned sole samples. Across the three LODs, the shadow mask covered all 168 sampled planted positions within two mask pixels per axis.
+
 The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins taper and fold with distance from the attachment. Each clip was sampled at 121 poses per LOD in Godot. A Blender triangle overlap check found no tusk intersections with the trunk across those 726 poses.
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
@@ -48,7 +50,7 @@ The forehead and trunk now form one connected surface. Split texture vertices at
 
 ### Standing contact
 
-Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading. The shadow mask covered 168 sampled planted positions within two mask pixels per axis.
+Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading.
 
 Walk feet roll up to 7.9° during swing. The sampled planted soles cleared the floor by 0.72–1.08 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
 
@@ -67,6 +69,8 @@ Original meshes, skeleton, weights, animations and procedural surface maps by my
 Each elephant ear now has a separate joint for the outer edge. Its motion trails the root as the ear opens and folds. In 121 samples per clip at each LOD, both edges rotated more than 18° from their starting orientations in EarFan and more than 5° in Walk. The Godot --check-stance test checks the weights, motion and loop endpoints. See the frontal view near 9 seconds in the field recording.
 
 ## Ten-instance playback
+
+The native Metal measurements below predate the connected trunk and vertex shading. Web captures cannot verify native Metal performance.
 
 Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently animated instances shared the mesh and textures. Each lighting pass used 30 warm-up frames and 60 measured frames with VSync disabled. The final draw count was 10 in each pass. Animation time covers CPU calls to advance all ten players. The GPU counter returned zero and is unavailable. These are frame intervals under ambient and directional light. HDRI and isolated skinning measurements remain open.
 
