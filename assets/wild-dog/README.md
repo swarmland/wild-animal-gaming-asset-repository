@@ -215,3 +215,15 @@ Reuse the pose directory from the throat test, regenerated with the current mesh
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_ear_fur.py -- "$poses"
 ```
+
+### White tail in direct light
+
+[Compare the two white patches](highlights.jpg) and [inspect the tail behind the ears](backlight.jpg). The earlier render from cfb17fb is on the left. The new one is on the right.
+
+The revision changes only RGB vertex colors on the tail. The pale upper hairs receive a stronger tint than the underside. Individual tufts vary slightly in brightness. This is a fixed coat adjustment, so it cannot compensate for every scene’s lighting.
+
+At LOD0, the average number of nearly white pixels per frame in [the tail shot](tail.mp4) dropped from 4,094 to 10 in Trot and from 3,348 to 18 in Listen. In a 304 × 156 crop behind the ears at frame 67 of [the ear shot](earfur.mp4), the count fell from 16,930 to 1. A few stiff hairs remain visible against the sky.
+
+Run `python3 check_highlights.py tail.mp4 earfur.mp4` in this directory with NumPy and FFmpeg installed. A pixel counts when all three decoded channels are at least 250. Counts cover the entire tail shot or the crop starting at (904, 256) in the ear shot. These are image measurements and include the background. The side-by-side LOD videos have been rescaled and are for visual inspection only.
+
+At LOD1 the tail shot averaged 24 and 39 nearly white pixels in Trot and Listen respectively. At LOD2 the averages were 20 and 143. The lowest-detail tail can still show a sharp highlight on its faceted upper edge. Use [the three-level video](tail-levels.mp4) to compare the difference.
