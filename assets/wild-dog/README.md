@@ -201,3 +201,17 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 The field demo now anchors the soil to the animal’s travel as the camera turns. Median foreground detail correlation four frames apart rose from 0.007 to 0.905 in the full showcase. The distant scenery remains a flat backdrop. The renderer blends two orientations of the dirt texture at oblique angles. Fine details can soften during the blend.
 
 The comparison tracks foreground soil through 31 pairs of frames from the 24 fps showcase using the camera path and expected travel. It measures how well the same ground detail persists after reprojection. The separate stance tests cover joint movement. This change affects the external showcase and recordings only.
+
+### Ear fringe
+
+[Compare the old silhouette on the left with the revised rim on the right](earfur.jpg), [watch the ear turn](earfur.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](earfur-levels.mp4). The first 24 frames cover Trot. The next 96 cover Listen.
+
+The ear rims carry 320 short tapered tufts at LOD0 and 100 at LOD1. The lowest detail level retains the original texture only. Fewer individual cheek hairs keep the triangle counts unchanged. The chin and cheek fringe described above is still present. Some hairs look stiff against the sky.
+
+Each base inherits the skin weights of its ear triangle. Blender tested the centerline of every tuft for an outward crossing of the ear surface in 60 Godot samples per behavior. All 50,400 tests found a crossing. The median length from the first crossing to the tip was 6.32 mm at LOD0 and 6.15 mm at LOD1. The test does not check whether another surface hides a tip.
+
+Reuse the pose directory from the throat test, regenerated with the current meshes. Run from the repository root.
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_ear_fur.py -- "$poses"
+```
