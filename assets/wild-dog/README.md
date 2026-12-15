@@ -110,3 +110,7 @@ Run `python3 check_coat.py` from this directory with NumPy installed. The script
 Listen now turns one ear before the other, holds through the head tilt and adds a one-sided flick. At all three LODs the ears crossed 2° of local rotation 80 ms apart. Between 2.12 and 2.44 seconds one moved 17.82° and the other moved less than 0.1°. These are authored timings. The ear roots stayed attached and the ears neither crossed each other nor folded through themselves in 1,440 clip poses and 2,160 transition poses sampled in Godot. The upper rims cleared the neck. The roots overlap the head and neck by design.
 
 Run the stance test above to check ear rotation, onset and loop closure. The separate Blender check used 120 samples per second, including 45 poses per switch from eight starting phases in both directions. Neck clearance covers triangles entirely above 0.93 m in the rest pose.
+
+### Ground contact in the recordings
+
+The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
