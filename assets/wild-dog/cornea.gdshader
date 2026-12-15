@@ -5,6 +5,7 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform float sky_strength : hint_range(0.,1.) = 1.;
 
 void fragment() {
     vec2 q=(UV*atlas_size-iris)/radius;
@@ -26,6 +27,25 @@ void fragment() {
     light*=mix(.42,1.18,smoothstep(.06,.61,luminance));
     float window=smoothstep(-.18,.32,ray.y)*(1.-smoothstep(.67,.97,ray.y));
     float edge=1.-smoothstep(.80,1.15,r);
-    ALBEDO=light;
-    ALPHA=edge*(.018+window*(forest?.26:.197)+.22*grazing);
+    // A brighter opening in the sky reflects off the convex cornea.
+    // The environment stays fixed in world space as the animal looks around.
+    vec3 opening=normalize(vec3(.76,.64,.15));
+    float d=max(0.,1.-dot(ray,opening));
+    float width=max(fwidth(d),.0001);
+    float core=exp(-d/(.006+width*.37))*.006/(.006+width*.37);
+    float halo=exp(-d*13.);
+    float canopy=smoothstep(.18,.68,luminance);
+    float gap=forest ? .42+.58*canopy : .74+.26*canopy;
+    float rim=smoothstep(.08,.48,ray.y)*(1.-smoothstep(.68,1.,ray.y));
+    float sky_light=gap*((forest?.55:.24)*core+.25*halo+.09*rim*canopy);
+    // Roll off at the horizon so the reflected plate fades into the pupil.
+    float horizon=smoothstep(-.15,.55,ray.y+.065*ray.x-.07*ray.z);
+    float falloff=mix(.35,1.,horizon)*(.78+.22*canopy);
+
+    float opacity=edge*(.018+window*(forest?.26:.197)+.22*grazing);
+    float shine=sky_strength*edge*sky_light;
+    // Composite in one pass so the highlight does not add another mesh draw.
+    float base=opacity*mix(1.,falloff,sky_strength)*(1.-shine);
+    ALPHA=base+shine;
+    ALBEDO=(light*base+mix(vec3(.72,.85,1.),vec3(1.,.98,.91),core)*shine)/max(base+shine,.0001);
 }
