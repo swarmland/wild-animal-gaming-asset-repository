@@ -232,6 +232,10 @@ Run sample_ears.gd and check_ears.py as above. Travel measures the range of the 
 
 ## Optional eye reflections in Godot
 
+[Compare the earlier sky reflection on the left with the revised one on the right](sky.mp4). Both views follow the same eye through a blink for 72 frames at 30 fps. The camera moves around the head. The brighter patch of sky stays fixed in world space and the reflected horizon fades into the pupil. The habitat image controls how much sky shows through. This approximates distant light and cannot reflect moving objects.
+
+The optional shader defaults to `sky_strength = 1.0`. Set it to zero to reproduce the earlier reflection. The GLB is unchanged. For the visibility check, compare matching 1440 × 900 Godot frames with the two settings at three angles per eye and three detail levels. Count pixels where any RGB channel differs by more than 8 on a 0–255 scale. The test checks fully open and closed poses. It does not measure every intermediate lid position.
+
 [Compare three views from the previous lid geometry](reflections.jpg) with the original material on the left and a second pass on the right. [Watch the blink](lids.mp4) at LOD0, LOD1 and LOD2 from left to right. The field footage uses Wildlife Naturalist’s plains image as a rough reflection of the surroundings. The shader follows the eye surface as the head and camera move. It cannot reflect nearby moving objects.
 
 The GLBs and the default preview work independently of this effect. To try it in a Godot scene, pass a mipmapped landscape texture with sky in its upper half and a material instance unique to this animal. This uses the material’s next pass and adds a transparent draw of the mesh. Disable it for distant shots if fill rate is a concern.
