@@ -18,14 +18,15 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 ## Checks and limits
 
-LOD0 / LOD1 / LOD2 contain 35,404 / 16,796 / 9,796 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square. Separate closed parts overlap at joints. Each file embeds base color and metallic-roughness maps.
+LOD0 / LOD1 / LOD2 contain 22,140 / 9,750 / 3,006 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. Separate closed parts overlap at joints. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 2 mm longitudinal drift after adding travel and 0.67 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
-The muzzle, hocks and ear bases need further contour work. Uneven terrain, full behavior coverage and full GPU and skinning profiling remain open.
+Check the cheek texture transition and the ear edges in close-up. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
-Original procedural meshes, rigs, animation and textures by myxoh with Codex, under the repository MIT license.
+## Sources
 
+Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
 ## Ten-instance playback
 
@@ -33,9 +34,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.139 | 9.372 | 0.082 |
-| 0 | Harsh | 8.099 | 9.343 | 0.079 |
-| 1 | Soft | 8.061 | 9.316 | 0.079 |
-| 1 | Harsh | 8.09 | 9.343 | 0.079 |
-| 2 | Soft | 8.109 | 9.352 | 0.081 |
-| 2 | Harsh | 8.1 | 9.341 | 0.081 |
+| 0 | Soft | 2.402 | 6.959 | 0.025 |
+| 0 | Harsh | 3.357 | 9.308 | 0.082 |
+| 1 | Soft | 4.949 | 14.611 | 0.073 |
+| 1 | Harsh | 3.559 | 9.913 | 0.077 |
+| 2 | Soft | 3.15 | 5.182 | 0.048 |
+| 2 | Harsh | 2.507 | 7.634 | 0.072 |
