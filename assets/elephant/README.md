@@ -165,3 +165,11 @@ The skin rolls inward at the base of each tusk. Both roots extend into the head 
 The ear and trunk checker above also checks the sockets in 192 Walk and 384 EarFan poses per level. The smallest signed distances from root ring vertices to the nearest head surface were 135.0, 133.3 and 127.7 mm inward. The test uses the nearest triangle normal to identify the inside. Both tusks intersected the head and stayed clear of the free trunk in every sample.
 
 The ivory now has a continuous cylindrical texture with a cut on the inner face. For midsection triangles entirely between 2.15 and 2.68 m on the rest X axis, the 95th percentile ratio of greatest to least texture scale changed from 4.15 to 1.70, 4.89 to 1.71 and 4.46 to 1.89 compared with 55e39f6. The triangle sets differ because the profile changed. The checker measures the current export.
+
+### Ground motion in the field demo
+
+[Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
+
+The field demo now anchors the soil to the animal’s travel as the camera turns. Median foreground detail correlation four frames apart rose from 0.007 to 0.921 in the full showcase. The distant scenery remains a flat backdrop. The renderer blends two orientations of the dirt texture at oblique angles. Fine details can soften during the blend.
+
+The comparison tracks foreground soil through 31 pairs of frames from the 24 fps showcase using the camera path and expected travel. It measures how well the same ground detail persists after reprojection. The separate stance tests cover joint movement. This change affects the external showcase and recordings only.
