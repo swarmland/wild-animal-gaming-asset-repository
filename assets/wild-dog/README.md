@@ -40,7 +40,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 49,872 / 19,894 / 4,958 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail, toes and claws remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 49,872 / 19,894 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail, toes and claws remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 0.171 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -302,6 +302,22 @@ The posterior shoulder seam check in check_throat.py compares the base color tex
 
 [Compare the previous coat above with the revision below](chest.mp4). The columns show LOD0, LOD1 and LOD2 from left to right. The comparison plays the front portion of Listen at one third speed. See [both behaviors at normal speed](throat-levels.mp4).
 
-In c3e5887 the forelegs sampled a dark spot on the same texture patch. Repeating it across tightly bent triangles left dark wedges between the legs. The shared patch now has pale directional fur, with separate markings higher on the neck. Only the color, roughness and normal maps changed in the GLBs. At LOD2 the lower chest still has a pointed outline.
+In c3e5887 the forelegs sampled a dark spot on the same texture patch. Repeating it across tightly bent triangles left dark wedges between the legs. The shared patch now has pale directional fur, with separate markings higher on the neck. The first correction in deb1695 changed only the color, roughness and normal maps.
 
 The updated check_throat.py also samples 33 positions along each shared edge using bilinear filtering. Across 20, 12 and 5 edges respectively, mean absolute RGB differences changed from 3.49 to 4.11, 4.25 to 5.24 and 6.37 to 5.63. The fine fur increases the average difference slightly at the two higher levels. These checks quantify color continuity across the seam. The video shows the change inside each patch.
+
+## Lower chest profile
+
+[Watch the previous LOD2 on the left and the revised mesh on the right](brisket.mp4). The first four seconds show Trot and Listen at normal speed. The second shot slows the front view to one third speed. The revised LOD2 adds 16 vertices and 32 triangles along the underside between the forelegs. All levels have a lengthwise fur pattern to soften horizontal streaks under the chest. Some banding remains visible from below.
+
+The check uses 60 Godot poses for each behavior. At four cross sections it samples the surface height every millimeter from 11 mm left of the midline to 11 mm right. The root mean square vertical difference between LOD2 and LOD0 fell from 1.91 mm in deb1695 to 0.94 mm. The fourth section alone changed from 1.29 to 1.32 mm. LOD1 measured 0.77 mm overall. These numbers describe consistency across meshes, not anatomical accuracy.
+
+At the same sections the largest turn between segments immediately beside the midline in front projection fell from 64.01° to 21.01° during Trot and from 45.64° to 14.96° during Listen. Blender found no intersections between nonadjacent triangles in the connected LOD2 body and leg surface across 120 poses. That test excludes separate parts such as the toes, tail and head.
+
+To reproduce the current measurements, run from the repository root with Godot 4.7.2 and Blender 5.2.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_brisket.py -- "$poses"
+```
