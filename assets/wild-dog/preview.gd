@@ -207,11 +207,17 @@ func check_follow_through(animal: Node3D) -> bool:
     var joint := rig.find_bone("head")
     var detail := clampi(int(OS.get_environment("FAUNA_LOD")), 0, 2)
     var count := source.get_blend_shape_count()
-    if joint < 0 or count != (3 if detail == 2 else 7):
+    if joint < 0 or count != (4 if detail == 2 else 8):
         return false
     for clip in CLIPS:
         player.play(clip, 0.0)
         var start := Quaternion.IDENTITY
+        var sniff := source.find_blend_shape_by_name("Sniff")
+        if sniff < 0:
+            return false
+        var breaths := 0
+        var previous := 0.0
+        var threshold := 0.5 if clip == CLIPS[1] else 0.24
         var initial := PackedFloat32Array()
         var peak := 0.0
         var ears := [rig.find_bone("ear1"), rig.find_bone("ear-1")]
@@ -255,6 +261,10 @@ func check_follow_through(animal: Node3D) -> bool:
             if eyes.x * eyes.y > 0.00001:
                 return false
             gaze = gaze.max(eyes)
+            var intake := source.get_blend_shape_value(sniff)
+            if previous < threshold and intake >= threshold:
+                breaths += 1
+            previous = intake
             for i in count:
                 var weight := source.get_blend_shape_value(i)
                 if not is_finite(weight) or weight < -0.00001 or weight > 1.00001:
@@ -265,6 +275,9 @@ func check_follow_through(animal: Node3D) -> bool:
                     return false
                 if detail < 2 and i > 0 and i <= 4:
                     response = maxf(response, absf(weight - initial[i]))
+        print(clip, " nasal pulses ", breaths)
+        if breaths != (3 if clip == CLIPS[1] else 2):
+            return false
         if onset.has(-1.0):
             return false
         if clip == CLIPS[1]:

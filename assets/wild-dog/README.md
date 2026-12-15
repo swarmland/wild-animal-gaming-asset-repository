@@ -169,3 +169,11 @@ poses=$(mktemp -d)
 godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses"
 blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_throat.py -- "$poses"
 ```
+
+### Scent sampling
+
+[Watch Trot and Listen up close](sniff.mp4) or [compare all three detail levels](sniff-levels.mp4). [The stills](sniff.jpg) show the previous material on the left and the revised nostril shading and motion on the right.
+
+The Sniff shape lifts the upper rim and widens both nostrils. Listen has two quick intakes and a softer third pulse. Trot uses a smaller, even motion. The timing is an animation choice. The stance test counts the upward crossings of weights 0.50 in Listen and 0.24 in Trot and checks that both clips close.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_sniff.py` from the repository root. At 21 weights between rest and full flare the affected faces retained at least 81% of their projected rest area. No nonadjacent muzzle triangles intersected. All 18 LOD0 and 8 LOD1 whisker root centers remained inside the muzzle. LOD2 omits the whiskers. Maximum displacement at full weight was 4.51, 4.50 and 3.95 mm respectively. This test isolates the nasal shape in head space.
