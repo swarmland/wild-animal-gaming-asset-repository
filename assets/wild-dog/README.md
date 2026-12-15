@@ -4,6 +4,12 @@
 
 The Trot cycle covers 1.3 m in 0.8 s at 1.6250 m/s along +X. Listen runs for 3.2 s. Both clips are in place. Timing is an animation choice.
 
+## Eyelid corners
+
+[Watch a matching blink from e3beb89 on the left and the revised mesh on the right](margins.mp4). [Compare open and closed poses](margins.jpg) with LOD0 through LOD2 from top to bottom and the previous mesh first in each pair. The camera moves from a three-quarter view toward the side and back through a frontal angle. The revised rim sits up to 1.55 mm farther back at the corner. The folds beyond it recede up to 2.8 mm into the cheek on the two finer meshes. The corners still look angular in close-up.
+
+The muzzle test below also checks that the later edits are confined to lid positions, attached hairs and lid shading. It compares the projected area of 704, 448 and 320 front lid triangles to e3beb89 at 101 blink weights. Minimum ratios were 0.440, 0.629 and 0.671. Background Blender found no lid panel intersections with the front of the cornea in 1,515 sampled blink and gaze combinations. All 524 modeled hairs met the lids at each of 21 closure weights. Sampling cannot rule out contact between poses.
+
 ## Preview
 
 Run from the project root with Godot 4.7.2. Choose 0, 1 or 2 for FAUNA_LOD.
@@ -20,7 +26,7 @@ The nasal texture now lines up with the modeled nostril recesses. The normal and
 
 [Compare the previous profile on the left with the revised one on the right](profile.mp4) or [inspect three angles from an earlier revision alongside the current model](profile.jpg). I shortened the nasal bridge by 16 mm at all three levels, keeping the nose tip and nostril folds together. This is an artistic estimate. The front view changes very little. The profile still has a smooth transition from forehead to nose.
 
-Run `python3 assets/wild-dog/check_muzzle.py` at the repository root with NumPy and commit 29618a6 available. The test checks the displacement against that revision, including the rigid shift of each whisker. Across 6,001 affected triangles outside the whiskers the minimum projected area ratio was 0.6827. Animation, UV and morph buffers were unchanged. The sniff and whisker checks now measure the nasal region within 87 mm of the nose tip so the same test follows the new position.
+Run `python3 assets/wild-dog/check_muzzle.py` at the repository root with NumPy and commits 29618a6 and e3beb89 available. The test checks the muzzle displacement from 29618a6 to e3beb89, including the rigid shift of each whisker. Across 6,001 affected triangles outside the whiskers the minimum projected area ratio was 0.6827. Animation, UV and morph buffers were unchanged. The sniff and whisker checks now measure the nasal region within 87 mm of the nose tip so the same test follows the new position.
 
 Eight additional cross sections round the LOD2 chin, upper lip and nose. For 36 LOD0 centerline vertices from chin to bridge, the largest distance to the corresponding LOD2 profile polyline fell from 4.72 mm to 0.75 mm in the bind pose. This measures agreement between meshes. The face still shows facets at close range. Blender found no intersections between nonadjacent triangles on the revised head.
 

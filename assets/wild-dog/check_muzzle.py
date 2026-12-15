@@ -16,7 +16,8 @@ def unpack(data):
 for lod in range(3):
     path=Path('assets/wild-dog')/f'wild-dog-lod{lod}.glb'
     prev,old=unpack(subprocess.check_output(['git','show','29618a6a7454cc892b0137d3c498545d2f4f6c8a:'+str(path)]))
-    doc,new=unpack(path.read_bytes())
+    doc,new=unpack(subprocess.check_output(['git','show','e3beb894bcb3d47a0c8849309c22cd83d67717fd:'+str(path)]))
+    current,buffers=unpack(path.read_bytes())
     p=doc['meshes'][0]['primitives'][0]
     def view(key):
         return doc['accessors'][p['attributes'][key]]['bufferView']
@@ -54,3 +55,38 @@ for lod in range(3):
     ratio=(a*b).sum(1)/(a*a).sum(1)
     print(path.name,len(faces),'triangles, minimum projected area ratio',ratio.min())
     assert ratio.min()>.5
+
+    # Isolate the later lid adjustment from the original muzzle comparison.
+    # Require the same muzzle, topology, UVs, skin, tracks and other shapes.
+    assert doc==current
+    lid=(u>24)&(u<196)&(w>=138)&(w<168)
+    lid&=np.arange(len(u))<=np.flatnonzero(lid)[[828,540,396][lod]-1]
+    hair=(u<16)&(w>139)&(w<160)
+    normal_delta=doc['accessors'][p['targets'][0]['NORMAL']]['bufferView']
+    changed={i for i,(a,b) in enumerate(zip(new,buffers)) if a!=b}
+    assert changed=={view('POSITION'),view('NORMAL'),normal_delta}
+    for i in changed:
+        delta=(np.frombuffer(buffers[i],'<f4')-np.frombuffer(new[i],'<f4')).reshape(-1,3)
+        assert np.isfinite(delta).all()
+        if i==view('POSITION'):
+            assert not delta[~(lid|hair)].any() and not delta[:,1:].any()
+            assert np.max(np.abs(delta))<.00281
+            if hair.any():
+                assert np.ptp(delta[hair,0].reshape(-1,7),axis=1).max()<1e-7
+        else:
+            assert not delta[~lid].any()
+    print(path.name,'lid edit isolated from muzzle')
+    lid_faces=np.frombuffer(new[doc['accessors'][p['indices']]['bufferView']],'<u2').reshape(-1,3)
+    row=np.zeros(len(u),int)
+    row[lid]=np.arange(lid.sum())%9
+    faces=lid_faces[lid[lid_faces].all(1)&(row[lid_faces]<=4).all(1)&(np.ptp(row[lid_faces],axis=1)==1)]
+    shape=np.frombuffer(new[doc['accessors'][p['targets'][0]['POSITION']]['bufferView']],'<f4').reshape(-1,3)
+    revised=read(buffers,'POSITION')
+    ratios=[]
+    for t in np.linspace(0,1,101):
+        ref=area(after+shape*t)
+        result=area(revised+shape*t)
+        ratios.append((ref*result).sum(1)/(ref*ref).sum(1))
+    print(len(faces),"lid triangles, projected area range",np.min(ratios),np.max(ratios))
+    assert len(faces)==[704,448,320][lod]
+    assert np.min(ratios)>.4 and np.max(ratios)<1.5
