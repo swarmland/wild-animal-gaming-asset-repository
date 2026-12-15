@@ -42,7 +42,7 @@ A continuous torso texture carries the coat around the chest. The underside of t
 
 The upper and lower eyelids use a Blink morph target in Listen at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8.45 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 49,872 / 19,894 / 4,990 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail, toes and claws remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 49,912 / 19,934 / 4,998 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, tail, toes and claws remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 44% stance interval measured at most 0.171 mm longitudinal drift after adding travel and 0.042 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -373,3 +373,11 @@ The same 384 cases in `check_reversal.gd` measure the maximum single-frame chang
 | 60 | 35.6 → 31.4 | 50.9 → 53.1 |
 
 The longest run with all paws above the 3 mm threshold dropped from 217 to 125 ms across the two frame rates. Peak knee travel increased by 2.2 mm at 60 fps. Worst contact travel increased from 8.61 to 8.69 mm. These checks measure continuity on level ground. Wildlife footage is still needed to judge natural timing.
+
+### Contact surfaces
+
+[Compare the underside at e4631ab on the left with the revised pads on the right](soles.mp4). [Watch all three detail levels](soles-levels.mp4). The camera looks up with the ground hidden. The first 0.8 seconds follow the front foot through Trot. The next 0.8 seconds follow the hind foot. Listen starts at 1.6 seconds. [Check the ground view](paws-levels.mp4) for one Trot and one Listen cycle.
+
+The previous toe and central pad surfaces overlapped in the ground plane, causing flecks to appear during motion. A narrower central contact patch, separate texture coordinates and a rounded edge now distinguish the four toes from the main pad. LOD2 keeps flat toe undersides. Its tip angles widened from a median of 73.2 to 109.6 degrees across 48 horizontal sections. The coarse outline remains angular at high magnification.
+
+Run `python3 assets/wild-dog/check_soles.py` from a checkout containing e4631ab with NumPy and FFmpeg. For each level the test checks 40 pairs of projected contact patches across the four feet. The number of overlapping pairs in the bind pose fell from 16 to zero. The minimum separating gaps were 1.02, 1.29 and 2.43 mm at LOD0, LOD1 and LOD2. These measurements cover the underside polygons only. Higher on the foot, each toe still intersects the main paw for attachment. The motion and claw checks above use 400 Godot poses per behavior and detail level.

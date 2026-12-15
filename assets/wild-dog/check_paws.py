@@ -24,8 +24,16 @@ for path in sorted(Path(__file__).parent.glob('wild-dog-lod?.glb')):
     lod = int(path.stem[-1])
     x, y = (uv*2048).T
     toe = (x>1010)&(x<1110)&(y>330)&(y<440)&(v[:,1]<.06)
+    toe |= (x<448)&(y>734)&(y<960)&(v[:,1]<.005)
     claw = (x>1135)&(x<1210)&(y>330)&(y<410)&(v[:,1]<.06)
-    digits = f[toe[f].all(1)].reshape(16, [76,52,36][lod], 3)
+    shells = f[toe[f].all(1)]
+    main = 16*[76,52,36][lod]
+    digits = shells[:main].reshape(16,-1,3)
+    if lod < 2:
+        # Two new underside faces per digit follow the original index stream.
+        digits=np.concatenate([digits,shells[main:].reshape(2,2,4,2,3)[:,::-1].reshape(16,2,3)],axis=1)
+    else:
+        assert len(shells)==main
     nails = f[claw[f].all(1)].reshape(16, [32,26,8][lod], 3)
     palm = f[~(toe|claw)[f].any(1)&(v[f,1].max(1)<.12)]
     def tree(tris):
