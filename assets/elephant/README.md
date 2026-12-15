@@ -114,3 +114,7 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 | 1 | Harsh | 8.298 | 8.685 | 0.11 |
 | 2 | Soft | 8.326 | 8.739 | 0.108 |
 | 2 | Harsh | 8.38 | 9.295 | 0.112 |
+
+### Ground contact in the recordings
+
+The elephant’s planted feet cast a tighter shadow than its raised trunk and torso. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
