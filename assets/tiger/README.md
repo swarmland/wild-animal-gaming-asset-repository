@@ -299,3 +299,11 @@ The table reports absolute differences averaged over the three RGB channels on a
 | LOD2 | 272 | 34.05 → 0.58 | 83.93 → 2.31 |
 
 Run `python3 assets/tiger/check_rump.py` from the repository root with NumPy and FFmpeg. The check also verifies shared UVs within the disk, clearance from other texture regions and agreement with the planar projection. Use the hip test above to verify the animated thigh seams.
+
+## Tail coat
+
+[Compare 916034b on the left with the revised wrap on the right](tail-wrap.mp4) or [watch all three levels from left to right](tail-levels.mp4). The bands follow the length of the curved tail. The underside fades to pale fur near the rump. The distal bands continue all the way around the tip. Positions, skin weights, normals, morph displacements and animation samples match the previous revision when compared by triangle corner.
+
+Run `python3 check_tail_wrap.py` in this folder with NumPy and FFmpeg. The test compares the repeated 17-pixel strips across the cut in the three embedded maps. It also checks the seam vertices and the texture area reserved for the tail. The largest channel difference was zero across all three levels. This measures base textures before lighting and mipmapping.
+
+The updated tail passed the attachment and self-intersection checks at 60 samples each of Stalk and LookAround per detail level. The earlier hip comparison above records the tail pattern before this update.
