@@ -17,9 +17,13 @@ func _initialize():
     if doc.append_from_file(path, state) != OK:
         quit(1)
         return
-    var animal := doc.generate_scene(state)
+    # Preserve constant foot tracks when transitioning to the standing pose.
+    var animal := doc.generate_scene(state, 30.0, false, false)
     root.add_child(animal)
     player = animal.find_children("*", "AnimationPlayer")[0]
+    if "--check-stance" in OS.get_cmdline_user_args():
+        check_stance(animal)
+        return
     camera = Camera3D.new()
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -49,7 +53,43 @@ func show_pose(seconds: float):
     camera.look_at_from_position(camera.position, CENTER)
 
 func _process(delta):
-    if player:
+    if player and camera:
         show_pose(elapsed)
         elapsed += delta
     return false
+
+# Compare against the rig rest pose. Removing constant glTF tracks can
+# leave a foot in its previous stride pose after switching to the idle clip.
+func check_stance(animal: Node3D) -> void:
+    var skeleton: Skeleton3D = animal.find_children("*", "Skeleton3D")[0]
+    var feet := []
+    for foot in ["fore1foot", "fore-1foot", "hind1foot", "hind-1foot"]:
+        var bone := skeleton.find_bone(foot)
+        if bone < 0:
+            push_error("Missing foot bone " + foot)
+            quit(1)
+            return
+        feet.append(bone)
+    var worst := 0.0
+    var stride := player.get_animation(CLIPS[0]).length
+    var idle := player.get_animation(CLIPS[1]).length
+    for phase in 16:
+        player.play(CLIPS[0])
+        player.seek(stride * phase / 16.0, true)
+        for blend in [0.0, 0.36]:
+            player.play(CLIPS[1], blend)
+            player.advance(blend + 0.02)
+            for sample in 9:
+                player.seek(idle * sample / 8.0, true)
+                for bone in feet:
+                    var pose := skeleton.get_bone_global_pose(bone)
+                    var rest := skeleton.get_bone_global_rest(bone)
+                    if not pose.is_finite():
+                        push_error("Non-finite foot pose")
+                        quit(1)
+                        return
+                    worst = maxf(worst, pose.origin.distance_to(rest.origin))
+            player.play(CLIPS[0])
+            player.seek(stride * phase / 16.0, true)
+    print(SPECIES, " worst standing foot displacement (mm) ", worst * 1000.0)
+    quit(0 if worst < 0.001 else 1)

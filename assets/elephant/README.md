@@ -30,6 +30,18 @@ Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. 
 
 Check the ear fold and trunk attachment in frontal close-ups. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
+### Standing contact
+
+Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading. The shadow mask covered 168 sampled planted positions within two mask pixels per axis. The GLBs are unchanged.
+
+Run this check from the project root in Godot 4.7.2. The test compares foot joint origins to the skeleton rest pose at nine points in the standing clip. It exits with a failure if any displacement reaches 1 mm. It does not test toe mesh penetration.
+
+```sh
+for level in 0 1 2; do
+  FAUNA_LOD=$level godot --headless --path . --script res://assets/elephant/preview.gd -- --check-stance || exit 1
+done
+```
+
 ## Sources
 
 Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
