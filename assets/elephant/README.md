@@ -209,3 +209,11 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
     sheen.set_shader_parameter("forest", false)
     material.next_pass = sheen
 ```
+
+## Heel seams and wear
+
+[Compare the previous maps on the left with the new maps on the right](heels.jpg). [Watch the four feet in motion](heel-levels.mp4) with LOD0, LOD1 and LOD2 from left to right. The camera follows each foot through one Walk cycle. The nails still have faceted edges in close-up.
+
+The lower legs now use continuous grain around the heel, with more dust near the sole and finer wear on the nails. Across 397 sampled rows, peak filtered differences at the heel dropped from 24 to 0 for color, 9 to 0.5 for roughness and 25.83 to 0.5 for normals on a 0–255 scale. All three GLBs retain the accessor data from 32e569d.
+
+Run `python3 check_heel.py` in this folder with NumPy and FFmpeg. Optionally pass a directory containing the three earlier GLBs to compare their accessor data and map values. The test interpolates adjacent texels at both edges of the heel cut on the base maps. It measures differences in the encoded RGB channels before lighting and mipmapping.
