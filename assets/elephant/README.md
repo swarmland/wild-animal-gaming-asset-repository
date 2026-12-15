@@ -326,3 +326,25 @@ python3 assets/elephant/check_chest.py -- "$poses"
 ```
 
 The checker verifies that positions, normals, joint weights and morph deltas at each triangle corner match the earlier revision. It reconstructs the animated mesh with the imported weights and joint transforms. At 238 boundary vertices the closest matching base color differed by less than one step averaged over RGB on a 0–255 scale. Seven additional points per edge gave mean differences of 2.93, 1.95 and 1.26 by level and a peak of 21.97. The color comparison uses bilinear samples at the base resolution and excludes lighting and lower mip levels.
+
+### Hind leg wrinkles
+
+[Watch the same movement before and after](hind.mp4) or [compare all three levels](hind-levels.mp4). The left panel in the first clip uses 93cdd29. Both clips begin with Walk and switch to EarFan at 1.6 seconds. The camera arcs behind the animal to show where the flank curves into the back of each leg.
+
+Each rear leg now has a separate patch for base color, roughness and normal detail. The patches occupy unused space in the existing textures. The hide keeps more of its original folds near the rump. There is still some softening at the transition, and the rump has more regular folds than the thighs. At LOD2 the rump folds look angular in close-up.
+
+The same 120 Hz test measures the 95th percentile texture scale ratio for the affected triangles in 93cdd29 and the revised mesh.
+
+| Detail | Triangles | Walk before | Walk after | EarFan before | EarFan after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 604 | 61.804 | 2.041 | 60.104 | 1.147 |
+| LOD1 | 280 | 38.375 | 1.792 | 38.152 | 1.222 |
+| LOD2 | 96 | 36.873 | 1.641 | 36.544 | 1.303 |
+
+Use the same fresh pose directory as the foreleg test, with Git history including 93cdd29.
+
+```sh
+python3 assets/elephant/check_chest.py --hind -- "$poses"
+```
+
+Across all three levels the closest matching color differed by less than one step averaged over RGB at each of 212 border vertices. The 1,484 samples between vertices gave mean differences of 2.41, 1.89 and 1.26 by level, with a peak of 25.26 on a 0–255 scale.

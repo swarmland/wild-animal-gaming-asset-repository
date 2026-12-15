@@ -1,8 +1,14 @@
-"""Compare the front leg charts with e508d56 using 120 Hz Godot samples."""
+"""Compare the front and rear leg charts with their respective baselines using 120 Hz Godot samples."""
 from pathlib import Path
 import hashlib, json, subprocess, sys
 import numpy as np
 
+
+hind = '--hind' in sys.argv
+baseline = '93cdd2924751fcf1cb081036ca01f951df43f6ba' if hind else 'e508d5643a491b0b7b6837402a50ff00aee67e6e'
+
+def rear(x,y):
+    return ((x>=10)&(x<230)&(y>=905)&(y<1015)) | ((x>=1303)&(x<1523)&(y>=484)&(y<594))
 
 for lod in range(3):
     path = Path(__file__).parent / f'elephant-lod{lod}.glb'
@@ -39,10 +45,14 @@ for lod in range(3):
     image=np.frombuffer(raw,'u1').reshape(1024,1536,3).astype(float)
     pix=uv*[1536,1024]
     region=(pix[:,0]>1130)&(pix[:,0]<1360)&(pix[:,1]>846)
+    back=rear(*pix.T)
+    if hind:
+        region=back
     sleeve=region[faces].all(1)
-    assert sleeve.sum()==[786,360,120][lod]
+    assert sleeve.sum()==([604,280,96] if hind else [786,360,120])[lod]
+    changed=sleeve | back[faces].all(1)
     assert np.array_equal(sleeve,region[faces].any(1))
-    raw=subprocess.check_output(['git','show','e508d5643a491b0b7b6837402a50ff00aee67e6e:assets/elephant/'+path.name])
+    raw=subprocess.check_output(['git','show',baseline+':assets/elephant/'+path.name])
     stop=20+int.from_bytes(raw[12:16],'little')
     old=json.loads(raw[20:stop])
     def previous(i):
@@ -50,7 +60,7 @@ for lod in range(3):
         begin=stop+8+b.get('byteOffset',0)
         return raw[begin:begin+b['byteLength']]
     before=np.frombuffer(previous(old['accessors'][prim['indices']]['bufferView']),'<u2').reshape(-1,3)
-    assert np.array_equal(before[~sleeve],faces[~sleeve])
+    assert np.array_equal(before[~changed],faces[~changed])
     for i,acc in enumerate(gltf['accessors']):
         if i in (prim['indices'],attrs['TEXCOORD_0']):continue
         oldacc=old['accessors'][i]
@@ -64,14 +74,14 @@ for lod in range(3):
             assert np.array_equal(a[before],b[faces])
         else:assert original==latest
     olduv=np.frombuffer(previous(old['accessors'][attrs['TEXCOORD_0']]['bufferView']),'<f4').reshape(-1,2)*[1536,1024]
-    assert np.array_equal(olduv[before[~sleeve]],pix[faces[~sleeve]])
+    assert np.array_equal(olduv[before[~changed]],pix[faces[~changed]])
     for side in (-1,1):
         patch=pix[faces[sleeve & (v[faces,2].mean(1)*side>0)]]
         assert np.all(np.linalg.det(patch[:,1:]-patch[:,:1])>0)
     assert np.array_equal(old['animations'],gltf['animations'])
     rgb=subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],input=previous(old['images'][0]['bufferView']))
     y,x=np.where((np.frombuffer(rgb,'u1').reshape(image.shape)!=image).any(2))
-    assert np.all(((x>=1136)&(x<1228)|(x>=1265)&(x<1357))&(y>=844)&(y<1016))
+    assert np.all(rear(x,y) | ((not hind) & (((x>=1136)&(x<1228)|(x>=1265)&(x<1357))&(y>=844)&(y<1016))))
     for item in gltf['images'][1:]:
         index=item['bufferView']
         buf=gltf['bufferViews'][index]
@@ -81,7 +91,7 @@ for lod in range(3):
             return np.frombuffer(image_bytes,'u1').reshape(1024,1024,3)
         y,x=np.where((decode(previous(index))!=decode(data[first:first+buf['byteLength']])).any(2))
         x=(x+.5)*1.5
-        assert np.all(((x>=1135)&(x<1229)|(x>=1264)&(x<1358))&(y>=844)&(y<1016))
+        assert np.all(rear(x,y) | ((not hind) & (((x>=1135)&(x<1229)|(x>=1264)&(x<1358))&(y>=844)&(y<1016))))
     def color(q):
         x,y=q-.5
         i,j=int(x),int(y)
@@ -93,7 +103,7 @@ for lod in range(3):
         if len(other):
             errors.append(min(abs(color(pix[i])-color(pix[j])).mean() for j in other))
     print(len(errors),'border vertices, mean and worst RGB differences',np.mean(errors),max(errors))
-    assert len(errors)==[118,76,44][lod] and max(errors)<1.
+    assert len(errors)==([104,68,40] if hind else [118,76,44])[lod] and max(errors)<1.
     # Compare both actual UVs across welded edges, including points between vertices.
     boundary={}
     weld=ids.ravel()
@@ -109,7 +119,7 @@ for lod in range(3):
         for t in np.arange(1,8)/8:
             samples.append(abs(color(pix[i]*(1-t)+pix[j]*t)-color(pix[b]*(1-t)+pix[a]*t)).mean())
     assert not boundary and len(samples)==7*len(errors)
-    assert np.mean(samples)<3.1 and max(samples)<23
+    assert np.mean(samples)<3.1 and max(samples)<(26 if hind else 23)
     print(len(samples),'edge interiors, mean, P95 and peak',np.round([np.mean(samples),np.percentile(samples,95),max(samples)],2))
     base=olduv[before[sleeve]]
     def stretch(tri):
