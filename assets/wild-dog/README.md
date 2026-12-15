@@ -16,7 +16,7 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 The narrower jaw and rounded nose use a continuous facial texture. Eye and nose roughness vary separately from the coat. The field video closes in during Listen.
 
-The nasal texture now lines up with the modeled nostril recesses. The normal and roughness maps add fine relief to the nose and soften reflections inside each opening. Six headless Godot views per detail level cover the front, profile and oblique angles during Listen. The GLB buffers outside the three images are unchanged from 174afa7. The nostrils are shallow recesses, and the mouth stays closed.
+The nasal texture now lines up with the modeled nostril recesses. The normal and roughness maps add fine relief to the nose and soften reflections inside each opening. Six headless Godot views per detail level cover the front, profile and oblique angles during Listen. The texture pass in 98efa75 changed only the three embedded images. The later profile adjustment changes LOD2 geometry and shading. The nostrils are shallow recesses, and the mouth stays closed.
 
 Eight additional cross sections round the LOD2 chin, upper lip and nose. For 36 LOD0 centerline vertices from chin to bridge, the largest distance to the corresponding LOD2 profile polyline fell from 4.72 mm to 0.75 mm in the bind pose. This measures agreement between meshes. The face still shows facets at close range. Blender found no intersections between nonadjacent triangles on the revised head.
 
