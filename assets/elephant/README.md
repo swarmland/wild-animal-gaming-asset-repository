@@ -20,7 +20,7 @@ The preview now imports motion at the source rate of 120 Hz. The --check-stance 
 
 [Watch the fixed-ground stride in slow motion](stride.mp4).
 
-[Watch the moving-ground field recording](field.mp4). Four additional tail joints carry the swing into a strand tuft. The ear roots now flex, and the trunk tip and toenails have modeled relief. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
+[Watch the moving-ground field recording](field.mp4). Five additional tail joints carry the swing into a strand tuft. The ear roots now flex, and the trunk tip and toenails have modeled relief. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 ## Checks and limits
 
@@ -94,6 +94,7 @@ Run from the repository root with Godot 4.7.2 and Blender 5.2. The first command
 poses=$(mktemp -d)
 godot --headless --path . --script assets/elephant/sample_ears.gd -- "$poses"
 blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_ears.py -- "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_tail.py -- "$poses"
 ```
 
 [Watch a complete ear fan](fan.mp4) or [compare the old rims on the left with the new ones on the right](rims.jpg).
@@ -146,3 +147,11 @@ The two rounded edges of the trunk tip draw together during EarFan and flex ligh
 The shaft centers stay fixed under the Probe deformation. The tip curls without closing completely. The fold along the septum still looks sharp in close-up, especially at LOD2.
 
 Run `blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_tip.py` from the repository root. At each shape weight, the checker tests nonadjacent triangle intersections, winding and spacing between the two lowest edge landmarks. It casts 12 parallel rays around a 6 mm radius circle at each nostril to check clearance inside the recess. The ear clearance test above also records the Probe weight from Godot for every joint sample. Regenerate the pose files before running it.
+
+### Tail motion
+
+[Compare the earlier tail on the left with the revision on the right](tail.jpg), [watch the tail through Walk and EarFan](tail.mp4) or [compare LOD0 through LOD2 from left to right](tail-levels.mp4).
+
+A fifth joint below the tail root lets the brush follow a brief flick during EarFan. Individual strands start at different heights and vary in curvature. At LOD0 the mean strand tip moved laterally through 21.5 cm in Walk and 25.4 cm in EarFan relative to the upper ring, previously 17.2 cm and 18.0 cm.
+
+The tail check above uses the same 120 Hz poses as the ear check. At all 1,728 samples across the three meshes, the nearest surface test placed each strand’s root center inside the shaft. Peak extension between neighboring ring centers fell from 1.85% to 1.31% across the set. This checks attachment and deformation. It does not test collisions between individual hairs.
