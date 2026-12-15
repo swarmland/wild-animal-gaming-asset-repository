@@ -253,3 +253,17 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
     sheen.set_shader_parameter("forest", false)
     material.next_pass = sheen
 ```
+
+## Optional short coat in Godot
+
+[Compare the plain material on the left and guard hairs on the right](guard-hairs.mp4). [Inspect the effect across LOD0, LOD1 and LOD2](coat-levels.mp4). Each shot lasts 96 frames at 30 fps. The first shot slows Trot to make the shoulder motion easier to see. The second plays Listen at its original speed.
+
+The optional Godot guard hair effect uses five transparent passes over the skinned back and shoulders. Each Trot and Listen comparison covers one cycle per behavior. In the LOD0 comparison the largest frame-to-frame change in the effect’s mean luma contribution was below 0.3/255 in a fixed crop. Local shimmer and native GPU cost remain unmeasured. The crop spans 960 × 480 pixels starting at (240, 96) in the 1440 × 900 frames. The comparison averages grayscale differences after reducing the crop to half size. This can hide changes in individual strands.
+
+The shader follows the existing skin weights and blend shapes. It uses the dorsal part of the supplied texture atlas and sweeps the layers toward the tail. The five extra draws use the whole surface, with a mask restricting the visible effect. The earlier performance numbers do not include this option. The GLBs work independently of it.
+
+To enable the effect in preview.gd, insert this line once after setting the vertex color flags on the animal’s own material. If using the reflection pass, attach that first. For a shared material, apply this once per material, outside the instance loop.
+
+```gdscript
+    preload("res://assets/wild-dog/mantle.gd").attach(material, SPECIES == "wild-dog")
+```
