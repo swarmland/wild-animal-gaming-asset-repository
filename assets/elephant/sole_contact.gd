@@ -3,6 +3,9 @@ extends RefCounted
 # Flat floor at world Y=0. Cache rigid sole vertices in foot-local space.
 var rig: Skeleton3D
 var soles := {}
+var endpoints := {}
+var rest_clip: String
+var incoming := 0.0
 
 func _init(model: Node3D, species: String):
     configure(species)
@@ -24,6 +27,17 @@ func _init(model: Node3D, species: String):
                     if vertex.y < cutoff:
                         points.append(inverse_bind * vertex)
         soles[bone] = points
+    # Sample once before playback. Seeking during an interruption would discard
+    # the mixed head and torso pose and temporarily overwrite planted feet.
+    var player: AnimationPlayer = model.find_children("*","AnimationPlayer")[0]
+    for clip in player.get_animation_list():
+        player.play(clip,0.)
+        player.seek(duration,true)
+        rig.force_update_all_bone_transforms()
+        endpoints[clip] = {}
+        for foot in soles:
+            endpoints[clip][foot] = [joint(foot),minimum(foot),bend_at(foot)]
+    player.stop()
 
 func minimum(bone: int) -> float:
     var pose := rig.global_transform * rig.get_bone_global_pose(bone)
@@ -55,8 +69,10 @@ var period := 0.0
 
 func configure(species: String):
     var k := ["elephant","tiger","wild-dog"].find(species)
+    rest_clip = ["EarFan","LookAround","Listen"][k]
     gait_speed = [1.125, 0.96/1.8, 1.625][k]
     period = [1.6, 1.8, 0.8][k]
+    duration = period * (0.55 if period < 1.0 else 0.78)
 
 func joint(bone: int) -> Transform3D:
     return rig.global_transform * rig.get_bone_global_pose(bone)
@@ -68,30 +84,38 @@ func bend_at(foot: int) -> float:
     return (joint(knee).origin-(a+b)*.5).dot(Vector3(a.y-b.y,b.x-a.x,0.).normalized())
 
 func begin(player: AnimationPlayer, clip: String, rest: bool):
-    var previous := player.current_animation
-    var time := player.current_animation_position
+    var reversal := not tracks.is_empty()
+    incoming = (1. if rest else 0.) if tracks.is_empty() else velocity(clock/duration)
     stopping = rest
-    duration = period * (0.55 if period < 1.0 else 0.78)
     clock = 0.0
     tracks.clear()
     rig.force_update_all_bone_transforms()
     for foot in soles:
         tracks[foot] = [joint(foot), minimum(foot), bend_at(foot)]
-    # Sample the destination before starting the ordinary upper-body blend.
-    player.play(clip, 0.0)
-    player.seek(duration, true)
-    rig.force_update_all_bone_transforms()
     var order := []
     for foot in soles:
+        var pose: Array = endpoints[clip][foot]
         var a: Transform3D = tracks[foot][0]
-        var b := joint(foot)
-        var airborne: bool = (tracks[foot][1] if rest else minimum(foot)) > 0.003
-        var stride := gait_speed * duration * 0.5
+        var b: Transform3D = pose[0]
+        var airborne: bool = (tracks[foot][1] if rest else pose[1]) > 0.003
+        var stride := travel(1.)
         var distance := stride + b.origin.x - a.origin.x
         var priority := (stride*4.0 if airborne else 0.0) + distance
-        tracks[foot] = [a, b, distance, airborne, tracks[foot][2], bend_at(foot)]
+        tracks[foot] = [a, b, distance, airborne, tracks[foot][2], pose[2]]
+        if reversal:
+            var hip := rig.get_bone_parent(rig.get_bone_parent(foot))
+            priority = 2.*joint(hip).origin.x-a.origin.x-b.origin.x
+            if period>=1. and minimum(foot)>.003:
+                priority += gait_speed*period
+            if period>=1. and pose[1]>.003:
+                priority -= gait_speed*period*.5
         order.append([priority,foot])
     order.sort_custom(func(a,b): return a[0] > b[0])
+    if reversal and period<1. and rest:
+        for i in range(3,-1,-1):
+            if minimum(order[i][1])<.003:
+                order.append(order.pop_at(i))
+                break
     # Diagonal pairs share a swing window during the trot. Walk and stalk
     # advance one leg at a time, with an overlap between neighboring swings.
     for rank in order.size():
@@ -113,15 +137,48 @@ func begin(player: AnimationPlayer, clip: String, rest: bool):
         elif tr[3]:
             width += start
             start = 0.
-        tr.append(start if rest else 1.0-start-width)
+        if not rest:
+            start = 1.0-start-width
+        if reversal:
+            # Recenter the swing between the current and future foot anchors.
+            # A trailing foot already near its reach limit must lift first.
+            var upper := rig.get_bone_parent(rig.get_bone_parent(order[rank][1]))
+            var x := joint(upper).origin.x
+            var from := (tr[0] as Transform3D).origin.x-x
+            var to := (tr[1] as Transform3D).origin.x-x
+            var stride := gait_speed*period
+            var mid := clampf(0.5+(from+to)*.68/stride,.2,.8)
+            width = clampf(.36+.42*absf(tr[2])/stride,.38,.83)
+            start = clampf(mid-.5*width,0.,1.-width)
+            if not dog or rest:
+                if rank==0:
+                    start = 0.
+                    width = .49
+                elif rank==3:
+                    start = .49
+                    width = .51
+            if start<.19:
+                width += start
+                start = 0.
+            if start+width>.81:
+                width = 1.-start
+            tr.append(true)
+            tr.append(start)
+            tr.append(width)
+            continue
+        tr.append(false)
+        tr.append(start)
         tr.append(width)
-    player.play(previous,0.0)
-    player.seek(time,true)
     player.play(clip,0.36)
-    player.advance(0.)
+    # Leave the displayed pose untouched until the next animation tick.
+
+func velocity(t: float) -> float:
+    return incoming*(1.-t) if stopping else t+incoming*(1.-t)*(1.-t)
 
 func travel(t: float) -> float:
-    return gait_speed * duration * (t - 0.5*t*t if stopping else 0.5*t*t)
+    # Integrate the same speed curve used to size the stride.
+    var area := incoming*(t-0.5*t*t) if stopping else 0.5*t*t+incoming*t*(1.-t+t*t/3.)
+    return gait_speed*duration*area
 
 func advance_step(delta: float) -> float:
     var old := travel(clock/duration)
@@ -137,10 +194,17 @@ func advance_step(delta: float) -> float:
         var tr: Array = tracks[foot]
         var a: Transform3D = tr[0]
         var b: Transform3D = tr[1]
-        var u := clampf((t-tr[6])/tr[7],0.,1.)
+        var u := clampf((t-tr[7])/tr[8],0.,1.)
         var progress := u*u*u*(10.0+u*(-15.0+6.0*u))
+        var anchor := a.origin.x
+        if tr[6]:
+            var neutral: Transform3D = endpoints[rest_clip][foot][0]
+            if tr[7]>.06:
+                a = a.interpolate_with(neutral,smoothstep(0.,minf(.25,tr[7]),t))
+            if tr[7]+tr[8]<.94:
+                b = neutral.interpolate_with(b,smoothstep(maxf(.75,tr[7]+tr[8]),1.,t))
         var target := a.interpolate_with(b,progress)
-        target.origin.x = a.origin.x + tr[2]*progress - walked
+        target.origin.x = anchor + tr[2]*progress - walked
         var lift := sin(PI*u)
         lift *= lift*clampf(tr[2]/(0.32*gait_speed*period),0.16,1.)
         solve(foot,target,lift,lerpf(tr[4],tr[5],progress))
