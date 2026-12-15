@@ -34,9 +34,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 2.402 | 6.959 | 0.025 |
-| 0 | Harsh | 3.357 | 9.308 | 0.082 |
-| 1 | Soft | 4.949 | 14.611 | 0.073 |
-| 1 | Harsh | 3.559 | 9.913 | 0.077 |
-| 2 | Soft | 3.15 | 5.182 | 0.048 |
-| 2 | Harsh | 2.507 | 7.634 | 0.072 |
+| 0 | Soft | 2.269 | 7.141 | 0.055 |
+| 0 | Harsh | 2.58 | 8.114 | 0.073 |
+| 1 | Soft | 2.288 | 7.87 | 0.027 |
+| 1 | Harsh | 2.316 | 6.793 | 0.024 |
+| 2 | Soft | 2.983 | 6.869 | 0.02 |
+| 2 | Harsh | 2.405 | 7.859 | 0.065 |
