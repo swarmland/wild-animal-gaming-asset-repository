@@ -34,7 +34,7 @@ The trunk tip has two recessed nostrils and opposed gripping edges. Ear margins 
 
 The upper and lower eyelids use a Blink morph target in EarFan at all three detail levels. In Godot the sampled weight peaked above 0.99 at each level, returned to zero at both endpoints and stayed at zero during locomotion. Inspect the lid edges around 8 seconds in the field recording. Timing is an animation choice.
 
-LOD0 / LOD1 / LOD2 contain 36,584 / 17,710 / 7,484 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
+LOD0 / LOD1 / LOD2 contain 39,496 / 18,830 / 7,764 triangles. Every edge had two incident faces after welding coincident positions. UVs stayed inside the unit square and all UV triangles had nonzero area. The head, ears, nails and tail remain separate surfaces. Each GLB embeds base color, metallic-roughness and normal maps.
 
 Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. Both clips moved and matched local bone poses at the seam across 121 samples per clip per LOD. For each foot, 101 samples over the 68% stance interval measured at most 0.152 mm longitudinal drift after adding travel and 0.036 mm height change across the three LODs. Measurements use joint transforms on flat ground.
 
@@ -214,6 +214,17 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 [Compare the previous maps on the left with the new maps on the right](heels.jpg). [Watch the four feet in motion](heel-levels.mp4) with LOD0, LOD1 and LOD2 from left to right. The camera follows each foot through one Walk cycle. The nails still have faceted edges in close-up.
 
-The lower legs now use continuous grain around the heel, with more dust near the sole and finer wear on the nails. Across 397 sampled rows, peak filtered differences at the heel dropped from 24 to 0 for color, 9 to 0.5 for roughness and 25.83 to 0.5 for normals on a 0–255 scale. All three GLBs retain the accessor data from 32e569d.
+The lower legs now use continuous grain around the heel, with more dust near the sole and finer wear on the nails. Across 397 sampled rows, peak filtered differences at the heel dropped from 24 to 0 for color, 9 to 0.5 for roughness and 25.83 to 0.5 for normals on a 0–255 scale. The map-only revision 7135671 preserved accessor data from 32e569d. The later nail revision changes the geometry.
 
-Run `python3 check_heel.py` in this folder with NumPy and FFmpeg. Optionally pass a directory containing the three earlier GLBs to compare their accessor data and map values. The test interpolates adjacent texels at both edges of the heel cut on the base maps. It measures differences in the encoded RGB channels before lighting and mipmapping.
+Run `python3 check_heel.py` in this folder with NumPy and FFmpeg. For texture-only comparisons, optionally pass a directory containing three GLBs with identical geometry and animation to compare their accessor data and map values. The test interpolates adjacent texels at both edges of the heel cut on the base maps. It measures differences in the encoded RGB channels before lighting and mipmapping.
+
+
+## Nail shape and attachment
+
+[Compare the previous nails on the left with the new ones on the right](nails.mp4). [Watch LOD0, LOD1 and LOD2 from left to right](nail-levels.mp4). The first two shots follow a front and rear foot during Walk. The final shot circles the front nails during EarFan. At this magnification, the lowest detail level still has visible facets.
+
+All 14 nails now follow the curve of the foot with a rounded crown, flatter lower edge and shaded rim. At each LOD the nail shells intersect their own rigid pads, clear neighboring nails and have no detected self-intersections between nonadjacent faces. Walk sole slide stayed below 0.152 mm in the Godot stance check.
+
+The contours use 22, 16 and 10 samples per ring at LOD0, LOD1 and LOD2. Compared with 7135671 this adds 2,912, 1,120 and 280 triangles respectively. Earlier performance figures predate the geometry change.
+
+Run `blender --background --factory-startup --python-exit-code 1 --python check_nails.py` in this directory. The check identifies each closed shell by the exported triangle order and UV patch. It verifies the foot joint shared by each plate and its contact surface, checks a central ray for visible relief and tests the loading shapes at 17 blends. The ray does not measure the full perimeter.
