@@ -32,9 +32,11 @@ Check the ear fold and trunk attachment in frontal close-ups. The five-minute un
 
 ### Standing contact
 
-Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading. The shadow mask covered 168 sampled planted positions within two mask pixels per axis. The GLBs are unchanged.
+Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading. The shadow mask covered 168 sampled planted positions within two mask pixels per axis.
 
-Run this check from the project root in Godot 4.7.2. The test compares foot joint origins to the skeleton rest pose at nine points in the standing clip. It exits with a failure if any displacement reaches 1 mm. It does not test toe mesh penetration.
+Walk feet roll up to 7.9° during swing. The sampled planted soles cleared the floor by 0.72–1.08 mm. The Godot preview lifts each leg chain during blends as needed. Across all three LODs, sampled sole vertices stayed at least 0.09 mm above the floor when switching behaviors in either direction. Other players must supply their own floor correction.
+
+Run this check from the project root in Godot 4.7.2. The test compares foot joint origins to the skeleton rest pose at nine points in the standing clip. It exits with a failure if any displacement reaches 1 mm. It also checks rigid sole vertices against the floor after each of 25 steps of 15 ms, starting from 16 phases in each direction. This covers a 360 ms blend on a level surface. It excludes partially weighted vertices and uneven terrain.
 
 ```sh
 for level in 0 1 2; do
@@ -52,9 +54,9 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 | LOD | Lighting | Median frame ms | P95 frame ms | Median animation ms |
 | --- | --- | ---: | ---: | ---: |
-| 0 | Soft | 8.243 | 12.244 | 0.079 |
-| 0 | Harsh | 8.344 | 8.645 | 0.069 |
-| 1 | Soft | 8.33 | 8.694 | 0.062 |
-| 1 | Harsh | 8.319 | 8.608 | 0.068 |
-| 2 | Soft | 8.306 | 8.622 | 0.07 |
-| 2 | Harsh | 8.336 | 8.6 | 0.07 |
+| 0 | Soft | 8.409 | 14.073 | 0.114 |
+| 0 | Harsh | 8.351 | 9.157 | 0.103 |
+| 1 | Soft | 8.323 | 9.185 | 0.106 |
+| 1 | Harsh | 8.344 | 9.148 | 0.104 |
+| 2 | Soft | 8.304 | 9.144 | 0.107 |
+| 2 | Harsh | 8.336 | 8.869 | 0.108 |
