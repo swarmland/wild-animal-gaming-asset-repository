@@ -328,3 +328,13 @@ Run `godot --headless --path . --script res://assets/tiger/check_steps.gd` from 
 | Start | 260.42 mm | 2.45 mm |
 
 The metric excludes airborne intervals, toe deformation and lateral slip. It covers uninterrupted switches between loops. It does not test reversals during a step or uneven ground.
+
+## Interrupting a step
+
+[Compare rapid switches](reversals.mp4) in Wildlife Naturalist. The previous controller runs on the left and the revised one on the right. Both stop at 1.20 s and restart at 1.40 s. A second stop at 2.73 s sets up a start at 4.57 s that gets interrupted at 4.77 s.
+
+The controller samples each destination pose when loading the animal. A new request inherits the current speed and foot positions. The solver schedules each swing from the ankle’s position relative to the leg root. These changes apply to the Godot controller on flat ground. The underlying GLBs are unchanged.
+
+Run `godot --headless --path . --script res://assets/tiger/check_reversal.gd`. The test reverses both transitions at four fractions of the step from eight starting phases, at 24 and 60 fps across all three detail levels. Across 384 reversals, the largest difference in average ground speed between the two frames straddling the switch was 2.68% of gait speed, down from about 91%. At the call itself, the ankle’s forward coordinate stayed fixed. This checks the intermediate rig state before the next rendered frame.
+
+The worst cumulative ankle travel during contact after a reversal was 3.48 mm using the 3 mm threshold above. At least one sole remained within 3 mm of the floor on every sampled frame after the reversal. Vertical movement at the leg root reached 78.1 mm in a single 24 fps frame. Rapid switches can still look abrupt.
