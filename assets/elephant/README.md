@@ -716,4 +716,10 @@ Run `python3 check_cheek_grain.py` in this directory with NumPy and FFmpeg. In t
 
 [Compare the original on the left with the revised skin on the right](back-hide.mp4) during Walk from behind and EarFan from above. [Compare LOD0, LOD1 and LOD2 from left to right](back-hide-levels.mp4). The Godot preview with `--field-light` blends two patches of hide along the spine. The GLBs are unchanged.
 
-Run `python3 check_back_hide.py back-hide.mp4` with NumPy and OpenCV to inspect sampling bounds and compare directional streaking. Walk scores fell from 0.75–0.78 to 0.18 across the three levels. The overhead LOD2 score was nearly unchanged (0.364 to 0.368). These checks measure texture direction only.
+Run `python3 check_back_hide.py back-hide.mp4` with NumPy and FFmpeg to inspect sampling bounds and compare directional streaking. Walk scores fell from 0.75–0.78 to 0.18 across the three levels. The overhead LOD2 score was nearly unchanged (0.364 to 0.368). These checks measure texture direction only.
+
+### Hind leg creases
+
+[Compare the original on the left with the revised leg on the right](hind-hide.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](hind-hide-levels.mp4). In the Godot preview with `--field-light`, front and side projections blend around each hind leg in the bind pose. The short wrinkles move with the skin. The longer folds remain visible near the ankle and hip. This leaves the underlying GLBs unchanged.
+
+Run `python3 check_hind_hide.py` with NumPy and FFmpeg in this directory. It checks the sampled region on all meshes, then compares the center patch of each view in the LOD0 film. Mean directional anisotropy fell from 0.487 to 0.176 in Walk and from 0.458 to 0.124 in EarFan. This measures how strongly local edges align. Some parallel lines remain where the leg meets the abdomen.

@@ -7,11 +7,43 @@ uniform float strength = 1.;
 uniform float trunk_gain = 1.;
 uniform float cheek_gain = 1.;
 uniform float ridge_gain = 1.;
+uniform float shin_gain = 1.;
 uniform float hip_gain = 1.;
 varying vec3 rest;
 
 void vertex(){
     rest=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
+}
+
+vec4 shin_hide(vec3 pos, vec3 normal, vec2 uv, vec3 tint, out vec3 slope){
+    // Blend the front and side projections around each hind leg.
+    // Both use the bind pose so a planted foot keeps the same creases.
+    float h=rest.y;
+    float x=rest.x+1.30-.12*smoothstep(.72,1.21,h)-.093*(1.-smoothstep(.19,.62,h));
+    float z=abs(rest.z)-.50;
+    float side=sign(rest.z);
+    float face=smoothstep(.23,.93,abs(x)/max(.06,length(vec2(x,z))));
+    float mask=smoothstep(.21,.425,h)*(1.-smoothstep(.958,1.316,h))
+          *smoothstep(.075,.20,abs(rest.z));
+    vec2 a=vec2(x+.023*sin(9.*h),h+.056*sin(7.*x+3.*h))+side*vec2(.14,.22);
+    vec2 b=vec2(z+.045*sin(6.*h),h+.039*sin(8.*z+2.*h))+side*vec2(.25,.17);
+    float wide=mix(texture(cells,a*1.31).r,texture(cells,b*1.31).r,face);
+    float fine=mix(texture(cells,a*vec2(3.1,3.9)).r,texture(cells,b*vec2(3.1,3.9)).r,face);
+    vec2 detail=vec2(607.+92.*mix(x,z,face)+5.*sin(11.*h),768.-112.*h+7.*sin(7.*x+5.*z));
+    vec3 hide=texture(skin,detail/vec2(1536.,1024.)).rgb;
+    vec3 local=textureLod(skin,uv,2.7).rgb;
+    float wave=h+.038*sin(6.*x+3.*z+1.7*h)+.018*sin(12.*z+4.*x)+.024*(wide-.30);
+    float phase=wave*116.+1.8*sin(14.*wave+4.*x);
+    float fold=pow(.5+.5*cos(phase),5.)*(1.-smoothstep(.4,2.2,fwidth(phase)));
+    fold*=.34+.66*smoothstep(.22,.51,wide);
+    float height=-.0024*fold+.0019*(fine-.30)+.0026*(wide-.30);
+    vec3 dx=dFdx(pos),dy=dFdy(pos);
+    vec3 bx=cross(dy,normal),by=cross(normal,dx);
+    float det=dot(dx,bx);
+    slope=(bx*dFdx(height)+by*dFdy(height))*sign(det)/max(.00000001,abs(det));
+    float alpha=mask*shin_gain*(.73+.21*face);
+    vec3 dye=mix(local,hide*1.14,.58)*tint*(1.04+.39*(fine-.30)+.31*(wide-.30)-.136*fold);
+    return vec4(dye,alpha);
 }
 
 void fragment(){
@@ -89,7 +121,18 @@ void fragment(){
         vec3 color=texture(skin,uv).rgb;
         float alpha=mask*.91*hip_gain;
         vec3 result=color*COLOR.rgb*(1.+.23*(fine-.30)+.15*(wide-.30));
-        if(rest.y<=2.28 || z>=.52){
+        if(rest.y<1.316 && rest.x>-1.78 && z>.075){
+            vec3 slope;
+            vec4 shin=shin_hide(VERTEX,NORMAL,UV,COLOR.rgb,slope);
+            float total=shin.a+(1.-shin.a)*alpha;
+            if(total<.001) discard;
+            float blend=shin.a/total;
+            NORMAL=normalize(NORMAL-.57*blend*slope);
+            ALBEDO=mix(result,shin.rgb,blend);
+            ROUGHNESS=.87;
+            SPECULAR=.18;
+            ALPHA=total;
+        }else if(rest.y<=2.28 || z>=.52){
             if(alpha<.001) discard;
             ALBEDO=result;
             ROUGHNESS=.86;
