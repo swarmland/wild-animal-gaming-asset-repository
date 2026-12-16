@@ -24,6 +24,7 @@ varying vec3 root;
 varying float flank;
 varying float rump;
 uniform bool tail_coat = false;
+uniform bool low_brush = true;
 varying float brush;
 varying float coverage;
 varying float facial;
@@ -130,7 +131,10 @@ void vertex(){
             brush=max(brush,1.-smoothstep(-.887,-.595,root.x));
             // Comb toward the tip and taper the radius at the terminal cap.
             float tip=1.-smoothstep(-1.09,-.99,root.x);
-            reach=mix(reach,1.19-.45*tip,brush);
+            // Close the gaps between layers over the white tip on the
+            // coarse mesh, which has no individual guard hair geometry.
+            float lay=low_brush ? 1.-smoothstep(-.967,-.838,root.x) : 0.;
+            reach=mix(reach,(1.19-.45*tip)*(1.-.45*lay),brush);
             sweep=mix(sweep,vec3(-1.45,-.54*tip,0.),brush);
             coverage=max(coverage,brush);
         }

@@ -873,3 +873,13 @@ Run `python3 assets/wild-dog/groom_throat.py` from the repository root with NumP
 With `--coat` the preview builds missing mip levels and requests anisotropic filtering. The color and normal maps each gained 11 smaller levels in the Godot Web capture. The raised fur layers lie closer together at the spine and become more transparent at shallow angles between shoulder and hip. The GLBs remain unchanged. Loading time and added texture memory have not been benchmarked.
 
 Run `python3 assets/wild-dog/check_ridge.py` with FFmpeg and NumPy. In a fixed upper crop, the checker counts pixels brighter or darker than both vertical neighbors by more than 20 luminance steps. At LOD0 the mean count per frame fell from 87 to 27 during Trot and 451 to 91 during Listen. The number of pixels entering or leaving that set between successive frames also fell in both clips at all three levels. Contrast measured 32 pixels apart in the lower coat changed by less than 1%. These comparisons include camera motion, some background and video compression.
+
+### Tail silhouette in side light
+
+[Compare cd36329 on the left with the revised tail on the right](tail-rake.mp4). The camera follows the last joint for 24 frames of Trot, then orbits during 96 frames of Listen. [Inspect the revised LOD0, LOD1 and LOD2 from left to right](tail-rake-levels.mp4).
+
+The upper tufts now lie closer to the shaft. Only the positions of 792 hair tips at LOD0 and 299 at LOD1 changed. Both GLBs retain the original roots, normals, colors, rig and motion. LOD2 has no modeled tufts. Its Godot coat layers sit closer together over the white tip with `--coat` enabled. Some straight strands remain visible along the lower fringe at close range.
+
+Run `python3 brush_rake.py` in this directory with NumPy and cd36329 in Git history to reproduce the meshes in memory and check triangle orientation. The sample_tail.gd and check_tail.py procedure above confirmed that all 1,550 LOD0 and 590 LOD1 tufts intersect the shaft in all 120 sampled poses per level.
+
+Run `python3 check_flag_light.py` with FFmpeg and NumPy on the LOD0 comparison. It counts pixels brighter than 175 gray levels and more than 24 levels above both vertical neighbors in the upper crop. The mean per frame fell from 792 to 431 in Trot and from 583 to 341 in Listen. This measures isolated highlights in the crop, which also includes background and body pixels.

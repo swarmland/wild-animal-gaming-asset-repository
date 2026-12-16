@@ -99,6 +99,8 @@ if __name__=='__main__':
         old=original(path)
         from groom_throat import groom
         new=groom(bytearray(deform(old)),int(path.stem[-1]))
+        from brush_rake import rake
+        new=rake(new,int(path.stem[-1]))
         if sys.argv[1:]==['--write']:
             assert path.read_bytes() in (old,new)
             path.write_bytes(new)

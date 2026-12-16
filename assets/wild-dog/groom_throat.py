@@ -43,7 +43,8 @@ def groom(data, level):
 def before_groom(path, data):
     original = subprocess.check_output(['git','show','a8362fd:assets/wild-dog/'+path.name],
                                        cwd=path.resolve().parent)
-    assert groom(bytearray(original),int(path.stem[-1]))==data
+    from brush_rake import before_rake
+    assert groom(bytearray(original),int(path.stem[-1]))==before_rake(path,data)
     return original
 
 
@@ -53,6 +54,8 @@ if __name__=='__main__':
             original = subprocess.check_output(['git','show','a8362fd:assets/wild-dog/'+path.name],
                                                cwd=path.resolve().parent)
             new = groom(bytearray(original),int(path.stem[-1]))
+            from brush_rake import rake
+            new=rake(new,int(path.stem[-1]))
             assert path.read_bytes() in (original,new)
             if new!=original:
                 path.write_bytes(new)
