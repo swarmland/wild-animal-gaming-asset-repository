@@ -157,13 +157,40 @@ Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
+### Tail silhouette in motion
+
+Compare [LOD0](groom0.mp4) and [LOD1](groom1.mp4) with commit `9d78465` on
+the left and the new geometry on the right. [Compare the three levels](groom-levels.mp4).
+Each clip follows the tail through 72 frames of Trot and 96 frames of Listen.
+The camera moves behind the white tip to show the outline against the grass.
+
+The longer tufts now lie closer to the tail. The edit moves 1,272 tips at
+LOD0 and 482 at LOD1. Roots, joint weights, UVs, animation tracks and the
+LOD2 mesh stay unchanged. The revised shape is in the GLBs. The extra fine
+underfur in the recordings uses Godot's `--coat` option. Individual tufts
+still have straight sides in extreme close-up.
+
+Run `python3 -B assets/wild-dog/check_groom.py` with NumPy and the baseline
+commit available. The test replays the edit, checks triangle orientation
+and measures the component of each root-to-tip vector along its stored
+normal for roots past X = −0.99 m. These figures include the buried root.
+
+| Level | Outer tufts | Previous 95th percentile | New 95th percentile | New maximum |
+| --- | ---: | ---: | ---: | ---: |
+| LOD0 | 396 | 27.36 mm | 14.13 mm | 15.19 mm |
+| LOD1 | 161 | 26.26 mm | 13.74 mm | 15.53 mm |
+
+The separate Blender attachment check under Tail movement and coat found
+that all 2,140 tuft centerlines intersected the moving shaft in 60 samples
+of each behavior. This checks attachment at sampled poses only.
+
 ### Fur through the hocks, wrists and tail
 
 [Compare the earlier coat on the left with the new coat on the right](leg-coat.mp4)
 or [see the three levels from LOD0 to LOD2](leg-coat-levels.mp4).
 The camera follows the hocks for 96 frames of Trot, then moves around the
 tail for 96 frames of Listen. Look at the back of the white tip as it points
-toward the camera. Individual guard hairs still stand out in this view.
+toward the camera. This earlier recording predates the shorter outer tufts above.
 
 With `--coat`, the downward comb overlaps the short ankle fur before the
 latter fades. The denser layer determines opacity in the overlap. At all
@@ -179,8 +206,8 @@ reach their intended length. It does not mean that every pixel is opaque.
 
 | Detail | Leg vertices | Below half weight before | Below half weight after | Tail base above half weight | Tail tip above half weight |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| LOD0 | 708 | 452 | 0 | 616 | 1616 |
-| LOD1 | 346 | 214 | 0 | 262 | 656 |
+| LOD0 | 708 | 452 | 0 | 616 | 1625 |
+| LOD1 | 346 | 214 | 0 | 262 | 655 |
 | LOD2 | 126 | 70 | 0 | 10 | 29 |
 
 ### Coarse toe silhouettes

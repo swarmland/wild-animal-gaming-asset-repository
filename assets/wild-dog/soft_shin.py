@@ -19,7 +19,8 @@ def smooth(model):
 def before_shin(path, data):
     from check_hock import Leg, low
     if path.name != low.name:
-        return data
+        from groom_tail import before_groom
+        return before_groom(path, data)
     old = subprocess.check_output(['git', 'show', 'e4409db:assets/wild-dog/'+path.name],
                                   cwd=path.resolve().parent)
     from toe_fit import fit
