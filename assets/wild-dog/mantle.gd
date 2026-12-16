@@ -4,6 +4,7 @@ extends RefCounted
 static func attach(hide: BaseMaterial3D, dog: bool, mesh: Mesh = null) -> void:
     # One shared texel per vertex keeps the grain continuous at UV cuts.
     var roots: ImageTexture
+    var tail_vertices := 0
     if mesh:
         var arrays := mesh.surface_get_arrays(0)
         var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -20,6 +21,7 @@ static func attach(hide: BaseMaterial3D, dog: bool, mesh: Mesh = null) -> void:
                 var body := 1.
                 for k in range(i*4,i*4+4):
                     if indices[k]>=17 and weights[k]>0.:
+                        tail_vertices+=1
                         body=0.
                         break
                 texels[i]=Color(v.x,v.y,v.z,body)
@@ -32,6 +34,8 @@ static func attach(hide: BaseMaterial3D, dog: bool, mesh: Mesh = null) -> void:
         var fur := ShaderMaterial.new()
         fur.shader = preload("mantle.gdshader")
         fur.set_shader_parameter("face_coat", dog)
+        # Only the low mesh has no modeled guard hairs.
+        if dog:fur.set_shader_parameter("tail_coat",tail_vertices==79)
         if roots:
             fur.set_shader_parameter("rest_points",roots)
             fur.set_shader_parameter("flank_coat",true)

@@ -11,6 +11,8 @@ uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
 varying float rump;
+uniform bool tail_coat = false;
+varying float brush;
 varying float coverage;
 varying float facial;
 
@@ -57,6 +59,7 @@ void vertex(){
     root=vec3(0.);
     flank=0.;
     rump=0.;
+    brush=0.;
     if(face_coat && flank_coat){
         vec4 point=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0);
         root=point.xyz;
@@ -73,6 +76,14 @@ void vertex(){
         sweep=mix(sweep,vec3(-.51,-1.08,.56*root.z/.13),rump);
         reach=mix(reach,.54,rump);
         coverage=max(coverage,rump);
+        if(tail_coat && body<.5){
+            brush=1.-smoothstep(-.887,-.595,root.x);
+            // Comb toward the tip and taper the radius at the terminal cap.
+            float tip=1.-smoothstep(-1.09,-.99,root.x);
+            reach=mix(reach,1.19-.45*tip,brush);
+            sweep=mix(sweep,vec3(-1.45,-.54*tip,0.),brush);
+            coverage=max(coverage,brush);
+        }
         coverage=max(coverage,flank);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
@@ -144,12 +155,29 @@ void fragment(){
         seed=mix(seed,mix(.5,noise2(fibres*vec2(1.49,.108)),visible),w);
         tuft=mix(tuft,noise2(fibres*vec2(.29,.056)),w*(.54+.46*visible));
     }
+    if(brush>0.){
+        // Blend two projections of the rest-space shaft without an angle seam.
+        vec3 q=root*1000.;
+        float center=604.+.21*min(0.,q.x+946.)+.14*max(0.,q.x+790.);
+        float y=q.y-center;
+        float arc=y+.28*q.z+1.67*sin(.059*q.x+.091*q.z)+.43*cos(.28*q.x+.13*y);
+        float side=q.z+.19*y+1.33*sin(.069*q.x+.123*y)+.45*sin(.23*q.x+.17*q.z);
+        float top=smoothstep(0.,32.,abs(y)-abs(q.z)+14.);
+        float bend=noise2(vec2(q.x*.07,(y+q.z)*.23))-.5;
+        arc+=bend*1.8+layer*1.64*sin(.31*y+.18*q.x);
+        side+=bend*1.8+layer*1.67*cos(.26*q.z+.12*q.x);
+        float grain=mix(noise2(vec2(arc*1.82,q.x*.129)),noise2(vec2(side*1.84,q.x*.133)),top);
+        float clump=mix(noise2(vec2(arc*.38,q.x*.048)),noise2(vec2(side*.38,q.x*.048)),top);
+        seed=mix(grain,.5,smoothstep(1.35,5.,footprint));
+        tuft=mix(clump,.5,smoothstep(4.,9.,footprint));
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
     if(pinna>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*vec2(4403.,492.)),.075,.39);
     if(flank>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),smoothstep(.0,.53,flank));
     if(rump>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),rump);
+    if(brush>0.) blur=clamp(.12*footprint,.06,.34);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -180,6 +208,12 @@ void fragment(){
         vec3 fur=mix(pigment,marking,.40*rump);
         ALBEDO=mix(ALBEDO,fur*(.23+.21*layer+.88*seed+.32*tuft),rump);
         ALPHA=max(ALPHA,rump*opacity*(.57+.22*grazing));
+    }
+    if(brush>0.){
+        ALBEDO=pigment*(.48+.10*layer+.43*seed+.20*tuft);
+        float cover=smoothstep(.19+.46*layer-blur,.19+.46*layer+blur,height);
+        float strand=noise2(vec2(root.x*246.,(root.y+.63*root.z)*1312.));
+        ALPHA=cover*brush*(.52+.26*grazing)*mix(1.,strand,smoothstep(.2,.78,grazing));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

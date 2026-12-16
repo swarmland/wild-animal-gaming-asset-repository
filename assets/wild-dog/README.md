@@ -186,6 +186,16 @@ The lids carry 376 short hairs at LOD0 and 148 at LOD1. In Blender all 524 stran
 
 Run `blender --background --factory-startup --python-exit-code 1 --python check_lid_fur.py` in this directory. The test checks contact with the lid surface across the Blink shape, welded edge counts and UV areas. It cannot tell whether a hair is visible above the surrounding coat.
 
+### Tail fur at the lowest detail level
+
+[Compare LOD2 before and after](brush.mp4) with 0d8152f on the left. [Compare all three current levels](brush-levels.mp4) from LOD0 to LOD2 or [watch the LOD2 turntable](brush-orbit.mp4). The paired field shots follow 24 frames of Trot and 96 frames of Listen at 30 fps.
+
+Run `FAUNA_LOD=2 godot --path . --script res://assets/wild-dog/preview.gd -- --coat --field-light --paw-shade` from the project root. The five existing coat layers taper along the skinned tail. Two projections of the vertex positions at rest carry the grain across the white tip. This leaves the GLBs, triangle counts and higher-detail tufts unchanged. Fine parallel lines can remain on the silhouette at high magnification.
+
+Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.gd` to verify that the tail effect is enabled on all five layers at LOD2 only. The shader selects the low mesh by its 79 tail-weighted vertices including UV duplicates. The last five rings contain 35 distinct vertices. Recheck the selection if changing the mesh topology.
+
+In the new 1440 × 900 field captures, none of the 360 frames contained a pixel with all three channels at or above 250. The matched LOD2 baseline also had zero. The earlier highlight results below use older lighting and recordings.
+
 ### Tail movement and coat
 
 [Compare the former and revised tail](tail.jpg) with the earlier model on the left. [Watch Trot and Listen](tail.mp4) at LOD0 or [compare all three levels](tail-levels.mp4) from highest to lowest detail.
@@ -314,7 +324,7 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 [Compare adb986c on the left with the revised Godot coat on the right](rump.mp4). [Watch LOD0, LOD1 and LOD2 from left to right](rump-levels.mp4). The first 24 frames follow Trot and the next 96 follow Listen at 30 fps. Use `--coat` to enable the effect in the preview.
 
-The five hair layers sweep down and outward over the patch below the tail. The strand pattern and the edge of the pale marking use mesh positions at rest, so both continue across UV cuts. The alpha channel of the shared position texture excludes vertices weighted to any of the five tail joints. This lookup assumes the bind order in the supplied GLBs. The underlying GLBs are unchanged. The lowest-detail tail still looks angular in close-up.
+The five hair layers sweep down and outward over the patch below the tail. The strand pattern and the edge of the pale marking use mesh positions at rest, so both continue across UV cuts. The alpha channel of the shared position texture excludes vertices weighted to any of the five tail joints. This lookup assumes the bind order in the supplied GLBs. The underlying GLBs are unchanged. The separate LOD2 tail layer softens the silhouette with the coat enabled.
 
 Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.gd` from the repository root. The test matches the exclusion mask against joint names and weights at all 56,190 vertices. It found 251, 139 and 72 body vertices in the new region and excluded 6,588, 2,557 and 79 tail vertices respectively. This checks mask assignment, leaving the appearance of individual hairs to visual review.
 

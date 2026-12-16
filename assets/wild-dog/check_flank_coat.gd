@@ -25,6 +25,10 @@ func run():
             if not shell or not shell.get_shader_parameter("flank_coat") or shell.get_shader_parameter("rest_points")!=roots or shell.render_priority!=step:
                 quit(1)
                 return
+            if shell.get_shader_parameter("tail_coat") != (lod==2):
+                push_error("Unexpected tail layer for detail %d" % lod)
+                quit(1)
+                return
             shell = shell.next_pass as ShaderMaterial
         var arrays := mesh.surface_get_arrays(0)
         var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -38,6 +42,7 @@ func run():
         var count := 0
         var rig: Skeleton3D = animal.find_children("*","Skeleton3D")[0]
         var tail := 0
+        var brush_points := {}
         var rear := 0
         var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
         var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
@@ -52,7 +57,10 @@ func run():
             for k in range(i*4,i*4+4):
                 if weights[k]>0. and String(rig.get_bone_name(source.skin.get_bind_bone(joints[k]))).begins_with("tail"):
                     on_tail=true
-            if on_tail:tail+=1
+            if on_tail:
+                tail+=1
+                if p.x<-.595:
+                    brush_points[p]=true
             if c.a!=(0. if on_tail else 1.):
                 push_error("Wrong tail mask at %d" % i)
                 quit(1)
@@ -67,6 +75,11 @@ func run():
             first[p]=uv[i]
         print("LOD ",lod," roots ",v.size()," flank vertices ",count," shared across UV cuts ",seams)
         print("Rear coverage ",rear," excluded tail ",tail)
+        if lod==2:
+            print("Unique tail vertices in brush ",brush_points.size())
+            if tail!=79 or brush_points.size()!=35:
+                quit(1)
+                return
         if rear<10 or tail<20 or count<250 or seams==0 or shell!=null:
             quit(1)
             return
