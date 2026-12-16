@@ -679,3 +679,11 @@ With `--coat`, the fur follows the dip between the nostrils. On the coarsest mes
 Run `python3 check_nasal_rim.py` with NumPy and FFmpeg in this folder. It verifies that all 150, 54 and 15 vertices in the support area lie on the muzzle and have no blend shape offsets. It then measures the LOD0 video at 10 frontal views in Stalk and 18 in LookAround. The test compares contrast across the pale strip and mean absolute differences on the nose leather and dark nostril pixels.
 
 At LOD0 the mean two-pixel contrast in the strip rose from 0.23 to 11.27 gray levels in Stalk and from 0.27 to 11.15 in LookAround. Across the paired renders at all three levels the peak mean absolute difference for each sampled nose or nostril region stayed below 1.04 gray levels. Some short hairs still look parallel in extreme close-up, especially in profile.
+
+### Coat behind the cheeks
+
+[Compare the previous coat on the left with the revised neck on the right](neck.mp4) or [watch LOD0 through LOD2 from left to right](neck-levels.mp4). Stalk shows one side for 54 frames and LookAround shows the other for 96 frames, at 30 fps. Use `--coat` in the preview. The GLBs are unchanged.
+
+The neck now samples a neighboring patch of the shoulder texture and extends a stripe down behind the jaw. A curved grain follows the neck wrap and tapers into the pale throat. The stripe still bends sharply near the shoulder at some angles.
+
+Run `python3 assets/tiger/check_neck.py` with NumPy and FFmpeg installed. The script compares the LOD0 halves of neck.mp4. It smooths fine hairs and counts distinct dark dips across a 210-pixel strip centered on the change. The average per row fell from 3.325 to 2.274 in Stalk and 2.324 to 1.372 in LookAround. This measures how often the patch breaks into smaller markings. It does not establish whether the markings match a real tiger.

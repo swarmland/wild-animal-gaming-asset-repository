@@ -48,6 +48,8 @@ uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
 uniform bool chest_coat = true;
+uniform bool neck_coat = true;
+varying float collar;
 uniform bool hip_wrap = true;
 varying float chest;
 varying float paw;
@@ -136,6 +138,7 @@ void vertex(){
     root=vec3(0.);
     flank=0.;
     paw=0.;
+    collar=0.;
     chest=0.;
     if(tiger_ruff && flank_coat){
         root=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
@@ -154,6 +157,14 @@ void vertex(){
         sweep=mix(sweep,comb,paw);
         reach=mix(reach,.33,paw);
         coverage=max(coverage,paw);
+        if(neck_coat && atlas.x>1542.){
+            float arc=abs(atlas.x-1792.);
+            collar=smoothstep(1550.,1660.,atlas.y)*(1.-smoothstep(1860.,1940.,atlas.y))
+                  *smoothstep(49.,99.,arc)*(1.-smoothstep(158.,216.,arc));
+            sweep=mix(sweep,vec3(-1.12,-1.15,.08*sign(root.z)),collar);
+            reach=mix(reach,1.04,collar);
+            coverage=max(coverage,collar);
+        }
         if(chest_coat){
             float neck=smoothstep(.38,.53,root.x)*(1.-smoothstep(.716,.83,root.x))
                       *(1.-smoothstep(.10,.196,abs(root.z)));
@@ -450,6 +461,31 @@ void fragment(){
         vec3 hair=mix(pigment,tip,.62)*(.11+.13*layer+1.05*seed+.32*tuft);
         ALBEDO=mix(ALBEDO,hair,pad);
         ALPHA=max(ALPHA,opacity*pad*(.64+.26*grazing));
+    }
+    if(collar>.001){
+        // Follow the neck wrap from the shoulder to the back of the jaw.
+        float side=sign(p.x-1792.);
+        float u=abs(p.x-1792.);
+        float v=p.y-1670.;
+        float wave=2.4*sin(.056*v+.073*u)+.83*sin(.23*v+.31*u);
+        float arc=u-.48*v+.00053*v*v+wave+.68*layer*sin(.39*v+.15*u);
+        float fade=1.-smoothstep(1.1,4.2,footprint);
+        float fibre=mix(.5,noise2(vec2(1.81*arc,.067*v)),fade);
+        float lock=noise2(vec2(.38*arc,.041*v+side*18.));
+        float shift=10.*(lock-.5)+4.*(fibre-.5);
+        float along=1545.+.33*(v+125.)+shift;
+        vec2 sample_uv=vec2(1792.+side*(u+.28*shift),along)/2048.;
+        vec3 base=textureGrad(coat,sample_uv,dx,dy).rgb*COLOR.rgb;
+        float pale=(1.-smoothstep(63.,144.,u+shift))*smoothstep(-75.,95.,v);
+        base=mix(base,vec3(.68,.62,.53),pale);
+        float band=v-68.+.23*(u-129.)+.002*(u-129.)*(u-129.)+shift+side*4.;
+        float stripe=1.-smoothstep(5.,22.,abs(band));
+        stripe*=smoothstep(73.,124.,u+shift);
+        base=mix(base,vec3(.024,.016,.012),.84*stripe);
+        float neck_fibre=smoothstep(.12+.61*layer,.36+.61*layer,.74*fibre+.26*lock);
+        float m=smoothstep(.0,.78,collar);
+        ALBEDO=mix(ALBEDO,base*(.45+.14*layer+.69*fibre+.20*lock),m);
+        ALPHA=mix(ALPHA,collar*max(.94*(1.-smoothstep(.2,.45,layer)),neck_fibre*(.74+.22*grazing)),m);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;
