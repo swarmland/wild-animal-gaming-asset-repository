@@ -157,6 +157,14 @@ Run `python3 check_crown.py` with NumPy from this directory to check the cap UVs
 
 The tiger’s shadow now follows the shoulder motion and stays sharp under planted paws. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
+## Flank guard hairs
+
+[Compare the flank layer off on the left and on at the right](flank-coat.mp4). [Watch all three levels together](flank-coat-levels.mp4). Both films show 54 frames of Stalk and 96 frames of LookAround at 30 fps. The fine hairs soften the edges of the stripes. The narrow markings still compress behind the front leg.
+
+Run the preview with `--coat`. The five existing fur layers now share a floating-point texture of the mesh’s rest positions. Each vertex fetches its position by index. The pattern crosses texture cuts and stays attached during deformation. The shader reduces fine detail as the area covered by a pixel grows. The standalone GLBs are unchanged. To disable this part of the effect set `flank_coat` to false on each layer.
+
+Run `godot --headless --path . --script res://assets/tiger/check_flank_coat.gd` from the repository root. The test checks every stored position against the imported mesh and verifies that all five layers share the same lookup. At LOD0, LOD1 and LOD2 respectively, 2,348, 1,109 and 386 vertices fall inside the flank bounds. Of those, 270, 189 and 120 repeat a position with different UVs. This checks the hair coordinates. Base color still depends on the original UVs, and fine hairs may shimmer at grazing angles.
+
 ## Shoulder stripes
 
 [Compare f7ec907 on the left with the current shoulder texture mapping on the right](balance.mp4). [Watch all three detail levels](balance-levels.mp4). The camera follows one side through Stalk and the other through LookAround. The dark curve ahead of the shoulder now follows the leg more evenly. Narrow stripes still bunch near the armpit during compression.
