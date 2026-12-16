@@ -10,6 +10,7 @@ var contact
 var checking := false
 var elapsed := 0.0
 var ear_layer: ShaderMaterial
+var sole_shade
 
 func _initialize():
     setup.call_deferred()
@@ -86,6 +87,16 @@ func setup():
         checking = true
         await check_blink(animal)
         return
+    if "--sole-shade" in OS.get_cmdline_user_args():
+        var floor_layer := CanvasLayer.new()
+        floor_layer.layer = -1
+        root.add_child(floor_layer)
+        sole_shade = preload("res://assets/elephant/sole_shade.gd").new()
+        floor_layer.add_child(sole_shade)
+        if not sole_shade.bind(contact):
+            push_error("Missing sole ring")
+            quit(1)
+            return
     show_pose(0.0)
 
 func show_pose(seconds: float, delta := 0.0):
@@ -105,6 +116,8 @@ func show_pose(seconds: float, delta := 0.0):
     var angle := TAU * seconds / 8.0
     camera.position = CENTER + Vector3(sin(angle), 0.16, cos(angle)) * WIDTH
     camera.look_at_from_position(camera.position, CENTER)
+    if sole_shade:
+        sole_shade.project(contact.rig,camera)
 
 func _process(delta):
     if player and camera and not checking:

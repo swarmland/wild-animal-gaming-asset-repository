@@ -144,6 +144,14 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 The elephant’s planted feet cast a tighter shadow than its raised trunk and torso. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. That lighting pass affected the demo renderer and footage only.
 
+### Projected sole shadows
+
+Run the preview with `--field-light --sole-shade` after the Godot argument separator `--`. This optional contact pass fits an ellipse to each sole's lowest ring and projects it onto flat ground at Y = 0 under an orthographic camera. As a foot rolls, the shader fades the raised side while keeping the planted edge dark. The field renderer also casts a separate directional shadow. The GLBs are unchanged.
+
+[Compare the old shadow on the left with the new one on the right](sole-shade.mp4) during Walk and EarFan. [Compare LOD 0, 1 and 2 from left to right](sole-shade-levels.mp4).
+
+Run `godot --headless --path . --script res://assets/elephant/check_sole_shade.gd` from the repository root. At 120 Hz across both loops, the test compared 156,672 ring samples against the projected foot bones as the camera orbited. Peak error before rasterization was under 0.001 pixel in position and 0.0001 mm in height. These measurements check the projection math. They do not measure the visual accuracy of the shadow softness.
+
 ## Foot loading and nails
 
 [Compare the original on the left with the revision on the right](feet.jpg). [Watch a full stride at quarter speed](stride.mp4).
