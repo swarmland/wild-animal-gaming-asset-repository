@@ -746,3 +746,20 @@ Run `python3 check_ear_grain.py` here with NumPy and FFmpeg. It compares a 120 p
 | EarFan | 11.21 to 15.21 | 11.25 to 15.19 | 11.33 to 14.87 | 8.38–8.45 |
 
 These values characterize the recorded lighting. The coarsest rim can still look angular in profile.
+
+### Low-detail ear outline
+
+[Compare the previous LOD2, revised LOD2 and LOD0 from left to right](pinna-fit.mp4). The first 48 frames follow Walk and the next 96 follow EarFan. Watch the outermost bend against the shoulder during Walk and the sky during EarFan.
+
+The fit redistributes existing rim vertices and fades each displacement toward the attachment. Both faces move together to preserve thickness. Triangle counts, UVs, weights, animation keys and the two finer meshes are unchanged. Some facets remain visible in close-up.
+
+The table measures the distance from points on the animated LOD0 rim to the nearest LOD2 rim segment, with ten samples per fine segment. Each comparison uses matching Godot poses from eaf8f41 and the revision. Peak turn measures the largest change of direction between consecutive LOD2 rim segments. The ear labels refer to the two texture charts.
+
+| Chart | Clip | RMS distance in mm | Peak distance in mm | Peak turn |
+| --- | --- | --- | --- | --- |
+| 1007 | Walk | 16.13 to 14.25 | 56.21 to 44.63 | 58.53° to 43.49° |
+| 1007 | EarFan | 16.18 to 14.31 | 56.62 to 45.28 | 58.53° to 43.49° |
+| 1355 | Walk | 20.38 to 15.60 | 69.91 to 51.91 | 50.27° to 40.99° |
+| 1355 | EarFan | 20.48 to 15.73 | 69.91 to 53.67 | 50.27° to 40.99° |
+
+With NumPy and eaf8f41 in Git history, run `python3 assets/elephant/fit_pinna.py` from the repository root to replay the edit. Generate the .earposes files with sample_ears.gd as above and run `python3 assets/elephant/check_pinna_fit.py "$poses"` to compare 192 Walk and 384 EarFan poses. The script uses the same joint transforms for both LOD2 revisions because the rig and animation are identical.

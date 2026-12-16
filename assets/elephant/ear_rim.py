@@ -68,6 +68,9 @@ if __name__=='__main__':
     for path in sorted(Path(__file__).parent.glob('elephant-lod?.glb')):
         old = subprocess.check_output(['git','show','bcbd5d7:assets/elephant/'+path.name],cwd=path.resolve().parent)
         new = roll(old)
+        if path.name=='elephant-lod2.glb':
+            from fit_pinna import refit
+            new = refit(new,path.with_name('elephant-lod0.glb').read_bytes())
         if sys.argv[1:]==['--write']:
             assert path.read_bytes() in (old,new)
             path.write_bytes(new)
