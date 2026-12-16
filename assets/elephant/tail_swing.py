@@ -48,5 +48,6 @@ def swing(data):
 if __name__=='__main__':
     for path in sorted(Path(__file__).parent.glob('elephant-lod?.glb')):
         old=subprocess.check_output(['git','show','a1def85:assets/elephant/'+path.name],cwd=path.resolve().parent)
-        assert swing(old)==path.read_bytes()
+        from shape_lobes import sculpt
+        assert sculpt(swing(old))==path.read_bytes()
         print(path.name,'verified both loops against a1def85')

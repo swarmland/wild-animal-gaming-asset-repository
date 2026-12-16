@@ -75,6 +75,8 @@ if __name__ == '__main__':
         print(path.name,changed.sum(),'area ratios',ratio.min(),ratio.max(),
               'min normal dot',np.min((before*after).sum(1)/np.linalg.norm(before,axis=1)/np.linalg.norm(after,axis=1)))
         assert ((before*after).sum(1)>0).all()
+        from shape_lobes import sculpt
+        new = sculpt(new)
         if sys.argv[1:]==['--write']:
             assert path.read_bytes() in (old,new)
             path.write_bytes(new)

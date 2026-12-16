@@ -78,5 +78,6 @@ def before_crown(path, data):
     from walk_curl import curl
     from seat_tusks import seat
     from tail_swing import swing
-    assert swing(seat(curl(replace_color(shift(old),patch))))==data
+    from shape_lobes import sculpt
+    assert sculpt(swing(seat(curl(replace_color(shift(old),patch)))))==data
     return old

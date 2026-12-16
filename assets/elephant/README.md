@@ -108,13 +108,13 @@ The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear
 
 [Compare the earlier Walk on the left with the delayed curl on the right](walk-curl.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](walk-curl-levels.mp4). Each angle shows one 48-frame stride at 30 fps. Watch the tip just as the shaft reaches the front of its swing.
 
-The last five joints bend in sequence, about 40 ms apart. The two higher joints counter the motion of the three below, letting the shaft advance while the tip hangs back. This is an artistic estimate. Compared with 5959057 at matching phases, the angle of the lowest quarter of the shaft in profile changed by up to 12.25 degrees, while the center of the lowest ring moved by at most 28 mm. Run `python3 assets/elephant/walk_curl.py` with NumPy and 5959057 in the local Git history to verify that only those five Walk rotation streams changed. EarFan, mesh data and textures are byte-identical to the previous export.
+The last five joints bend in sequence, about 40 ms apart. The two higher joints counter the motion of the three below, letting the shaft advance while the tip hangs back. This is an artistic estimate. Compared with 5959057 at matching phases, the angle of the lowest quarter of the shaft in profile changed by up to 12.25 degrees, while the center of the lowest ring moved by at most 28 mm. Run `python3 assets/elephant/walk_curl.py` with NumPy and 5959057 in the local Git history to replay the five Walk rotation edits and subsequent socket, tail and tip revisions.
 
 [Compare c9f005c on the left with the first 39-joint tip on the right](flex.mp4). Watch both loops at LOD0, LOD1 and LOD2 from the [side](flex-levels.mp4) and [front](flex-front.mp4).
 
-The 39-joint rig adds trunk12 and trunk13 below trunk11. Blended skin weights let the lower trunk bend while both nostrils stay together on the terminal joint. The mesh triangle counts are unchanged. During Walk the angle between the last two sampled shaft segments in profile varies by 6.75° across the cycle, up from 0.05°. The tip sweeps about 310 mm laterally relative to the upper shaft. During EarFan the terminal joint reaches peak local flexion 0.275 s after the base, anticipating the swing of trunk11. These timings are artistic estimates.
+The 39-joint rig adds trunk12 and trunk13 below trunk11. Blended skin weights let the lower trunk bend while both nostrils stay together on the terminal joint. The mesh triangle counts are unchanged. During Walk the angle between the last two sampled shaft segments in profile varies by 6.74° across the cycle, up from 0.05°. The tip sweeps about 310 mm laterally relative to the upper shaft. During EarFan the terminal joint reaches peak local flexion 0.275 s after the base, anticipating the swing of trunk11. These timings are artistic estimates.
 
-The free shaft cleared the connected legs, torso and tusks in 1,728 loop samples and 3,072 transition samples. Minimum sampled height above the floor was about 162 mm. During Walk the tip can overlap a foot in side view. The nearest sampled lower-trunk vertex to a front foot triangle was 95.0 mm away at LOD0, 96.7 mm at LOD1 and 96.9 mm at LOD2. This separate test includes nail shells and all shape keys. Vertex distances do not establish continuous clearance between frames.
+The free shaft cleared the connected legs, torso and tusks in 1,728 loop samples and 3,072 transition samples. Minimum sampled height above the floor was about 137 mm. During Walk the tip can overlap a foot in side view. The nearest sampled lower-trunk vertex to a front foot triangle was 75.4 mm away at LOD0, 78.0 mm at LOD1 and 81.4 mm at LOD2. This separate test includes nail shells and all shape keys. Vertex distances do not establish continuous clearance between frames.
 
 Run the ear clearance commands below first. Then run these from the repository root with the same pose directory and commits 545ec76, afb0ae9, 6d0f0a7 c9f005c and 5959057 available. The switches test samples 32 frames at 24 fps from 16 starting phases in each direction per detail level. It checks the free shaft against the torso, legs and tusks during the blend. The nail shell check covers Walk.
 
@@ -280,13 +280,17 @@ The shaft centers stay fixed under the Probe deformation. The tip curls without 
 
 Run `python3 assets/elephant/check_pad.py` from the repository root with NumPy and FFmpeg. The checker measures chart area, triangle orientation and the gap to surrounding UVs. It compares both sides of the join at 40, 28 and 20 rim vertices respectively. Bilinear samples of the base level differed by at most 0.91 of 255 in the color map and matched in both the roughness and normal maps. This test does not measure lower mip levels or lighting differences across the join.
 
+[Watch Walk and EarFan with the previous rim on the left and the longer gripping lobes on the right](lobes.mp4). [Compare LOD0, LOD1 and LOD2 from left to right](lobe-levels.mp4). The camera follows the final joint from one side through a view into the nostrils to the other side.
+
+The longer lobe extends by up to 26 mm and the shorter by up to 15 mm. The change tapers into the shaft and leaves the central saddle in place. Both the rest and Probe normals follow the revised surface. Run `python3 assets/elephant/shape_lobes.py` from the repository root to verify the edit against 68d5553. The proportions are artistic estimates pending comparison with wildlife footage. The coarse rim remains angular in close-up. The edge landmarks below are the lowest vertices on each side and vary with tessellation.
+
 The tip checker compares the normals of adjacent triangles along the five shared center edges at 21 grip weights. It reports the largest angle across any of those edges. A smaller angle means a less abrupt turn. The angles describe this mesh and are not measured from a live elephant.
 
 | Detail | Previous peak | Revised peak | Rest → full grip |
 | --- | ---: | ---: | ---: |
-| LOD0 | 102.3° | 17.4° | 153.7 → 100.1 mm |
-| LOD1 | 102.4° | 24.1° | 151.3 → 98.7 mm |
-| LOD2 | 102.5° | 31.2° | 136.5 → 89.6 mm |
+| LOD0 | 102.3° | 17.4° | 163.6 → 106.8 mm |
+| LOD1 | 102.4° | 24.1° | 152.9 → 99.9 mm |
+| LOD2 | 102.5° | 31.2° | 178.8 → 117.7 mm |
 
 Run `blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_tip.py` from the repository root. At each shape weight, the checker tests nonadjacent triangle intersections, winding and spacing between the two lowest edge landmarks. It casts 12 parallel rays around a 6 mm radius circle at each nostril to check clearance inside the recess. The ear clearance test above also records the Probe weight from Godot for every joint sample. Regenerate the pose files before running it.
 

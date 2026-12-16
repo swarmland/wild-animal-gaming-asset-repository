@@ -48,7 +48,8 @@ if __name__=='__main__':
         path=Path(__file__).with_name(f'elephant-lod{i}.glb')
         from seat_tusks import seat
         from tail_swing import swing
-        updated=swing(seat(curl(previous(path))))
+        from shape_lobes import sculpt
+        updated=sculpt(swing(seat(curl(previous(path)))))
         if sys.argv[1:]==['--write']:
             assert path.read_bytes() in (previous(path),updated)
             path.write_bytes(updated)
