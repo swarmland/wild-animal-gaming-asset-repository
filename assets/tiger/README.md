@@ -691,3 +691,11 @@ At LOD0 the mean two-pixel contrast in the strip rose from 0.23 to 11.27 gray le
 The neck now samples a neighboring patch of the shoulder texture and extends a stripe down behind the jaw. A curved grain follows the neck wrap and tapers into the pale throat. The stripe still bends sharply near the shoulder at some angles.
 
 Run `python3 assets/tiger/check_neck.py` with NumPy and FFmpeg installed. The script compares the LOD0 halves of neck.mp4. It smooths fine hairs and counts distinct dark dips across a 210-pixel strip centered on the change. The average per row fell from 3.325 to 2.274 in Stalk and 2.324 to 1.372 in LookAround. This measures how often the patch breaks into smaller markings. It does not establish whether the markings match a real tiger.
+
+### Iris placement
+
+[Compare the original mapping above with the revision below](focus.mp4). [Watch LOD0, LOD1 and LOD2 from top to bottom](focus-levels.mp4). Each clip tracks the head through Stalk and LookAround so both pupils can be inspected from the front and during turns.
+
+The previous texture offset put each neutral iris center 2.625 mm toward the outside of its corneal shell. Both now sit on the shell centerline. The horizontal texture scale changed from 82 to 70 texels per 21 mm, widening the frontal pupil while preserving some foreshortening at oblique angles. This is an artistic adjustment. The iris still follows the curved eye surface and can appear narrow on the far side of a turn.
+
+Run `python3 assets/tiger/center_iris.py` with NumPy and commit 104df7b available. The script reconstructs all three GLBs and compares the bytes, allowing only the horizontal texture coordinates of the eye shells to change. The gaze morphs, eyelids and animation tracks remain unchanged.
