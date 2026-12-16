@@ -4,6 +4,7 @@ uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D cells : filter_linear_mipmap, repeat_enable;
 uniform float strength = 1.;
+uniform float trunk_gain = 1.;
 uniform float hip_gain = 1.;
 varying vec3 rest;
 
@@ -12,7 +13,29 @@ void vertex(){
 }
 
 void fragment(){
-    if(rest.x<-.7){
+    if(rest.x>2.02){
+        // Both shaft charts meet at y=1.65. Sample one continuous strip
+        // of folded hide on a curved surface fixed to the bind pose.
+        vec2 atlas=UV*vec2(1536.,1024.);
+        bool shaft=atlas.x>1370. && atlas.y>590. && atlas.y<810.;
+        bool root=atlas.x>244. && atlas.x<521. && atlas.y>805.;
+        if(!shaft && !root) discard;
+        float h=rest.y-1.65;
+        float axis=2.339-.17*max(h,0.)+.047*min(h,0.);
+        float angle=atan(rest.z,rest.x-axis);
+        float mask=smoothstep(-.43,-.094,h)*(1.-smoothstep(.092,.358,h))
+                  *(1.-smoothstep(1.42,2.78,abs(angle)));
+        float row=h+.009*sin(angle*3.1+h*9.)+.004*sin(6.*angle-15.*h);
+        vec2 patch_uv=vec2(383.+40.*angle+4.*sin(11.*row+angle),907.-186.*row);
+        vec2 grain=vec2(.61*angle+.12*sin(9.*row),3.65*row);
+        vec3 color=texture(skin,patch_uv/vec2(1536.,1024.)).rgb;
+        float relief=texture(cells,grain).r;
+        if(trunk_gain*mask<.001) discard;
+        ALBEDO=color*COLOR.rgb*(1.+.36*(relief-.30));
+        ROUGHNESS=.85;
+        SPECULAR=.19;
+        ALPHA=trunk_gain*mask*.84;
+    }else if(rest.x<-.7){
         // Follow the round of the rump across the two vertical atlas cuts.
         // Side-specific offsets keep the fine creases from mirroring.
         float z=abs(rest.z);
