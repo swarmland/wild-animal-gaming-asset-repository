@@ -335,6 +335,22 @@ After generating the pose files with sample_throat.gd as above, run `python3 ass
 
 ### Upper thigh stripes
 
+[Compare the earlier hip on the left with the revised coat on the right](hip-wrap.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](hip-wrap-levels.mp4). The camera follows one hip in Stalk for 54 frames and the other in LookAround for 96 frames at 30 fps.
+
+With `--coat`, the upper thigh and flank sample the same curved strip of the body texture using the resting mesh coordinates. The coarse mesh uses a lower boundary and a separate offset for each hip. The projection fades before the knee. Set `hip_wrap` to false on the five coat materials for the previous mapping. The GLBs, paw motion and shoulder morphs are unchanged. A few stripe ends still turn sharply near the tail base.
+
+Run `python3 check_hip_wrap.py` with NumPy and FFmpeg. The test estimates local stripe orientation in the paired upper hip crops. It compares rows 18 pixels apart at half resolution, weighting the absolute sine of the angle change by horizontal edge strength. Lower values indicate less abrupt turning. It also checks that the horizontal gradient retains at least 85% of its earlier RMS value to guard against blurring. The measurement includes fur and lighting and does not assess the entire animal.
+
+| Level | Stalk before → after | LookAround before → after |
+| --- | --- | --- |
+| 0 | 0.213 → 0.174 | 0.226 → 0.198 |
+| 1 | 0.220 → 0.179 | 0.243 → 0.209 |
+| 2 | 0.204 → 0.185 | 0.199 → 0.197 |
+
+The script reads the LOD0 comparison by default. The other rows use the equivalent paired source captures before the three updated views were combined.
+
+### Earlier upper thigh mapping
+
 [Compare bd5dc11 on the left with the new wrap on the right](haunch.jpg), [watch both behaviors](haunch.mp4) or [compare levels 0 to 2 from left to right](haunch-levels.mp4).
 
 Each hip has a separate texture chart between the flank and hock. The chart keeps the boundary rings fixed while redistributing the stripes around the bend. The rear bars are hand-shaped approximations. Some stripes still narrow abruptly near the tail root.

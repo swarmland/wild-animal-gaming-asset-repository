@@ -48,6 +48,7 @@ uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
 uniform bool chest_coat = true;
+uniform bool hip_wrap = true;
 varying float chest;
 varying float paw;
 varying float coverage;
@@ -347,8 +348,45 @@ void fragment(){
     }
     if(flank>0.){
         float m=smoothstep(.0,.70,flank);
-        ALBEDO=mix(ALBEDO,pigment*(.31+.25*layer+.83*seed+.21*tuft),m);
+        vec3 flank_color=pigment;
+        float hip_mask=0.;
+        if(hip_wrap){
+            // Fit one continuous surface across the split torso and thigh
+            // charts. Follow the original curve of the back in bind space.
+            float x=root.x+.52;
+            float ridge=.918+.105*x-.30*x*x;
+            // The coarsest mesh has a single long strip from the join
+            // to the back. Its left and right end points straddle the
+            // positions of the finer rings by about two centimeters.
+            bool coarse=textureSize(rest_points,0).y==15;
+            if(coarse) ridge=.875+.049*x;
+            float h=root.y-ridge;
+            float zone=smoothstep(-.237,-.156,x)*(1.-smoothstep(.087,.165,x));
+            zone*=smoothstep(.13,.176,abs(root.z));
+            zone*=smoothstep(-.18,-.049,h)*(1.-smoothstep(.050,.112,h));
+            float u=coarse ? 155.6+193.*h : 152.17+235.*h+330.*h*h;
+            // Carry a shallow curve out of the flank before the stripes
+            // fan toward the knee. Break up the edge at individual hairs.
+            float curve=clamp(h,-.153,.125);
+            float v=349.9+1108.*x-184.*x*x;
+            v+=24.*curve-195.*curve*curve+.72*(seed-.5)+.91*(tuft-.5);
+            if(coarse){
+                float drift=root.z>0. ? 23.-103.*x : -24.+56.*x;
+                v+=drift*(1.-smoothstep(-.035,.145,h));
+            }
+            hip_mask=zone;
+            vec2 flow=vec2(1792.+sign(root.z)*u,v)/2048.;
+            vec3 stripe=textureGrad(coat,flow,dFdx(flow),dFdy(flow)).rgb*COLOR.rgb;
+            float dark=1.-smoothstep(.025,.25,stripe.r);
+            stripe*=1.-.14*dark;
+            flank_color=mix(pigment,stripe,zone);
+        }
+        float sheen=.31+.25*layer+.83*seed+.21*tuft;
+        sheen=mix(sheen,.99+.34*(seed-.5)+.14*(tuft-.5),hip_mask*(1.-.36*layer));
+        ALBEDO=mix(ALBEDO,flank_color*sheen,m);
         ALPHA=mix(ALPHA,opacity*flank*(.54+.37*grazing),m);
+        // The innermost hairs cover the painted kink underneath.
+        ALPHA=max(ALPHA,hip_mask*(1.-smoothstep(.19,.49,layer))*.89);
     }
     if(paw>0.){
         ALBEDO=pigment*(.34+.17*layer+.67*seed+.16*tuft);
