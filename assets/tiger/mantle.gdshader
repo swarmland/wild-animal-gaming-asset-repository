@@ -13,6 +13,7 @@ uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
+varying float paw;
 varying float coverage;
 varying float facial;
 
@@ -81,6 +82,7 @@ void vertex(){
     }
     root=vec3(0.);
     flank=0.;
+    paw=0.;
     if(tiger_ruff && flank_coat){
         root=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
         float hip=smoothstep(-.81,-.56,root.x)*(1.-smoothstep(.53,.69,root.x));
@@ -90,6 +92,14 @@ void vertex(){
         sweep=mix(sweep,flow,flank);
         reach=mix(reach,.77,flank);
         coverage=max(coverage,flank);
+        // Sweep forward over the toes and down along the lower leg.
+        // All weights use bind coordinates. Leave the underside bare.
+        paw=smoothstep(.007,.021,root.y)*(1.-smoothstep(.072,.235,root.y));
+        float wrist=smoothstep(.05,.125,root.y);
+        vec3 comb=mix(vec3(1.32,-.71,0.),vec3(.17,-1.26,0.),wrist);
+        sweep=mix(sweep,comb,paw);
+        reach=mix(reach,.33,paw);
+        coverage=max(coverage,paw);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -161,11 +171,23 @@ void fragment(){
         seed=mix(seed,mix(.5,hair,visible),mix_in);
         tuft=mix(tuft,mix(.5,clump,.44+.56*visible),mix_in);
     }
+    if(paw>0.){
+        vec3 q=root*1000.;
+        float across=q.z+.32*q.y+.25*q.x;
+        float along=q.x-q.y;
+        across+=.62*sin(.22*along+.16*q.z)+.34*sin(.47*q.z+.31*along);
+        across+=layer*.74*sin(.17*q.z+.21*along);
+        vec2 fibres=vec2(across,along);
+        float fade=1.-smoothstep(.85,3.5,footprint);
+        seed=mix(.5,noise2(fibres*vec2(1.7,.18)),fade);
+        tuft=mix(.5,noise2(fibres*vec2(.41,.092)),.4+.6*fade);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
     if(lining>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*vec2(400.,2847.)),.06,.4);
     if(flank>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),smoothstep(.0,.53,flank));
+    if(paw>0.) blur=clamp(.18*footprint,.055,.43);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -192,6 +214,10 @@ void fragment(){
         float m=smoothstep(.0,.70,flank);
         ALBEDO=mix(ALBEDO,pigment*(.31+.25*layer+.83*seed+.21*tuft),m);
         ALPHA=mix(ALPHA,opacity*flank*(.54+.37*grazing),m);
+    }
+    if(paw>0.){
+        ALBEDO=pigment*(.34+.17*layer+.67*seed+.16*tuft);
+        ALPHA=opacity*paw*(.48+.31*grazing);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

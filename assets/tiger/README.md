@@ -298,17 +298,17 @@ Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/ch
 
 [Compare the earlier forest floor on the left and the top-down texture on the right](trail.mp4). The old demo stretched a narrow strip of the background under the paws. The new field renderer samples a square forest floor texture at equal scale along both ground axes. Overlapping patches of soil, leaves and mottled light follow the ground through the orbit. The light pattern only affects the trail. The plain standalone preview and GLBs are unchanged.
 
-In the encoded orbit movie, the minimum and median foreground detail correlations were 0.902 and 0.915 for Stalk and 0.889 and 0.906 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
+In the encoded orbit movie, the minimum and median foreground detail correlations were 0.900 and 0.915 for Stalk and 0.889 and 0.908 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
 
 Run `python3 assets/tiger/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
-A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.829, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
+A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.830, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
 
 ### Paw loading
 
 [Compare the previous paws on the left with the new shapes on the right](padload.jpg). [Watch the close-up](padload.mp4) or [compare the three levels of detail](padload-levels.mp4) from left to right. The camera follows a forepaw and then a hind paw for one Stalk cycle each, followed by a forepaw in LookAround.
 
-Four independent shapes widen the pads and lower the knuckles as weight transfers. The underside stays fixed through the lowest 6 mm. The paw behind the toes is shorter so the knuckles remain visible. The timing and amplitude are artistic estimates. The toes remain overlapping meshes and look angular at close range.
+Four independent shapes widen the pads and lower the knuckles as weight transfers. The underside stays fixed through the lowest 6 mm. The paw behind the toes is shorter so the knuckles remain visible. The timing and amplitude are artistic estimates. The toes remain separate overlapping meshes. Their edges are most apparent with the coat disabled at LOD2.
 
 At full load the paw width measured 20–50 mm above the sole increased by 10.8–12.9 mm across the three levels. Peak downward compression was 7.8 mm. The additional shapes increased the combined GLB size by about 5 MB without adding triangles.
 
@@ -321,6 +321,16 @@ poses=$(mktemp -d)
 godot --headless --path . --script assets/tiger/sample_throat.gd -- "$poses" --paws
 blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_paw_load.py -- "$poses"
 ```
+
+### Toe profiles and short fur
+
+[Compare c6f0f46 on the left with the new profiles and coat on the right](digits.mp4). [See all three detail levels](paw-shade-levels.mp4). The camera follows a front paw during Stalk and a rear paw during LookAround.
+
+Every GLB has a softer curve above the pad, revised shading normals for the relaxed and loaded shapes and darker color between the toes. With `--coat` enabled the preview also sweeps short hair forward over each toe and down the ankle. The hair pattern uses the original mesh positions to stay with the paw through loading. It fades out on the sole. The optional hair uses the existing five coat layers.
+
+Run `python3 assets/tiger/check_digits.py` at the repository root with NumPy and c6f0f46 in the checkout history. It replays `round_digits.py` and compares the complete file, then tests the affected triangles at 21 load values. LOD0, LOD1 and LOD2 moved 704, 496 and 320 vertices respectively. No affected face reversed against its earlier orientation at the same load. The smallest projected area ratio was 0.8685. The triangle counts, UVs, skin weights, animation tracks and underside positions stayed fixed.
+
+The paw test above checked all four feet at each detail level. Every toe met its pad at all 21 load settings. Peak planted slide was below 0.093 mm. This verifies contact with the pad and allows neighboring toes to overlap.
 
 ## Optional eye reflections in Godot
 

@@ -28,6 +28,8 @@ def prior_verified(path, data, samples_dir=None):
     after = read(attrs['TEXCOORD_0'],2,data)
     before = read(attrs['TEXCOORD_0'],2)
     read(attrs['TEXCOORD_0'],2,reconstructed)[:] = after
+    from round_digits import shape
+    shape(reconstructed,int(path.stem[-1]))
     assert reconstructed == data
     v = read(attrs['POSITION'],3)
     f = read(p['indices'],1).reshape(-1,3)
