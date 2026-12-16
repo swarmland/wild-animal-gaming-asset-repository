@@ -63,7 +63,7 @@ static func cells() -> ImageTexture:
         hide_cells = ImageTexture.create_from_image(img)
     return hide_cells
 
-static func build(material: BaseMaterial3D, sun: DirectionalLight3D) -> ShaderMaterial:
+static func build(material: BaseMaterial3D, sun: DirectionalLight3D, mesh: Mesh = null) -> ShaderMaterial:
     var layer := ShaderMaterial.new()
     layer.shader = preload("ear_light.gdshader")
     var image := Image.create(1, 332, false, Image.FORMAT_RGBA8)
@@ -84,6 +84,14 @@ static func build(material: BaseMaterial3D, sun: DirectionalLight3D) -> ShaderMa
     shade.shader = preload("ear_contact.gdshader")
     shade.set_shader_parameter("cells", cells())
     shade.set_shader_parameter("to_sun", sun.global_basis.z.normalized())
+    if mesh:
+        # Bind coordinates keep the fine skin relief fixed across atlas seams.
+        var points: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+        var rows := ceili(points.size()/256.)
+        points.resize(rows*256)
+        var rest := Image.create_from_data(256,rows,false,Image.FORMAT_RGBF,points.to_byte_array())
+        shade.set_shader_parameter("rest_points",ImageTexture.create_from_image(rest))
+        shade.set_shader_parameter("foot_gain",1.)
     shade.render_priority = 1
     layer.next_pass = shade
     return layer

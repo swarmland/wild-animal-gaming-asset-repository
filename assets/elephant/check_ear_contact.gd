@@ -22,7 +22,7 @@ func sample():
         player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
         var sun := DirectionalLight3D.new()
         root.add_child(sun)
-        var layer := LIGHT.build(mesh.mesh.surface_get_material(0),sun)
+        var layer := LIGHT.build(mesh.mesh.surface_get_material(0),sun,mesh.mesh)
         var cells: Texture2D = layer.next_pass.get_shader_parameter("cells")
         if cells == null or cells.get_size() != Vector2(256,256) or (previous != null and cells != previous):
             push_error("Missing or unshared elephant hide texture")
@@ -55,6 +55,35 @@ func sample():
         for i in mesh.skin.get_bind_count():
             var bone := rig.find_bone(mesh.skin.get_bind_name(i))
             joints.append(bone if bone>=0 else mesh.skin.get_bind_bone(i))
+        var tex: Texture2D = layer.next_pass.get_shader_parameter("rest_points")
+        var points := tex.get_image()
+        var counts := [0,0,0,0]
+        var plates := 0
+        for i in verts.size():
+            var sample_color := points.get_pixel(i%256,i>>8)
+            var rest := Vector3(sample_color.r,sample_color.g,sample_color.b)
+            if rest!=verts[i]:
+                push_error("Foot rest texture mismatch")
+                quit(1)
+                return
+            if rest.y>=.79 or absf(rest.x)>=1.61 or absf(rest.z)<=.09:
+                continue
+            var leg := str(rig.get_bone_name(joints[bones[4*i]]))
+            if not (leg.begins_with("fore") or leg.begins_with("hind")):
+                push_error("Unexpected lower leg shading on "+leg)
+                quit(1)
+                return
+            counts[(2 if rest.x<0. else 0)+(1 if rest.z<0. else 0)]+=1
+            var pixel := uv[i]*Vector2(1536,1024)
+            if pixel.x>1070. and pixel.x<1270. and pixel.y<95.:
+                plates+=1
+                if rest.y>.15 or not leg.ends_with("foot"):
+                    quit(1)
+                    return
+        print("Foot mask ",lod," vertices ",counts," including nail vertices ",plates)
+        if counts.min()<30 or plates<14:
+            quit(1)
+            return
         rig.force_update_all_bone_transforms()
         LIGHT.follow(layer,rig)
         for key in anchors:

@@ -69,7 +69,7 @@ func setup():
         world.ambient_light_energy = .34
         world.ambient_light_color = Color("e2eaff")
         root.add_child(daylight)
-        ear_layer = preload("res://assets/elephant/ear_light.gd").build(material, daylight.sun)
+        ear_layer = preload("res://assets/elephant/ear_light.gd").build(material, daylight.sun, hide.mesh)
         material.next_pass = ear_layer
     else:
         var bounce := DirectionalLight3D.new()

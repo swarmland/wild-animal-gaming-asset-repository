@@ -162,6 +162,38 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 The elephant’s planted feet cast a tighter shadow than its raised trunk and torso. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 168 sampled planted foot positions within two mask pixels per axis. That lighting pass affected the demo renderer and footage only.
 
+### Lower leg detail and contact lighting
+
+[Compare the earlier light on the left with the new light on the right](footlight.mp4)
+or [see LOD0 through LOD2 from left to right](footlight-levels.mp4).
+The first 72 frames follow a front foot in Walk. The camera then circles
+a rear foot during EarFan. Both halves keep the same projected sole shadows.
+
+With `--field-light`, the contact material uses two projections of the skin
+height field to break up the stretched lines around the ankle. The grain and
+dust tint use mesh rest coordinates so they follow the foot. Nail plates
+receive less grain. Shading at the bottom of the foot fades as it lifts above
+the preview floor at world Y = 0. This approximates ground contact on flat
+terrain. Set `foot_gain` to zero on the contact pass to disable it. The GLB
+alone retains the baked textures.
+
+Run `godot --headless --path . --script res://assets/elephant/check_ear_contact.gd`.
+The test reads back the rest positions, checks the first joint slot of each
+vertex inside the leg mask and verifies the nail region lies on the feet.
+
+| Detail | Each front leg | Each rear leg | Nail vertices across all feet |
+| --- | ---: | ---: | ---: |
+| LOD0 | 1370 | 1129 | 2156 |
+| LOD1 | 705 | 582 | 1120 |
+| LOD2 | 309 | 257 | 560 |
+
+With NumPy and FFmpeg installed, run
+`python3 assets/elephant/check_footlight.py` on the paired recording.
+In four planted frames the shaded heel was 25 grayscale levels darker
+than in the earlier pass. At frame 60, during lift, the difference was 15.
+The test samples a strip on the heel at two heights in this camera setup.
+It checks the visible change in shading, not physical light intensity.
+
 ### Projected sole shadows
 
 Run the preview with `--field-light --sole-shade` after the Godot argument separator `--`. This optional contact pass fits an ellipse to each sole's lowest ring and projects it onto flat ground at Y = 0 under an orthographic camera. As a foot rolls, the shader fades the raised side while keeping the planted edge dark. The field renderer also casts a separate directional shadow. The GLBs are unchanged.

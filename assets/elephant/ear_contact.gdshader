@@ -16,6 +16,16 @@ uniform vec3 far_ear;
 uniform vec3 near_top;
 uniform vec3 far_top;
 uniform float contact_gain = 1.;
+uniform sampler2D rest_points : filter_nearest, repeat_disable;
+uniform float foot_gain = 0.;
+varying vec3 rest;
+
+void vertex(){
+    rest=vec3(0.,2.,0.);
+    if(foot_gain>0.){
+        rest=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
+    }
+}
 
 // A short moving capsule approximates the part of the ear facing the cheek.
 float cup(vec3 p, vec3 center, vec3 top){
@@ -75,7 +85,38 @@ void fragment(){
     vec2 dx=dFdx(coord),dy=dFdy(coord);
     float density=max(length(dx),length(dy))*256.;
     float weight=max(head,shaft)*(1.-smoothstep(3.,9.,density));
-    if(weight>.001){
+    // Two oblique projections avoid a line at the foot's UV cut.
+    vec2 side=vec2(rest.x+.29*rest.z,rest.y+.14*rest.z)*3.25;
+    vec2 front=vec2(rest.z-.26*rest.x,rest.y+.12*rest.x)*3.25;
+    vec2 sx=dFdx(side),sy=dFdy(side),fx=dFdx(front),fy=dFdy(front);
+    float foot=foot_gain*(1.-smoothstep(.49,.79,rest.y))
+               *(1.-smoothstep(1.44,1.61,abs(rest.x)))*smoothstep(.09,.17,abs(rest.z));
+    if(foot>.001){
+        vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+        // Keep projection weights fixed even as a lifted foot rolls.
+        float axis=rest.x>0. ? .94 : -1.29;
+        axis+=.096*(1.-smoothstep(.08,.47,rest.y));
+        float blend=smoothstep(.05,.206,abs(rest.x-axis));
+        float a=textureGrad(cells,side,sx,sy).r;
+        float b=textureGrad(cells,front,fx,fy).r;
+        float value=mix(a,b,blend);
+        bool nail=uv.x>1070. && uv.x<1270. && uv.y<95.;
+        float ankle=smoothstep(.14,.39,rest.y);
+        vec2 shift=vec2(.34,.19);
+        float wide=mix(textureGrad(cells,side*.52+shift,sx*.52,sy*.52).r,
+                       textureGrad(cells,front*.52+shift,fx*.52,fy*.52).r,blend);
+        value=mix(value,wide,.39*ankle);
+        float strength=nail ? .14 : 1.+1.35*ankle;
+        float light=smoothstep(-.52,.71,dot(to_sun,n));
+        float height=max(0.,p.y);
+        float ground=exp(-height/.071);
+        float dust=exp(-rest.y/.178)*(.17+.24*value);
+        float dark=.46*ground+strength*max(0.,.32-value)*.44;
+        float glint=strength*light*max(0.,value-.32)*.20;
+        float amount=dark+dust+glint;
+        ALBEDO=(vec3(.008,.004,.002)*dark+vec3(.23,.111,.046)*dust+vec3(.82,.70,.59)*glint)/max(.001,amount);
+        ALPHA=min(.86,amount)*foot*contact_gain;
+    }else if(weight>.001){
         vec3 sun=mat3(VIEW_MATRIX)*to_sun;
         float light=smoothstep(-.35,.65,dot(sun,NORMAL));
         vec2 step_uv=(sun.x*dx+sun.y*dy)/max(.8,density);
