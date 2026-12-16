@@ -802,3 +802,18 @@ The visibility test uses eight evenly spaced poses per loop in Godot Web at 1440
 | LOD2 | 8 → 8 | 2 → 2 |
 
 LOD2 has no whisker geometry and all sampled grayscale frames were identical between settings. To repeat the measurement on matching PNG captures, run `python3 assets/wild-dog/check_whisker_filter.py "$lod0" "$lod1" "$lod2"`. Each folder holds frames 0000.png through 0031.png. Use Trot then Listen with filtering off for the first sixteen and repeat with filtering on for the rest.
+
+### Light across the cornea
+
+[Compare the previous reflection on the left with the new one on the right](cornea-light.mp4). [Watch all three levels from highest to lowest detail](cornea-light-levels.mp4). The camera follows one eye during Trot and the other during Listen. Watch the reflection as the dog turns toward the light.
+
+With `--field-light`, the shader averages the reflected landscape over a wider area and reduces its contribution when facing the eye directly. The direct sun and the small patch of skylight remain separate. An approximate upper lid shadow darkens the iris behind the reflection. Set `cornea_rolloff` to zero on the cornea material for the earlier rendering. The standalone preview uses a sky gradient. The field footage uses a savanna backdrop. The GLBs are unchanged.
+
+Run `python3 assets/wild-dog/check_cornea_light.py` from the repository root with FFmpeg and NumPy. The script checks the paired LOD0 film. It takes the largest downward brightness drop over eight rows in a 70-pixel-wide strip near the pupil, then reports the median over each clip. A second window tracks the brightest pixel near the eye. Both measurements use grayscale values from 0 to 255.
+
+| Behavior | Median drop before → after | Median peak before → after |
+| --- | ---: | ---: |
+| Trot | 41.6 → 30.5 | 218.5 → 218 |
+| Listen | 36.8 → 29.2 | 217 → 218 |
+
+The broad band softened at all three levels. The median peak changed by at most 2.5 levels. On closed frames 101 and 102, the mean absolute difference stayed below 1.2 levels at each detail setting. These measurements describe the rendered clips. The eye corners still look angular under magnification.

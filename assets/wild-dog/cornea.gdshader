@@ -5,6 +5,7 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform float cornea_rolloff : hint_range(0.,1.) = 1.;
 uniform float plains_iris : hint_range(0.,1.) = 1.;
 uniform vec3 plains_sun = vec3(0.);
 uniform float plains_strength : hint_range(0.,1.) = 1.;
@@ -89,6 +90,19 @@ void fragment() {
     float u=.5+.47*dot(ray.xz,vec2(.68,-.7332));
     float v=.44-.42*ray.y;
     vec3 scene=textureLod(habitat,vec2(u,v),1.65).rgb;
+    float roll=dot(plains_sun,plains_sun)>.5 ? cornea_rolloff : 0.;
+    if(roll>0.){
+        // Integrate the horizon across the reflected pixel footprint.
+        // Keep the direct sun separate so it stays compact.
+        float softness=.034+min(.065,.16*length(fwidth(ray)));
+        vec2 uv=vec2(u,v);
+        vec2 step_uv=vec2(0.,softness);
+        vec3 surround=.25*(textureLod(habitat,uv-step_uv,3.).rgb+
+                           textureLod(habitat,uv+step_uv,3.).rgb+
+                           textureLod(habitat,uv-step_uv*2.,3.).rgb+
+                           textureLod(habitat,uv+step_uv*2.,3.).rgb);
+        scene=mix(scene,surround,.73*roll);
+    }
     float sky=smoothstep(-.05,.32,ray.y);
     float grazing=pow(1.-clamp(dot(n,VIEW),0.,1.),4.);
     vec3 cool=vec3(.69,.84,1.);
@@ -114,6 +128,13 @@ void fragment() {
     float falloff=mix(.35,1.,horizon)*(.78+.22*canopy);
 
     float opacity=edge*(.018+window*(forest?.26:.197)+.22*grazing);
+    // Reduce the broad veil at normal incidence. The exposed upper
+    // arc catches sky light while the lower cornea reflects darker soil.
+    float exposed=smoothstep(-.15,.67,ray.y);
+    float fresnel=.024+.976*pow(1.-clamp(dot(n,VIEW),0.,1.),5.);
+    float reflected=edge*(.47+1.7*exposed)*fresnel;
+    opacity=mix(opacity,min(.38,reflected),roll);
+    sky_light=mix(sky_light,gap*(.48*core+.12*halo+.037*rim*canopy),roll);
     float shine=sky_strength*edge*sky_light;
     // A break between branches just above the forest horizon. Integrate
     // small highlights over the reflected pixel footprint as the camera recedes.
@@ -178,6 +199,11 @@ void fragment() {
         iris_color*=.64+.74*low+.32*rust;
         float gain=plains_iris*plains_strength*sky_strength*edge;
         float veil=gain*(1.-alpha)*(.39*ring+.27*smoothstep(.76,.94,r));
+        // Occlude the upper iris under the lid. Shade the pigment
+        // behind the wet surface without dimming the sky reflection.
+        float lid_shadow=roll*gain*(1.-alpha)*.49*ring*(1.-smoothstep(-.58,.17,q.y-.22*q.x*q.x));
+        alpha+=lid_shadow;
+        veil*=1.-lid_shadow;
         color+=veil*iris_color*ring;
         alpha+=veil;
         // Break up the long horizon reflection with a brighter sky patch.
@@ -201,6 +227,7 @@ void fragment() {
         float flare=exp(-distance2*19.);
         float band=exp(-pow(abs(ray.y-.17)/.105,2.));
         float gold=.13*band*(.45+.55*canopy);
+        gold=mix(gold,.023*exp(-3.4*distance2)*smoothstep(-.19,.4,ray.y),roll);
         float sun=min(1.,1.35*sun_disc+.105*flare);
         float amount=edge*plains_strength*sky_strength;
         float haze=amount*(1.-alpha)*gold;
