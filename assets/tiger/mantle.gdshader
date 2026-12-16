@@ -60,6 +60,7 @@ uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
 uniform bool chest_coat = true;
+uniform bool dorsal_filter = true;
 uniform bool crest_filter = true;
 varying float crest;
 uniform bool neck_coat = true;
@@ -263,6 +264,13 @@ void vertex(){
         reach=mix(reach,.32,crest);
         sweep=mix(sweep,vec3(-1.48,-.12,.95*root.z),crest);
     }
+    if(dorsal_filter && tiger_ruff && atlas.x>=1542.){
+        // Lay the guard hairs back over the spine, feathering into the
+        // longer flank fur and the separate short coat at the nape.
+        float ridge=smoothstep(144.,225.,side)*(1.-crest);
+        reach*=1.-.41*ridge;
+        sweep*=1.+.42*ridge;
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
     if(filament==0.) VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
 }
@@ -318,6 +326,15 @@ void fragment(){
     }
     float seed=mix(noise2(cell),strand,blend);
     float tuft=noise2(st*vec2(.31,.046));
+    // The fur runs along the spine. Filter each scale separately when
+    // short foreshortened strands project to less than one pixel.
+    float saddle=0.;
+    if(tiger_ruff && dorsal_filter && p.x>=1542.){
+        saddle=smoothstep(144.,225.,abs(p.x-1792.))*(1.-crest);
+        vec2 span=(abs(dx)+abs(dy))*2048.;
+        seed=mix(seed,.5,saddle*smoothstep(.5,2.1,length(span*vec2(1.35,.14))));
+        tuft=mix(tuft,.5,saddle*smoothstep(.6,2.4,length(span*vec2(.31,.046))));
+    }
     if(flank>0.){
         // Comb along a curved line running down and back across the ribs.
         float x=root.x*1000.;
@@ -464,6 +481,8 @@ void fragment(){
     ALBEDO=pigment*(.82+.12*layer+.22*seed);
     float grazing=1.-abs(dot(NORMAL,VIEW));
     ALPHA=opacity*coverage*(.22+.62*grazing);
+    // Keep the five raised layers from reading as horizontal bands.
+    ALPHA*=1.-saddle*smoothstep(.48,.97,grazing)*(.24+.74*layer);
     if(facial>0.){
         ALBEDO=pigment*(.53+.14*layer+.66*seed+.13*tuft);
         ALPHA*=face_mask(p)*.84;

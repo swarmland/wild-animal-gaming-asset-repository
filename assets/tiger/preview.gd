@@ -54,6 +54,7 @@ func setup():
         sheen.set_shader_parameter("forest", true)
         material.next_pass = sheen
     if "--coat" in OS.get_cmdline_user_args():
+        preload("res://assets/tiger/mantle.gd").filter_skin(material)
         preload("res://assets/tiger/mantle.gd").attach(material, false, hide.mesh)
     player = animal.find_children("*", "AnimationPlayer")[0]
     player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
