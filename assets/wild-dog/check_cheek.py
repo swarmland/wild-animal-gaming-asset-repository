@@ -1,6 +1,9 @@
 """Check the exported wild-dog cheek tufts using Blender's bundled Python and BVH."""
 from pathlib import Path
-import json, sys, hashlib
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_hock import prior_verified
+import json, hashlib
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
@@ -55,9 +58,10 @@ for lod, count in enumerate([310, 96, 12]):
     mutable=list(prim['targets'][0].values())+[attrs[k] for k in ['POSITION','NORMAL','COLOR_0','TEXCOORD_0']]
     mutable.extend(t['POSITION'] for t,k in zip(prim['targets'],gltf['meshes'][0]['extras']['targetNames']) if k.startswith(('Turn','Bob')))
     changed={gltf['accessors'][i]['bufferView'] for i in mutable}
+    verified = prior_verified(path,data)
     for i,buf in enumerate(gltf['bufferViews']):
         off=end+8+buf.get('byteOffset',0)
-        new=data[off:off+buf['byteLength']]
+        new=verified[off:off+buf['byteLength']]
         if i in changed:
             def outside(raw):
                 region=mask|eyelid

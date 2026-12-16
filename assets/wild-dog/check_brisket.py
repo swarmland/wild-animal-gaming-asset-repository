@@ -30,7 +30,7 @@ def check(lod):
         ids = np.flatnonzero((abs(u-1792)<31.2)&(abs(w-station)<.1))
         ids = ids[np.argsort(u[ids])]
         if lod == 2:
-            assert len(ids) == (7 if len(faces) == 4990 else 3)
+            assert len(ids) == (7 if len(faces) in (4990, 4998) else 3)
         sections.append(ids)
         mid = len(ids)//2
         rows.append(ids[mid-1:mid+2])
@@ -108,7 +108,7 @@ def check(lod):
         print(clip,'median turn at each station in degrees',np.median(values,axis=0).round(2),
               'max',np.max(values,axis=0).round(2))
         assert np.isfinite(values).all()
-        if len(faces) == 4990:
+        if len(faces) in (4990, 4998):
             assert np.max(values) < (23 if clip == 'Trot' else 16)
     return np.array(heights)
 

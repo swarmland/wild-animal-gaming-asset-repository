@@ -1,5 +1,8 @@
 """Compare the wild dog soles to e4631ab. Run from the repository root."""
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_hock import prior_verified
 import json, subprocess
 import numpy as np
 
@@ -61,7 +64,7 @@ def footprint(v,faces):
 for lod in range(3):
     path=Path('assets/wild-dog')/f'wild-dog-lod{lod}.glb'
     old,p,a,f,old_image=model(subprocess.check_output(['git','show','e4631abfd833c236e7f474949592b357fbf3804f:'+str(path)]))
-    new,q,b,g,new_image=model(path.read_bytes())
+    new,q,b,g,new_image=model(prior_verified(path,path.read_bytes()))
     assert len(g)==[49912,19934,4998][lod]
     assert old['animations']==new['animations']
     for clip in old['animations']:

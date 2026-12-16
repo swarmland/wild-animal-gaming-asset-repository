@@ -1,5 +1,8 @@
 """Compare the shortened nasal bridge against the last eyelid revision from the repo root."""
 from pathlib import Path
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_hock import prior_verified
 import json
 import subprocess
 import numpy as np
@@ -17,7 +20,7 @@ for lod in range(3):
     path=Path('assets/wild-dog')/f'wild-dog-lod{lod}.glb'
     prev,old=unpack(subprocess.check_output(['git','show','29618a6a7454cc892b0137d3c498545d2f4f6c8a:'+str(path)]))
     doc,new=unpack(subprocess.check_output(['git','show','e3beb894bcb3d47a0c8849309c22cd83d67717fd:'+str(path)]))
-    current,buffers=unpack(path.read_bytes())
+    current,buffers=unpack(prior_verified(path,path.read_bytes()))
     p=doc['meshes'][0]['primitives'][0]
     def view(key):
         return doc['accessors'][p['attributes'][key]]['bufferView']

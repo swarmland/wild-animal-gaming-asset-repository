@@ -1,9 +1,11 @@
 """Compare both upper lids against the corneal surfaces in background Blender."""
 import numpy as np,sys,subprocess,json,struct
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_hock import prior_verified
 for lod in range(3):
     path=Path(__file__).parent/f'wild-dog-lod{lod}.glb'
-    data=path.read_bytes()
+    data=prior_verified(path,path.read_bytes())
     old=subprocess.check_output(['git','show','28f5f8670cec5b9212bb8bd6d4b4b6d613917f2f:assets/wild-dog/'+path.name])
     end=20+int.from_bytes(data[12:16],'little')
     doc=json.loads(data[20:end])

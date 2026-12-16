@@ -477,3 +477,24 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 ```
 
 The new check also compares the animation tracks and verifies that the changed vertex data stays within the lid and hair regions. The historical cheek and sole comparisons exclude these regions. All 524 lid hairs intersected the moving lid at 21 blink weights, and no eye triangle centers were visible at full closure in the 18 sampled views.
+
+## Hind leg profile at LOD2
+
+[Compare fd68456 on the left with the revised hocks on the right](hocks.mp4). [Watch LOD0 through LOD2 from left to right](hocks-levels.mp4). Each video follows the same hind leg through Trot and Listen at 30 fps. Two rings on each side now follow the bend more closely. The change affects positions, normals and UVs for 56 vertices. Triangle count, joint weights, animations and texture images are unchanged. The coarsest mesh still shows corners up close.
+
+| Clip | Peak distance to LOD2 before → after | Largest turn at the bend before → after |
+| --- | ---: | ---: |
+| Trot | 9.47 → 2.68 mm | 61.40° → 42.90° |
+| Listen | 4.28 → 2.67 mm | 47.99° → 41.28° |
+
+The distance test projects five LOD0 points on each front and back contour onto the closest segment of the corresponding LOD2 profile in side view. The angle measures the direction change between adjacent LOD2 segments. Values are maxima across both legs and 400 Godot poses per clip. They measure agreement between detail levels and smoothness of the outline. Animal gait timing remains unverified against wildlife footage.
+
+Run from the repository root with NumPy and fd68456 available.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses" --paws
+python3 assets/wild-dog/check_hock.py "$poses"
+```
+
+The older muzzle, eyelid, cheek and sole comparisons verify the hock changes before replaying their original checks. The brisket check now recognizes the seven-point chest sections on the 4,998-triangle model. Blender found no intersections between nonadjacent faces of the connected body and legs in 60 poses per clip.
