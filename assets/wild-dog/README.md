@@ -228,6 +228,14 @@ Run `python3 assets/wild-dog/check_orbit.py` from the repository root with NumPy
 
 A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a median change from 0.905 to 0.902 over 31 pairs four frames apart. That check uses a narrower detail filter. Fine textures can still soften at shallow angles. The ground is flat, the distant habitat is a backdrop and the GLBs are unchanged.
 
+### Short ear coat in Godot
+
+[Compare the undercoat off and on](earcoat.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](earcoat-levels.mp4). Both movies stretch the 0.8 second Trot cycle to 1.8 seconds for inspection, then show Listen at normal speed. The turntable uses `--coat --field-light`. Clip timing in the asset is unchanged.
+
+The five existing coat layers now cover the ear rims. The fur follows the ear’s local tangent frame and shortens near the tip. The mask depends on the original texture coordinates of the 32, 22 and 14 column rings. Set `ear_coat` to false on the coat materials if repacking or quantizing the UVs. The separate guard hairs and end caps are excluded. Faint layers can still show along the silhouette at extreme magnification.
+
+Run `python3 check_ear_coat.py` with NumPy to verify the mask on the six ear surfaces and check that the caps close both ends. Run `python3 check_ear_motion.py` with FFmpeg and NumPy to compare the paired footage at half resolution. The largest change between consecutive frames in the mean brightness difference was 0.23 gray levels for Trot and 0.22 for Listen on a 0–255 scale. This average can miss local shimmer.
+
 ### Ear fringe
 
 [Compare the old silhouette on the left with the revised rim on the right](earfur.jpg), [watch the ear turn](earfur.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](earfur-levels.mp4). The first 24 frames cover Trot. The next 96 cover Listen.

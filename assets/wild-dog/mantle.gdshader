@@ -4,6 +4,8 @@ uniform sampler2D coat : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform float layer;
 uniform float length_m;
 uniform bool face_coat = false;
+uniform bool ear_coat = true;
+varying float pinna;
 varying float coverage;
 varying float facial;
 
@@ -31,8 +33,23 @@ void vertex(){
         vec2 flow=normalize(vec2((atlas.x-768.)*.83,atlas.y-1600.+.01));
         sweep=(TANGENT*flow.x+BINORMAL*flow.y)*.78;
     }
+    pinna=0.;
+    if(face_coat && ear_coat && atlas.x>=1248. && atlas.x<=1520. && atlas.y<490.){
+        // The shell uses regular rings. Separate guard hairs share its UV
+        // patch but have off-grid roots and must not be extruded.
+        vec3 column=(atlas.x-1384.)*vec3(32.,22.,14.)/272.;
+        vec3 error=abs(column-round(column));
+        if(min(error.x,min(error.y,error.z))<.00002){
+            float row=atlas.y-(atlas.y>250. ? 272. : 20.);
+            float lip=abs(sin((atlas.x-1384.)*.023099946));
+            pinna=1.-smoothstep(110.,156.,row);
+            pinna*=mix(.64,.57+.43*smoothstep(.38,.95,lip),smoothstep(1.,30.,row));
+            coverage=max(coverage,pinna);
+            sweep=smoothstep(1.,23.,row)*(-BINORMAL*.91+TANGENT*.25*sin((atlas.x-1384.)*.046199892));
+        }
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
-    VERTEX+=coverage*layer*length_m*(1.-.48*facial)*(NORMAL+sweep*(.62+.44*layer));
+    VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*(1.-.48*facial)*(NORMAL+sweep*(.62+.44*layer));
 }
 float hash(vec2 p){
     vec3 h=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -61,11 +78,18 @@ void fragment(){
         st=vec2(arc,r);
         cell=st*vec2(.61,.066);
     }
+    if(pinna>0.){
+        float row=p.y-(p.y>250. ? 272. : 20.);
+        float arc=p.x+layer*.95*sin(.33*p.x+row*.29)+.87*sin(row*.18+p.x*.23)+2.7*sin(row*.062+p.x*.044)+.39*sin(row*.47+p.x*.81);
+        st=vec2(arc,row);
+        cell=st*vec2(2.15,.24);
+    }
     float seed=noise2(cell);
     float tuft=noise2(st*vec2(.31,.046));
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
+    if(pinna>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*vec2(4403.,492.)),.075,.39);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -75,6 +99,10 @@ void fragment(){
     if(facial>0.){
         ALBEDO=pigment*(.53+.14*layer+.66*seed+.13*tuft);
         ALPHA*=face_mask(p)*.84;
+    }
+    if(pinna>0.){
+        ALBEDO=pigment*(.70+.30*layer+.38*seed+.12*tuft);
+        ALPHA=opacity*pinna*(.36+.53*grazing);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;
