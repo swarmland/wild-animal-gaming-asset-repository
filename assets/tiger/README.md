@@ -135,6 +135,10 @@ The tail now has round cross-sections along its slope and the skin weights share
 
 ## Ear shape and markings
 
+[Compare inner ear fur off and on](lining.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](lining-levels.mp4). The camera follows one ear through 54 frames of Stalk and the other through 96 frames of LookAround at 30 fps. The earlier texture bands are still faintly visible underneath. The outline looks angular at LOD2, especially edge-on.
+
+Run the preview with `--coat` to see the lining. Five existing shader layers sweep short hairs across the ear cup and fade toward the root. The standalone GLBs keep their original texture. To isolate the change set `cat_ear` to false on each coat layer. Run `python3 assets/tiger/check_lining.py` with NumPy to check the UV mask, neighboring triangles and skin weights. The mask reaches 455, 208 and 74 vertices respectively. The test checks the mask against the mesh, while the films show the rendered coverage.
+
 [Compare the earlier ears on the left with the revised ears on the right](ears.jpg). [Watch LookAround at all three detail levels](detail.mp4), from LOD0 on the left to LOD2 on the right.
 
 The ears now have recessed interiors, tapered edges and white spots on the dark backs. [Animal Diversity Web](https://animaldiversity.org/accounts/Panthera_tigris/) describes the markings. Their size and shape are artistic estimates. In 1,800 Godot poses across both clips and 2,160 transition samples, both ears stayed attached to the skull. Blender found no intersections between the ears or between nonadjacent triangles of either ear. I inspected 12 views at each detail level.
