@@ -774,3 +774,9 @@ Run `FAUNA_LOD=0 godot --headless --path . --script res://assets/wild-dog/check_
 The neutral iris center now sits 0.285 mm outward on each eye, down from 2.375 mm. The horizontal atlas scale changed from 82 to 72 texels per 19 mm. Run `python3 assets/wild-dog/center_iris.py` with NumPy and commit e37cddd available. It reconstructs the expected edit and compares every byte of each GLB. Only the horizontal eye texture coordinates changed.
 
 In a 1440 × 900 Godot Web render, a circular mask of radius 22 texels at the iris center projected to a width/height ratio of 0.897 from the front, previously 0.793 at each level. At ±0.42 radians, the smallest ratio across both eyes and all levels rose from 0.467 to 0.533. The far eye still foreshortens. This measures projection of a texture marker on the model. The proportions are artistic estimates. All 18 blink views hid the central iris at closure.
+
+### Nose reflections
+
+[Compare the earlier nose on the left with the added reflections on the right](nose-sheen.mp4), or [watch Trot and Listen at all three detail levels](nose-sheen-levels.mp4). With `--field-light`, the eye reflection shader also samples the nose. An irregular pattern in texture space moves with the Sniff shape. Reflections follow the viewing direction and the lighting, with less fine detail at a distance. This is a Godot material effect. The GLBs retain their baked nose texture.
+
+Set `nose_sheen` to zero on the reflection material to isolate the change. Two 18 × 20 pixel samples inside the nostrils in the frontal Listen view differed by at most one grayscale level between passes at 720 × 450 across all three mesh levels. This test covers the central recesses in one view. The openings remain modeled depressions and the apparent moisture is an artistic estimate.

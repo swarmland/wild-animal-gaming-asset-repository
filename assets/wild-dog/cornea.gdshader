@@ -12,7 +12,73 @@ uniform float iris_light : hint_range(0.,1.) = 1.;
 uniform float clearing : hint_range(0.,1.) = 1.;
 uniform float sky_strength : hint_range(0.,1.) = 1.;
 
+uniform float nose_sheen = 1.;
+
+// Cell centers in the nose atlas stay attached through each sniff.
+vec2 pore_center(vec2 cell){
+    vec3 h=fract(cell.xyx*vec3(.1031,.103,.0973));
+    h+=dot(h,h.yzx+33.33);
+    return .16+.68*fract((h.xx+h.yz)*h.zy);
+}
+vec3 pebble(vec2 uv){
+    vec2 tile=floor(uv);
+    vec2 f=fract(uv);
+    vec2 offset=vec2(0.);
+    float nearest=4.;
+    float second=4.;
+    for(int j=-1;j<=1;j++){
+        for(int i=-1;i<=1;i++){
+            vec2 grid=vec2(float(i),float(j));
+            vec2 v=f-grid-pore_center(tile+grid);
+            float d=dot(v,v);
+            if(d<nearest){
+                second=nearest;
+                nearest=d;
+                offset=v;
+            }else{
+                second=min(second,d);
+            }
+        }
+    }
+    return vec3(offset,smoothstep(.014,.17,second-nearest));
+}
+
 void fragment() {
+    vec2 nose=UV*atlas_size-vec2(768.,1296.);
+    if(nose_sheen>0. && dot(plains_sun,plains_sun)>.5 && abs(nose.x)<110. && abs(nose.y)<106.){
+        float x=abs(nose.x);
+        float y=nose.y;
+        float outer=length(vec2(x/93.,(y-6.)/99.));
+        float mask=1.-smoothstep(.83,1.,outer);
+        // Keep the nostril wells, lateral creases and lower groove dark.
+        float wing=smoothstep(52.,99.,x);
+        float hole=length(vec2((x-54.)/34.,(y+1.-6.*wing)/26.));
+        mask*=smoothstep(.97,1.21,hole);
+        mask*=1.-wing*(1.-smoothstep(4.,11.,abs(y-5.)));
+        mask*=mix(smoothstep(2.,9.,x),1.,smoothstep(-21.,9.,y));
+        mask*=smoothstep(-77.,-51.,y+.38*x);
+        vec2 grid=nose*vec2(.245,.224);
+        float pixel=length(fwidth(grid));
+        float detail=1.-smoothstep(.23,1.08,pixel);
+        vec3 bump=pebble(grid);
+        vec3 n=normalize(NORMAL+detail*.39*(TANGENT*bump.x+BINORMAL*bump.y));
+        vec3 ray=normalize(mat3(INV_VIEW_MATRIX)*reflect(-normalize(VIEW),n));
+        float sky=smoothstep(-.11,.63,ray.y);
+        float grazing=pow(1.-clamp(dot(n,VIEW),0.,1.),3.);
+        float spot=1.-max(0.,dot(ray,normalize(plains_sun)));
+        float spread=.014+.035*(1.-detail);
+        float glint=exp(-spot/spread)*.014/spread;
+        float grain=mix(.71,bump.z,detail);
+        // A broad opening in the same sky that the eyes reflect.
+        vec3 patch_ray=ray-normalize(vec3(.84,.45,.32));
+        float patch_width=.041+.055*(1.-detail);
+        float sky_patch=.041/patch_width*exp(-dot(patch_ray,patch_ray)/patch_width);
+        float gloss=(.067+.13*grazing)*sky+.43*glint+.27*sky_patch;
+        float shadow=.14*(1.-grain)*detail;
+        float wet=gloss*(.15+.85*grain);
+        ALBEDO=mix(vec3(.005,.003,.003),mix(vec3(.61,.77,.99),vec3(1.,.92,.78),glint),wet/max(.0001,wet+shadow));
+        ALPHA=nose_sheen*mask*(wet+shadow);
+    }else{
     vec2 q=(UV*atlas_size-iris)/radius;
     float r=length(q);
     if (r>1.15) discard;
@@ -146,4 +212,5 @@ void fragment() {
     }
     ALPHA=alpha;
     ALBEDO=color/max(alpha,.0001);
+    }
 }
