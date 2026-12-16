@@ -33,6 +33,8 @@ varying float facial;
 uniform bool guard_grain = true;
 uniform bool muzzle_coat = true;
 varying float muzzle;
+uniform bool ventral_coat = true;
+varying float underside;
 uniform bool inner_foreleg = true;
 varying float elbow;
 uniform bool wrist_flow = true;
@@ -98,6 +100,7 @@ void vertex(){
     root=vec3(0.);
     flank=0.;
     elbow=0.;
+    underside=0.;
     rump=0.;
     brush=0.;
     if(face_coat && flank_coat){
@@ -150,6 +153,18 @@ void vertex(){
             reach=mix(reach,(1.19-.45*tip)*(1.-.45*lay),brush);
             sweep=mix(sweep,vec3(-1.45,-.54*tip,0.),brush);
             coverage=max(coverage,brush);
+        }
+        if(ventral_coat && body>.5){
+            // Fade through both sides of the chest seam in bind space.
+            float front=smoothstep(.12,.29,root.x);
+            float base=.403-.32*min(root.x,.0)-.041*front;
+            float lateral=abs(root.z);
+            underside=smoothstep(-.34,-.21,root.x)*(1.-smoothstep(.324,.431,root.x))
+                    *(1.-smoothstep(.048-.029*front,.126-.069*front,lateral))
+                    *smoothstep(base-.073,base-.027,root.y)*(1.-smoothstep(base+.064,base+.149,root.y));
+            sweep=mix(sweep,vec3(-1.09,-.44,.7*root.z),underside);
+            reach=mix(reach,.43,underside);
+            coverage=max(coverage,underside);
         }
         coverage=max(coverage,flank);
     }
@@ -509,6 +524,25 @@ void fragment(){
         float m=smoothstep(.0,.70,flank);
         ALBEDO=mix(ALBEDO,pigment*(.24+.26*layer+.98*seed+.25*tuft),m);
         ALPHA=mix(ALPHA,opacity*flank*(.53+.38*grazing),m);
+    }
+    if(underside>.001){
+        // Carry markings across the midline without mirroring the atlas.
+        vec3 q=root*1000.;
+        float axis=q.x-.28*(q.y-411.);
+        float lateral=q.z+.77*sin(.075*axis+.069*q.z)+.48*layer*sin(.21*q.z);
+        float depth=q.y+.25*min(q.x,0.)+.76*sin(.081*q.z+.033*q.x);
+        vec3 comb=vec3(lateral,depth,axis);
+        float lock=fiber_volume(comb*vec3(.38,.32,.055));
+        float hair=fiber_volume(comb*vec3(1.57,1.43,.149));
+        float fade=1.-smoothstep(.6,3.3,footprint);
+        float grain=.68*mix(.5,hair,fade)+.32*lock;
+        float spot=fiber_volume((q+vec3(.27*q.z,.0,-.19*q.x))*vec3(.016,.018,.022));
+        float edge=spot+.16*(lock-.5)+.08*(hair-.5);
+        vec3 marking=mix(vec3(.072,.047,.034),vec3(.414,.355,.292),smoothstep(.28,.76,edge));
+        vec3 dye=mix(textureLod(coat,UV,3.45).rgb,marking,.38)*COLOR.rgb;
+        float tips=smoothstep(.085+.61*layer,.35+.61*layer,grain);
+        ALBEDO=mix(ALBEDO,dye*(.42+.20*layer+.94*grain),underside);
+        ALPHA=max(ALPHA,underside*max(.94*(1.-smoothstep(.18,.48,layer)),tips*(.63+.22*grazing)));
     }
     if(elbow>.001){
         // Keep the short hairs in skin coordinates across the compressed

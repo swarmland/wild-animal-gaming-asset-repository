@@ -3,6 +3,7 @@ from pathlib import Path
 import json, sys, hashlib
 import numpy as np
 
+ventral = '--ventral' in sys.argv
 for lod in range(3):
     path = Path(__file__).parent / f'wild-dog-lod{lod}.glb'
     data = path.read_bytes()
@@ -24,8 +25,12 @@ for lod in range(3):
     uv = read(attrs['TEXCOORD_0'], 2).astype(float)*2048
     u,w = uv.T
     keep = (x>.145)&(x<.515)&(y>.275)&(y<.755)&(u<1350)&(w<480)
+    if ventral:
+        # Include both the leg and torso islands at the brisket.
+        keep=(x>-.45)&(x<.52)&(y>.2)&(y<.75)
     faces = faces[keep[faces].all(1)]
-    assert len(faces) == [1024,438,153][lod]
+    if not ventral:
+        assert len(faces) == [1024,438,153][lod]
     texture = uv[faces][:,1:] - uv[faces][:,:1]
     vertices = np.unique(faces)
     faces = np.searchsorted(vertices, faces)
@@ -48,14 +53,25 @@ for lod in range(3):
     def fade(a,b,t):
         w=np.clip((t-a)/(b-a),0,1)
         return w*w*(3.-2.*w)
-    mask=(fade(160,240,x)*fade(463,386,x)*fade(267,336,y)*fade(540,445,y)
-          *fade(97,61,abs(z))*fade(3,38,abs(z)))
-    inside=mask[faces].mean(axis=1)>.5
-    assert inside.any()
-    print('Inner triangles',inside.sum())
-    assert (np.ptp(np.sign(z[faces[inside]]),axis=1)==0).all()
-    x,y,z=x-316,y-378,abs(z)-63
-    field=np.column_stack((x+.36*y,z,y-.27*x))*[.036,.033,.027]
+    if ventral:
+        front=fade(120,290,x)
+        base=403-.32*np.minimum(x,0)-41*front
+        mask=(fade(-340,-210,x)*fade(431,324,x)
+              *fade(126-69*front,48-29*front,abs(z))
+              *fade(base-73,base-27,y)*fade(base+149,base+64,y))
+        inside=mask[faces].mean(axis=1)>.5
+        print(path.name,'ventral triangles',inside.sum())
+        assert inside.any()
+        field=np.column_stack((x+.27*z,y,z-.19*x))*[.016,.018,.022]
+    else:
+        mask=(fade(160,240,x)*fade(463,386,x)*fade(267,336,y)*fade(540,445,y)
+              *fade(97,61,abs(z))*fade(3,38,abs(z)))
+        inside=mask[faces].mean(axis=1)>.5
+        assert inside.any()
+        print('Inner triangles',inside.sum())
+        assert (np.ptp(np.sign(z[faces[inside]]),axis=1)==0).all()
+        x,y,z=x-316,y-378,abs(z)-63
+        field=np.column_stack((x+.36*y,z,y-.27*x))*[.036,.033,.027]
     field_edges=field[faces][:,1:]-field[faces][:,:1]
     def stretch(points,edges=texture):
         a,b,c = points[faces].transpose(1,0,2)
@@ -80,7 +96,9 @@ for lod in range(3):
     for clip,section in [('Trot',slice(0,60)),('Listen',slice(60,None))]:
         measures=[np.percentile(np.array(r)[section,inside],95) for r in (ratios,field_ratios)]
         assert measures[1] < measures[0]
-        print(clip,'inner foreleg p95 UV vs marking field',np.round(measures,2))
+        print(clip,'ventral' if ventral else 'inner foreleg','p95 UV vs marking field',np.round(measures,2))
+    if ventral:
+        continue
     for name, values in [('Bind',stretch(v[vertices].astype(float))),
                          ('Trot',ratios[:60]),('Listen',ratios[60:])]:
         p95 = np.percentile(values,95)

@@ -927,3 +927,17 @@ Run the shoulder test above on fresh pose files. It compares the ratio of larges
 | LOD0 | 281 | 4.91 to 3.42 | 3.07 to 1.37 |
 | LOD1 | 134 | 5.15 to 3.05 | 3.68 to 1.38 |
 | LOD2 | 40 | 4.24 to 2.51 | 3.42 to 1.38 |
+
+### Belly coat through the stride
+
+[Compare the underside during both clips](ventral.mp4). Columns show LOD0, LOD1 and LOD2. The upper row disables `ventral_coat` and the lower row enables it. The first 48 frames show two strides from below. The next 96 sweep between the forelegs and around both sides during Listen. These inspection cameras pass below ground level, so the backdrop and ground shadows can appear behind the feet.
+
+The shader uses the same three-dimensional coordinates across the belly midline and the chest texture seam. Short hairs sweep toward the hips. Broad markings blend into the existing color map and fade near the limbs. The GLBs are unchanged. The folds near the inner hind legs still show some bands.
+
+After generating poses with sample_throat.gd, run `python3 assets/wild-dog/check_shoulder.py -- "$poses" --ventral` from the repository root. For triangles whose average belly mask exceeds 0.5, the test compares the largest and smallest directional texture scales. The table shows the 95th percentile of that ratio over 60 Godot poses per clip. The volume columns measure the added marking coordinates before blending with the base color.
+
+| Level | Triangles | Trot UV | Trot volume | Listen UV | Listen volume |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 296 | 5.16 | 2.52 | 4.25 | 1.35 |
+| LOD1 | 118 | 5.02 | 2.17 | 4.29 | 1.35 |
+| LOD2 | 63 | 5.34 | 2.04 | 4.29 | 1.36 |
