@@ -393,6 +393,12 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 ## Optional short coat in Godot
 
+[Compare the nose bridge without and with short hairs](bridge.mp4) or [watch all three detail levels together](bridge-levels.mp4). The camera follows the head through 54 Stalk frames and 96 LookAround frames at 30 fps. The hairs fan out toward the forehead, growing from under a millimeter above the nose to about 2.5 mm at full coverage farther up. The mask narrows around the eyes. Fine strands fade with distance to limit shimmer.
+
+Use `--coat` in the preview. Set `bridge_coat` to false on the five coat materials to isolate this change. The effect shares the existing passes. It leaves the GLBs unchanged and requires the Godot coat shader. The short hairs still look more regular than the modeled whiskers in extreme close-ups.
+
+Run `python3 check_bridge.py` with NumPy and FFmpeg in this folder. The mask reaches 642, 238 and 47 vertices at LOD0 through LOD2. None has a blend shape offset. The test checks the location of those vertices and measures the encoded comparison. The mean absolute brightness difference in the central 200 × 220 pixels was 8.13 gray levels in Stalk and 7.87 in LookAround. The largest frame-to-frame step in the average difference across each view was below 0.18 on a 0–255 scale. This measures broad brightness changes and can miss individual flickering strands.
+
 [Compare the brow fur off and on](brow.mp4) or [compare the three levels of detail](brow-levels.mp4). The camera tracks one eye in Stalk and the other through LookAround. Short strands follow the tilt of the socket and sweep away from the nose. The effect shares the existing five coat passes. Set `brow_coat` to false on the coat materials to disable it. The turntable uses `--coat --field-light`. The GLBs and blink curves are unchanged. The outer corner of the upper lid still looks angular in some close views.
 
 Run `python3 check_brow.py` with NumPy and FFmpeg. The test compares the 816 × 510 halves of each encoded frame. Within 35 pixels of the center, mean absolute brightness change stays below 3 gray levels. Beyond 215 pixels it exceeds 4 levels. The largest step in the average difference between frames was 0.34 in Stalk and 0.12 in LookAround. These measurements describe the film and can miss individual flickering hairs.
