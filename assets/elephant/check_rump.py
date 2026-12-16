@@ -29,7 +29,8 @@ for lod in range(3):
     path=Path('assets/elephant')/f'elephant-lod{lod}.glb'
     base='3a50a3d35df894341a584c35625e07d0aeeba2ec'
     old,previous,before=model(subprocess.check_output(['git','show',base+':'+str(path)]))
-    doc,parts,after=model(path.read_bytes())
+    from crown_uv import before_crown
+    doc,parts,after=model(before_crown(path,path.read_bytes()))
     # Later lid shading and Walk changes are covered by check_curl.py.
     painted,buffers,colors=model(subprocess.check_output(['git','show','545ec76:'+str(path)]))
     assert old==painted and previous==buffers

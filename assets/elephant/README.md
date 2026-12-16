@@ -60,6 +60,14 @@ The four legs now join the torso at the hips and shoulders. Blender found no int
 
 The forehead and trunk now form one connected surface. Split texture vertices at the join have identical skin weights. Blender found no intersections between nonadjacent triangles on the joined head and trunk in 121 Godot poses per clip per LOD (726 poses). This check excludes the eyes, ears and body. The silent videos use the Godot 4.7.2 Web export rendered in headless Chrome.
 
+### Forehead and upper trunk
+
+[Compare 6232220 on the left with the revised skin on the right](crown.mp4). [Watch LOD0 through LOD2 from left to right](crown-levels.mp4). Each film starts with 48 Walk frames and continues through 96 EarFan frames at 30 fps.
+
+The old texture repeated the last row of the forehead too far down the trunk, leaving vertical streaks between the eyes. The center of the new chart blends into the trunk over about eight rows instead of 38. Both charts also have small interior UV offsets to break up symmetrical creases. The maps retain some repeated markings and look soft at close range. The mesh positions, normals, joint weights, texture coordinates along the split edges and animation tracks are unchanged.
+
+Run `python3 assets/elephant/check_crown.py` from the repository root with NumPy, FFmpeg and commit 6232220 available. The test checks the GLB changes against the previous files. It counts 387, 177 and 61 shifted UVs, with no flipped triangles. Each level changes 5,159 base-color texels. Between columns 338 and 427, the mean absolute RGB change between neighboring rows in the first part of the blend increased from 0.57 to 3.46 on a 0–255 scale. This measures how much variation returns to the streaked area. It does not measure physical accuracy.
+
 ### Standing contact
 
 Godot now retains constant animation tracks when loading the GLBs. Switching to rest from 16 stride phases with direct or blended playback returned all four foot joints to their rest positions within 1 mm at all three LODs. The field film adds directional light, a projected skinned shadow and lift-sensitive contact shading.
@@ -230,7 +238,7 @@ The ivory now has a continuous cylindrical texture with a cut on the inner face.
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.527 and 0.597 in 28f9000 to 0.842 and 0.830 here. The new medians are 0.909 and 0.897. The recordings also differ in lighting and model revisions.
+The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.527 and 0.597 in 28f9000 to 0.842 and 0.839 here. The new medians are 0.909 and 0.896. The recordings also differ in lighting and model revisions.
 
 Run `python3 assets/elephant/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
@@ -238,7 +246,7 @@ Run `python3 assets/elephant/check_orbit.py` from the repository root with NumPy
 
 [Watch the corrected orbit](orbit.mp4). The distant landscape used to slide in the opposite direction from the far ground. The field camera now samples the backdrop at a horizontal offset of −1.8 times yaw in turns. Each texture period spans 0.9 UV units, so the landscape repeats twice in a full turn. The backdrop is flat. Nearby branches and distant hills still move together. This change affects the field recordings and Wildlife Naturalist. The standalone turntable has a plain background and the GLBs are unchanged.
 
-Run `python3 assets/elephant/check_horizon.py` from the repository root with NumPy and FFmpeg. It tracks horizontal image detail in two strips outside the animal, comparing frames two apart and excluding slow turns below 0.024 radians per pair. In the earlier full showcase orbit, 0 of 50 pairs moved in the expected direction. In this asset’s encoded orbit all 50 did. The larger of the two 95th-percentile position errors was 0.56 pixels. This measures backdrop motion separately from the soil test.
+Run `python3 assets/elephant/check_horizon.py` from the repository root with NumPy and FFmpeg. It tracks horizontal image detail in two strips outside the animal, comparing frames two apart and excluding slow turns below 0.024 radians per pair. In the earlier full showcase orbit, 0 of 50 pairs moved in the expected direction. In this asset’s encoded orbit all 50 did. The larger of the two 95th-percentile position errors was 0.54 pixels. This measures backdrop motion separately from the soil test.
 
 A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a median change from 0.914 to 0.922 over 31 pairs four frames apart. That check uses a narrower detail filter. Fine textures can still soften at shallow angles. The ground is flat, the distant habitat is a backdrop and the GLBs are unchanged.
 

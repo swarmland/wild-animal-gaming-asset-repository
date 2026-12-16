@@ -87,5 +87,6 @@ def bend(data):
 def before_bend(path,data):
     import subprocess
     old=subprocess.check_output(['git','show','c9f005c:assets/elephant/'+path.name],cwd=path.resolve().parent)
-    assert bend(old)==data, "Unexpected change outside the distal trunk revision"
+    from crown_uv import before_crown
+    assert bend(old)==before_crown(path,data), "Unexpected change outside the distal trunk revision"
     return old
