@@ -54,6 +54,8 @@ uniform bool neck_coat = true;
 varying float collar;
 uniform bool hip_wrap = true;
 varying float chest;
+uniform bool shin_coat = true;
+varying float shin;
 varying float paw;
 varying float coverage;
 varying float facial;
@@ -139,6 +141,7 @@ void vertex(){
     }
     root=vec3(0.);
     flank=0.;
+    shin=0.;
     paw=0.;
     collar=0.;
     chest=0.;
@@ -159,6 +162,17 @@ void vertex(){
         sweep=mix(sweep,comb,paw);
         reach=mix(reach,.33,paw);
         coverage=max(coverage,paw);
+        if(shin_coat){
+            // Bind-space mask excludes the tail, belly and toe pads.
+            float rear=1.-step(0.,root.x);
+            float top=mix(.405,.493,rear);
+            shin=smoothstep(.086,.176,root.y)*(1.-smoothstep(top-.124,top,root.y))
+                *smoothstep(.205,.308,abs(root.x))*(1.-smoothstep(.724,.80,abs(root.x)));
+            float bend=rear*(.52-1.13*smoothstep(.213,.357,root.y));
+            sweep=mix(sweep,vec3(bend,-1.17,.09*sign(root.z)),shin);
+            reach=mix(reach,.38+.14*smoothstep(.184,.39,root.y),shin);
+            coverage=max(coverage,shin);
+        }
         if(neck_coat && atlas.x>1542.){
             float arc=abs(atlas.x-1792.);
             collar=smoothstep(1550.,1660.,atlas.y)*(1.-smoothstep(1860.,1940.,atlas.y))
@@ -340,11 +354,32 @@ void fragment(){
         seed=mix(seed,mix(.5,fine,detail),pad);
         tuft=mix(tuft,mix(.5,lock,.46+.54*detail),pad);
     }
+    if(shin>0.){
+        // Track the curving hock centerline in millimetres. Blend two
+        // projections so the grain wraps without a cut behind the leg.
+        vec3 q=root*1000.;
+        float h=q.y-274.;
+        float axis=q.x<0. ? -636.+.62*(sqrt(h*h+1369.)-37.) : 424.-.07*h;
+        float x=q.x-axis;
+        float z=abs(q.z)-154.;
+        float wrap=smoothstep(-23.,23.,abs(x)-abs(z));
+        float y=q.y+sign(q.z)*41.;
+        float wave=1.21*sin(.048*y+.046*x+.037*z)+.38*sin(.19*y-.21*x+.26*z);
+        wave+=layer*.67*sin(.14*y+.22*x-.19*z);
+        vec2 sidegrain=vec2(x+.28*z+wave,y);
+        vec2 endgrain=vec2(z-.21*x+wave,y);
+        float hair=mix(noise2(sidegrain*vec2(1.66,.145)),noise2(endgrain*vec2(1.66,.145)),wrap);
+        float lock=mix(noise2(sidegrain*vec2(.34,.061)),noise2(endgrain*vec2(.34,.061)),wrap);
+        float fade=1.-smoothstep(.65,3.1,footprint);
+        seed=mix(seed,mix(.5,hair,fade),shin);
+        tuft=mix(tuft,mix(.5,lock,.51+.49*fade),shin);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
     if(lining>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*vec2(400.,2847.)),.06,.4);
     if(flank>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),smoothstep(.0,.53,flank));
+    if(shin>0.) blur=mix(blur,clamp(.17*footprint,.06,.41),shin);
     if(paw>0.) blur=clamp(.18*footprint,.055,.43);
     if(bridge_fur>0.) blur=mix(blur,clamp(.23*footprint,.09,.43),bridge_mix);
     float cut=.11+.65*layer+.24*(1.-coverage);
@@ -414,6 +449,11 @@ void fragment(){
     if(paw>0.){
         ALBEDO=pigment*(.34+.17*layer+.67*seed+.16*tuft);
         ALPHA=opacity*paw*(.48+.31*grazing);
+    }
+    if(shin>0.){
+        float sheen=.29+.24*layer+.83*seed+.21*tuft;
+        ALBEDO=mix(ALBEDO,pigment*sheen,shin);
+        ALPHA=max(ALPHA,opacity*shin*(.58+.31*grazing));
     }
     if(bridge_fur>0.){
         vec3 hair=pigment*(.54+.12*layer+.55*seed+.16*tuft);

@@ -25,6 +25,9 @@ func run():
             if not shell or not shell.get_shader_parameter("flank_coat") or shell.get_shader_parameter("rest_points")!=roots or shell.render_priority!=step:
                 quit(1)
                 return
+            if shell.shader.get_shader_uniform_list().filter(func(u): return u.name=="shin_coat").size()!=1:
+                quit(1)
+                return
             shell.set_shader_parameter("chest_coat",false)
             if shell.get_shader_parameter("chest_coat")!=false:
                 quit(1)
@@ -45,6 +48,10 @@ func run():
         var shoulders := Vector2i.ZERO
         var chest_seams := 0
         var chest_uv := {}
+        var shin_uv := {}
+        var shin_seams := 0
+        var legs := Vector4i.ZERO
+        var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
         for i in v.size():
             var c := image.get_pixel(i%256,i>>8)
             var p := Vector3(c.r,c.g,c.b)
@@ -52,6 +59,21 @@ func run():
                 push_error("Rest position mismatch at vertex %d" % i)
                 quit(1)
                 return
+            var top := .493 if p.x<0. else .405
+            if p.y>.086 and p.y<top and absf(p.x)>.205 and absf(p.x)<.80:
+                var joint := String(source.skin.get_bind_name(bones[i*4]))
+                if joint.is_empty():
+                    var rig := source.get_node(source.skeleton) as Skeleton3D
+                    joint=String(rig.get_bone_name(source.skin.get_bind_bone(bones[i*4])))
+                var limb := ("hind" if p.x<0. else "fore") + ("1" if p.z<0. else "-1")
+                if not joint.begins_with(limb):
+                    push_error("Unexpected leg mask at %s on %s, expected %s" % [p,joint,limb])
+                    quit(1)
+                    return
+                legs[(0 if p.x<0. else 2)+(0 if p.z>0. else 1)]+=1
+                if shin_uv.has(p) and uv[i]!=shin_uv[p]:
+                    shin_seams+=1
+                shin_uv[p]=uv[i]
             var neck := smoothstep(.38,.53,p.x)*(1.-smoothstep(.716,.83,p.x))*(1.-smoothstep(.10,.196,absf(p.z)))
             var arm := smoothstep(.215,.325,p.x)*(1.-smoothstep(.54,.65,p.x))*smoothstep(.125,.185,absf(p.z))
             var weight := maxf(arm,neck)*smoothstep(.26,.38,p.y)*(1.-smoothstep(.733,.817,p.y))
@@ -71,6 +93,10 @@ func run():
             if first.has(p) and uv[i]!=first[p]:
                 seams+=1
             first[p]=uv[i]
+        print("Shin LOD ",lod," rear then front ",legs," UV duplicates ",shin_seams)
+        if legs.x!=legs.y or legs.z!=legs.w or mini(legs.x,legs.z)<30 or shin_seams==0:
+            quit(1)
+            return
         print("LOD ",lod," roots ",v.size()," flank vertices ",count," shared across UV cuts ",seams)
         print("chest LOD ",lod," neck ",throat," shoulders ",shoulders," UV duplicates ",chest_seams)
         if throat<10 or mini(shoulders.x,shoulders.y)<10:

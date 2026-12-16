@@ -715,3 +715,17 @@ Run `python3 assets/tiger/check_tail_wrap.py` with NumPy and FFmpeg. The shader 
 The second-to-last cross-section now sits 9.4 mm closer to the tip. Its radius, tilt, normals and texture coordinates follow the taper more closely. The final ring, joint weights and 4,996-triangle count stay fixed. Run `python3 assets/tiger/round_tip.py` from the repository root with NumPy and commit 4065b51 available to verify the exact edit.
 
 Across 60 poses per loop, the largest sampled difference from the high-detail tip fell from 9.41 to 4.26 mm. At each pose the comparison measured the outermost projection of the last 136 mm of tail along 13 inclinations and 24 azimuths. This checks the outer envelope only. Close views still show the seven-sided cross-section. In 360 samples across the three levels, the tail stayed in contact with the torso and no nonadjacent tail triangles intersected.
+
+### Short coat on the lower legs
+
+[Compare the previous coat on the left with this revision on the right](shin.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](shin-levels.mp4). The camera follows the rear legs during Stalk and the first half of LookAround, then cuts to the front legs. Look at the edges of the dark stripes and the direction of the hair across the hock.
+
+With `--coat`, the five existing fur layers now extend from the paws to the upper legs. The direction changes around the bend in the rear leg. Two projections use the mesh's rest positions so the fine hair pattern follows the skin through UV cuts. Set `shin_coat` to false on all five layers to compare. The GLBs are unchanged. The low mesh still has an angular outline around the joint.
+
+Run `godot --headless --path . --script res://assets/tiger/check_flank_coat.gd` from the repository root. The test checks that each vertex in the new region is primarily bound to the expected leg, counts duplicate positions with different UVs and verifies that the coat samples the matching rest position. Counts include duplicates.
+
+| Detail | Each rear leg | Each front leg | UV duplicates across four legs |
+| --- | ---: | ---: | ---: |
+| LOD0 | 509 | 264 | 172 |
+| LOD1 | 258 | 121 | 124 |
+| LOD2 | 104 | 42 | 84 |
