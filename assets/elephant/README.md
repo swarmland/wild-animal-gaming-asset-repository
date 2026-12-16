@@ -628,3 +628,20 @@ Run `FAUNA_LOD=0 godot --headless --path . --script res://assets/elephant/check_
 Run `godot --headless --path . --script res://assets/elephant/check_ear_contact.gd`. Across 1,728 poses of Walk and EarFan, the largest distance between the outer sample and its tracked vertex was 44.5 mm or less. Switching to the tiger or wild dog restored the previous light settings.
 
 In the opening Walk view, a patch beneath the ear was 59–61% darker than a nearby lit patch across the three levels. With the change it was 31–34% darker. This comparison uses mean grayscale values in two fixed regions of the rendered frame. It measures local contrast in this view only.
+
+### Foreleg hide below the ear
+
+[Compare the previous material on the left with the new one on the right](foreleg-hide.mp4). [Watch LOD0 through LOD2 from left to right](foreleg-hide-levels.mp4). Walk follows one foreleg for 48 frames, then EarFan follows the opposite side for 96 frames at 30 fps.
+
+With `--field-light`, the preview adds a lit layer across the two texture regions on the upper foreleg. It samples the existing hide and cellular textures using the mesh's rest positions, with a different offset on each leg. The layer draws before the moving ear shadow. Set `strength` on the foreleg material to zero to see the earlier shading. This adds a rendering pass. The standalone GLBs are unchanged, and regular folds remain visible higher on the shoulder.
+
+Run `godot --headless --path . --script assets/elephant/check_ear_contact.gd` from the project root. The check verifies that the layer shares rest coordinates and grain with the other skin effects. It found 7, 5 and 3 pairs of coincident points per side across the texture cut at successive detail levels. Only vertices bound primarily to the forelegs or torso fell inside the mask.
+
+Run `python3 assets/elephant/check_foreleg_hide.py` with NumPy and FFmpeg. In the paired high-detail video it measures local contrast in two 104 × 260 pixel windows near the center of each crop. Contrast is the root mean square of horizontal and vertical brightness differences four pixels apart. The score is the absolute difference between window contrasts divided by their sum, averaged over frames.
+
+| Clip | Contrast difference before → after | Mean contrast before → after |
+| --- | ---: | ---: |
+| Walk | 0.332 → 0.108 | 11.82 → 13.59 |
+| EarFan | 0.406 → 0.104 | 12.06 → 14.64 |
+
+The two windows became more alike while retaining fine detail. The windows follow the camera and only approximate the position of the cut.

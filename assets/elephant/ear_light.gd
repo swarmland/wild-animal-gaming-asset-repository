@@ -93,6 +93,14 @@ static func build(material: BaseMaterial3D, sun: DirectionalLight3D, mesh: Mesh 
         var rest := Image.create_from_data(256,rows,false,Image.FORMAT_RGBF,points.to_byte_array())
         shade.set_shader_parameter("rest_points",ImageTexture.create_from_image(rest))
         shade.set_shader_parameter("foot_gain",1.)
+        var hide := ShaderMaterial.new()
+        hide.shader=preload("foreleg_hide.gdshader")
+        hide.set_shader_parameter("rest_points",shade.get_shader_parameter("rest_points"))
+        hide.set_shader_parameter("cells",cells())
+        hide.set_shader_parameter("skin",material.albedo_texture)
+        # Draw the lit hide before the moving ear shadow.
+        hide.render_priority=-1
+        shade.next_pass=hide
     shade.render_priority = 1
     layer.next_pass = shade
     return layer

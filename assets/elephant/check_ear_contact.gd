@@ -67,6 +67,14 @@ func sample():
             joints.append(bone if bone>=0 else mesh.skin.get_bind_bone(i))
         var tex: Texture2D = layer.next_pass.get_shader_parameter("rest_points")
         var points := tex.get_image()
+        var panel := layer.next_pass.next_pass as ShaderMaterial
+        if panel==null or panel.get_shader_parameter("rest_points")!=tex or panel.get_shader_parameter("cells")!=cells or panel.render_priority>=layer.next_pass.render_priority:
+            push_error("Foreleg hide must share bind points and precede contact shade")
+            quit(1)
+            return
+        var seams := {}
+        var arms := Vector2i.ZERO
+        var cuts := Vector2i.ZERO
         var counts := [0,0,0,0]
         var plates := 0
         for i in verts.size():
@@ -76,6 +84,18 @@ func sample():
                 push_error("Foot rest texture mismatch")
                 quit(1)
                 return
+            var axis := rest.x-.978-.065*(rest.y-1.22)
+            if rest.y>.69 and rest.y<1.8 and absf(rest.z)>.47 and axis>-.43 and axis<.395:
+                var joint := str(rig.get_bone_name(joints[bones[4*i]]))
+                if not (joint.begins_with("fore") or joint=="body"):
+                    push_error("Foreleg hide reaches "+joint)
+                    quit(1)
+                    return
+                var side := 0 if rest.z>0. else 1
+                arms[side]+=1
+                if seams.has(rest) and absf(uv[i].x-seams[rest].x)>.25:
+                    cuts[side]+=1
+                seams[rest]=uv[i]
             if rest.y>=.79 or absf(rest.x)>=1.61 or absf(rest.z)<=.09:
                 continue
             var leg := str(rig.get_bone_name(joints[bones[4*i]]))
@@ -90,6 +110,10 @@ func sample():
                 if rest.y>.15 or not leg.ends_with("foot"):
                     quit(1)
                     return
+        print("Foreleg hide ",lod," vertices ",arms," shared seam points ",cuts)
+        if mini(cuts.x,cuts.y)<2:
+            quit(1)
+            return
         print("Foot mask ",lod," vertices ",counts," including nail vertices ",plates)
         if counts.min()<30 or plates<14:
             quit(1)
