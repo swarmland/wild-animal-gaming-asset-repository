@@ -36,6 +36,11 @@ func run():
         var first := {}
         var seams := 0
         var count := 0
+        var rig: Skeleton3D = animal.find_children("*","Skeleton3D")[0]
+        var tail := 0
+        var rear := 0
+        var joints: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+        var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
         for i in v.size():
             var c := image.get_pixel(i%256,i>>8)
             var p := Vector3(c.r,c.g,c.b)
@@ -43,6 +48,17 @@ func run():
                 push_error("Rest position mismatch at vertex %d" % i)
                 quit(1)
                 return
+            var on_tail := false
+            for k in range(i*4,i*4+4):
+                if weights[k]>0. and String(rig.get_bone_name(source.skin.get_bind_bone(joints[k]))).begins_with("tail"):
+                    on_tail=true
+            if on_tail:tail+=1
+            if c.a!=(0. if on_tail else 1.):
+                push_error("Wrong tail mask at %d" % i)
+                quit(1)
+                return
+            if not on_tail and p.x<-.445 and p.y>.411 and p.y<.644 and abs(p.z)<.116:
+                rear+=1
             if p.x<=-.56 or p.x>=.51 or p.y<=.27 or abs(p.z)<=.054:
                 continue
             count+=1
@@ -50,7 +66,8 @@ func run():
                 seams+=1
             first[p]=uv[i]
         print("LOD ",lod," roots ",v.size()," flank vertices ",count," shared across UV cuts ",seams)
-        if count<250 or seams==0 or shell!=null:
+        print("Rear coverage ",rear," excluded tail ",tail)
+        if rear<10 or tail<20 or count<250 or seams==0 or shell!=null:
             quit(1)
             return
         animal.free()

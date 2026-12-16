@@ -5,10 +5,28 @@ static func attach(hide: BaseMaterial3D, dog: bool, mesh: Mesh = null) -> void:
     # One shared texel per vertex keeps the grain continuous at UV cuts.
     var roots: ImageTexture
     if mesh:
-        var vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+        var arrays := mesh.surface_get_arrays(0)
+        var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
         var rows := ceili(vertices.size()/256.)
-        vertices.resize(rows*256)
-        var image := Image.create_from_data(256,rows,false,Image.FORMAT_RGBF,vertices.to_byte_array())
+        var image: Image
+        if dog:
+            # In these GLBs binds 17 to 21 are the five tail joints.
+            var indices: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+            var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+            var texels := PackedColorArray()
+            texels.resize(rows*256)
+            for i in vertices.size():
+                var v := vertices[i]
+                var body := 1.
+                for k in range(i*4,i*4+4):
+                    if indices[k]>=17 and weights[k]>0.:
+                        body=0.
+                        break
+                texels[i]=Color(v.x,v.y,v.z,body)
+            image=Image.create_from_data(256,rows,false,Image.FORMAT_RGBAF,texels.to_byte_array())
+        else:
+            vertices.resize(rows*256)
+            image=Image.create_from_data(256,rows,false,Image.FORMAT_RGBF,vertices.to_byte_array())
         roots = ImageTexture.create_from_image(image)
     for step in range(5, 0, -1):
         var fur := ShaderMaterial.new()

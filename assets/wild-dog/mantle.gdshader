@@ -10,6 +10,7 @@ uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
+varying float rump;
 varying float coverage;
 varying float facial;
 
@@ -55,8 +56,13 @@ void vertex(){
     float reach=1.-.48*facial;
     root=vec3(0.);
     flank=0.;
+    rump=0.;
     if(face_coat && flank_coat){
-        root=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
+        vec4 point=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0);
+        root=point.xyz;
+        float body=point.a;
+        rump=body*(1.-smoothstep(-.514,-.445,root.x))*smoothstep(.411,.477,root.y)
+             *(1.-smoothstep(.572,.644,root.y))*(1.-smoothstep(.058,.116,abs(root.z)));
         float length_mask=smoothstep(-.56,-.43,root.x)*(1.-smoothstep(.39,.51,root.x));
         float limb=smoothstep(.27,.475,root.y);
         flank=length_mask*limb*smoothstep(.054,.109,abs(root.z));
@@ -64,6 +70,9 @@ void vertex(){
         vec3 flow=mix(vec3(-1.34,-.58,0.),vec3(-.46,-1.29,0.),leg);
         sweep=mix(sweep,flow,flank);
         reach=mix(reach,.72-.21*leg,flank);
+        sweep=mix(sweep,vec3(-.51,-1.08,.56*root.z/.13),rump);
+        reach=mix(reach,.54,rump);
+        coverage=max(coverage,rump);
         coverage=max(coverage,flank);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
@@ -122,11 +131,25 @@ void fragment(){
         seed=mix(seed,mix(.5,hair,visible),m);
         tuft=mix(tuft,mix(.5,clump,.35+.65*visible),m);
     }
+    if(rump>0.){
+        // Follow the hindquarters down and out around the tail base.
+        vec3 q=root*1000.;
+        float arc=q.z*(1.+.0031*(q.y-525.))-.34*q.x;
+        float along=q.y+.38*q.x;
+        arc+=1.4*sin(.061*arc+.073*along)+.55*sin(.31*arc+.16*along);
+        arc+=layer*.87*sin(.18*arc+.16*along);
+        vec2 fibres=vec2(arc,along);
+        float visible=1.-smoothstep(.91,3.9,footprint);
+        float w=smoothstep(0.,.72,rump);
+        seed=mix(seed,mix(.5,noise2(fibres*vec2(1.49,.108)),visible),w);
+        tuft=mix(tuft,noise2(fibres*vec2(.29,.056)),w*(.54+.46*visible));
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
     if(pinna>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*vec2(4403.,492.)),.075,.39);
     if(flank>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),smoothstep(.0,.53,flank));
+    if(rump>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),rump);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -145,6 +168,18 @@ void fragment(){
         float m=smoothstep(.0,.70,flank);
         ALBEDO=mix(ALBEDO,pigment*(.24+.26*layer+.98*seed+.25*tuft),m);
         ALPHA=mix(ALPHA,opacity*flank*(.53+.38*grazing),m);
+    }
+    if(rump>0.){
+        // A feathered ivory blaze surrounded by warm sable hairs. Rest
+        // coordinates keep it continuous across the rear and leg UV cuts.
+        vec3 q=root*1000.;
+        float rim=q.y-526.+.0022*q.z*q.z+6.*sin(.083*q.z+.033*q.x);
+        float band=1.-smoothstep(17.,43.,abs(rim+13.*(tuft-.5)+7.*(seed-.5)));
+        vec3 sable=mix(vec3(.094,.061,.046),vec3(.59,.399,.239),smoothstep(512.,580.,q.y));
+        vec3 marking=mix(sable,vec3(.88,.824,.746),band)*COLOR.rgb;
+        vec3 fur=mix(pigment,marking,.40*rump);
+        ALBEDO=mix(ALBEDO,fur*(.23+.21*layer+.88*seed+.32*tuft),rump);
+        ALPHA=max(ALPHA,rump*opacity*(.57+.22*grazing));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

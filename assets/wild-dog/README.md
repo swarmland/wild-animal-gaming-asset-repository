@@ -115,7 +115,7 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 ## Outer thigh markings
 
-[Compare f8080fa on the left with the revised mapping on the right](thigh.mp4). [Watch all three mesh levels together](thigh-levels.mp4). The camera follows the near hip through Trot and the opposite hip through Listen. The pale patch below the tail still has a sharp edge. Narrow bands across the back of the thigh now stretch less during the stride.
+[Compare f8080fa on the left with the revised mapping on the right](thigh.mp4). [Watch all three mesh levels together](thigh-levels.mp4). The camera follows the near hip through Trot and the opposite hip through Listen. These recordings predate the optional fur below the tail. Narrow bands across the back of the thigh now stretch less during the stride.
 
 Only interior UVs changed. The check compares the same triangles across 400 Godot poses per behavior on each mesh. The table gives the 95th percentile ratio of greatest to least directional texture scale across all affected triangle samples. A ratio of one indicates equal scale in both directions.
 
@@ -248,11 +248,11 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.546 and 0.539 in 95b8678 to 0.825 and 0.792 here. The new medians are 0.902 and 0.871. The recordings also differ in lighting and model revisions.
+The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.546 and 0.539 in 95b8678 to 0.841 and 0.813 here. The new medians are 0.911 and 0.880. The recordings also differ in lighting and model revisions.
 
 Run `python3 assets/wild-dog/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
-A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a median change from 0.905 to 0.902 over 31 pairs four frames apart. That check uses a narrower detail filter. Fine textures can still soften at shallow angles. The ground is flat, the distant habitat is a backdrop and the GLBs are unchanged.
+A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a median change from 0.905 to 0.915 over 31 pairs four frames apart. That check uses a narrower detail filter. Fine textures can still soften at shallow angles. The ground is flat, the distant habitat is a backdrop and the GLBs are unchanged.
 
 ### Short ear coat in Godot
 
@@ -310,9 +310,17 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
     material.next_pass = sheen
 ```
 
+## Fur below the tail
+
+[Compare adb986c on the left with the revised Godot coat on the right](rump.mp4). [Watch LOD0, LOD1 and LOD2 from left to right](rump-levels.mp4). The first 24 frames follow Trot and the next 96 follow Listen at 30 fps. Use `--coat` to enable the effect in the preview.
+
+The five hair layers sweep down and outward over the patch below the tail. The strand pattern and the edge of the pale marking use mesh positions at rest, so both continue across UV cuts. The alpha channel of the shared position texture excludes vertices weighted to any of the five tail joints. This lookup assumes the bind order in the supplied GLBs. The underlying GLBs are unchanged. The lowest-detail tail still looks angular in close-up.
+
+Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.gd` from the repository root. The test matches the exclusion mask against joint names and weights at all 56,190 vertices. It found 251, 139 and 72 body vertices in the new region and excluded 6,588, 2,557 and 79 tail vertices respectively. This checks mask assignment, leaving the appearance of individual hairs to visual review.
+
 ## Optional short coat in Godot
 
-[Compare the original coat on the left with the new flank hairs on the right](flank-coat.mp4). [Compare all three levels from left to right](flank-coat-levels.mp4). The camera follows the near side for 24 frames of Trot and the far side for 96 frames of Listen at 30 fps. The hairs run back along the ribs and turn down the upper legs. A sharp patch boundary remains on the rear thigh.
+[Compare the original coat on the left with the new flank hairs on the right](flank-coat.mp4). [Compare all three levels from left to right](flank-coat-levels.mp4). The camera follows the near side for 24 frames of Trot and the far side for 96 frames of Listen at 30 fps. The hairs run back along the ribs and turn down the upper legs. The later rump pass extends the hair toward the center of the back legs.
 
 The `--coat` option uses one shared texture of vertex positions at rest. This keeps the hair pattern aligned across UV cuts. The five existing layers reduce strand contrast at a distance. The standalone GLBs are unchanged. To isolate the change, set `flank_coat` to false on each layer.
 
