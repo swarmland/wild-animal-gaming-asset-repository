@@ -59,6 +59,7 @@ uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
+uniform bool scapular_coat = true;
 uniform bool chest_coat = true;
 uniform bool dorsal_filter = true;
 uniform bool crest_filter = true;
@@ -200,6 +201,11 @@ void vertex(){
             float arm=smoothstep(.215,.325,root.x)*(1.-smoothstep(.54,.65,root.x))
                      *smoothstep(.125,.185,abs(root.z));
             chest=max(arm,neck)*smoothstep(.26,.38,root.y)*(1.-smoothstep(.733,.817,root.y));
+            if(scapular_coat){
+                float blade=smoothstep(.155,.266,root.x)*(1.-smoothstep(.362,.453,root.x));
+                blade*=smoothstep(.125,.185,abs(root.z))*smoothstep(.47,.56,root.y);
+                chest=max(chest,blade*(1.-smoothstep(.772,.858,root.y)));
+            }
             sweep=mix(sweep,vec3(-.56,-1.36,.14*root.z),chest);
             reach=mix(reach,.64+.48*neck,chest);
             coverage=max(coverage,chest);
@@ -569,7 +575,19 @@ void fragment(){
         float width=54.+.22*(q.y-480.)+6.*sin(.036*q.y);
         float edge=abs(q.z)+19.*(tuft-.5)+9.*(seed-.5);
         float bib=(1.-smoothstep(width-25.,width+30.,edge))*smoothstep(405.,548.,q.x);
-        vec3 fur=mix(pigment,vec3(.81,.736,.60),.82*bib);
+        vec3 base_coat=pigment;
+        float scapula=0.;
+        if(scapular_coat){
+            float sx=q.x-.09*(q.y-665.);
+            scapula=smoothstep(148.,228.,sx)*(1.-smoothstep(346.,430.,sx))
+                    *smoothstep(487.,570.,q.y)*(1.-smoothstep(783.,862.,q.y))
+                    *smoothstep(132.,179.,abs(q.z));
+            // The upper arm stretches the painted hairs across the fold.
+            // Retain broad pigment here and let the short coat supply the grain.
+            vec3 soft=textureLod(coat,UV,3.45).rgb*COLOR.rgb;
+            base_coat=mix(pigment,soft,.91*scapula);
+        }
+        vec3 fur=mix(base_coat,vec3(.81,.736,.60),.82*bib);
         // The two sides have different forks. Keep their ragged edges
         // fixed to the skin through both the reach and weight transfer.
         float sign_z=sign(q.z);
@@ -584,6 +602,7 @@ void fragment(){
         fur=mix(fur,vec3(.012,.009,.008),.98*stripe);
         ALBEDO=mix(ALBEDO,fur*(.26+.27*layer+.89*seed+.23*tuft),smoothstep(.0,.58,chest));
         ALPHA=mix(ALPHA,opacity*chest*(.63+.29*grazing),smoothstep(.0,.58,chest));
+        ALPHA=max(ALPHA,.93*scapula*chest*(1.-smoothstep(.16,.52,layer)));
     }
     if(orbit>0.){
         float pale=smoothstep(.22,.54,min(pigment.g,pigment.b));

@@ -25,9 +25,10 @@ func run():
             if not shell or not shell.get_shader_parameter("flank_coat") or shell.get_shader_parameter("rest_points")!=roots or shell.render_priority!=step:
                 quit(1)
                 return
-            if shell.shader.get_shader_uniform_list().filter(func(u): return u.name=="shin_coat").size()!=1:
-                quit(1)
-                return
+            for key in ["shin_coat","scapular_coat"]:
+                if shell.shader.get_shader_uniform_list().filter(func(u): return u.name==key).size()!=1:
+                    quit(1)
+                    return
             shell.set_shader_parameter("chest_coat",false)
             if shell.get_shader_parameter("chest_coat")!=false:
                 quit(1)
@@ -77,6 +78,9 @@ func run():
             var neck := smoothstep(.38,.53,p.x)*(1.-smoothstep(.716,.83,p.x))*(1.-smoothstep(.10,.196,absf(p.z)))
             var arm := smoothstep(.215,.325,p.x)*(1.-smoothstep(.54,.65,p.x))*smoothstep(.125,.185,absf(p.z))
             var weight := maxf(arm,neck)*smoothstep(.26,.38,p.y)*(1.-smoothstep(.733,.817,p.y))
+            var blade := smoothstep(.155,.266,p.x)*(1.-smoothstep(.362,.453,p.x))
+            blade*=smoothstep(.125,.185,absf(p.z))*smoothstep(.47,.56,p.y)
+            weight=maxf(weight,blade*(1.-smoothstep(.772,.858,p.y)))
             if weight>.5:
                 if neck>arm:
                     throat+=1
