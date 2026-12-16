@@ -18,6 +18,10 @@ Run from the project root with Godot 4.7.2. Choose 0, 1 or 2 for FAUNA_LOD.
 FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 ```
 
+[Compare the previous lighting on the left and revised daylight on the right](daylight.mp4). The field camera follows the same animation on both sides. The new lighting uses a warm sun and a cooler directional light that casts a soft shadow under the torso. The field scene also projects diffuse shade between the shoulder and hip joints onto the ground. This approximation assumes a flat surface.
+
+To reproduce the lighting in the standalone preview, append `-- --field-light` to the command above. The turntable uses this option. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
 The narrower jaw and rounded nose use a continuous facial texture. Eye and nose roughness vary separately from the coat. The field video closes in during Listen.
