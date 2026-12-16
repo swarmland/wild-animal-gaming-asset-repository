@@ -1,6 +1,7 @@
 """Measure minimum directional color texel density on each exported ear."""
 from pathlib import Path
 import json
+import re
 import numpy as np
 
 for lod in range(3):
@@ -42,3 +43,29 @@ for lod in range(3):
         other = pix[faces[~mask[faces].all(1)]]
         intersects = (other.max(1)>=[a,127]) & (other.min(1)<=[b,490])
         assert not intersects.all(1).any()
+
+        # Compare the rest-pose shell with the shader's quantized section lookup.
+        n = [32,22,14][lod]
+        m = np.flatnonzero(mask).reshape(-1,n)
+        pairs = m[:,(-np.arange(n))%n]
+        assert np.allclose(pix[m,0],pix[pairs,0])
+        separation = np.linalg.norm(v[m]-v[pairs],axis=2)
+        distance = 1185-pix[m,0] if a==1007 else pix[m,0]-1366
+        source = Path(__file__).with_name('ear_light.gd').read_text()
+        rows = np.array([[float(z) for z in t.split(',')] for t in re.findall(r'Vector4\(([\d.,]+)\)',source)])
+        assert rows.shape == (37,4)
+        if lod==0 and a==1007:
+            measured = np.c_[pix[m[:,0],1],distance.min(1),distance.max(1),separation.max(1)]
+            assert np.allclose(measured,rows,atol=1.e-6,rtol=0)
+
+        def sample(col,scale):
+            lut = np.interp(np.arange(146,478),rows[::-1,0],rows[::-1,col])
+            lut = np.rint(lut*255/scale)*scale/255
+            return np.interp(pix[m,1],np.arange(146,478),lut)
+
+        lo, hi = sample(1,160), sample(2,160)
+        t = np.clip((distance-lo)/np.maximum(hi-lo,1.),0,1)
+        estimate = sample(3,.12)*np.sqrt(4*t*(1-t))*(1.35-.89*t)
+        mm = 1000*abs(estimate-separation)
+        print(lod,a,'error mm median p95 peak',np.percentile(mm,[50,95,100]))
+        assert np.median(mm)<1 and np.percentile(mm,95)<10 and mm.max()<27

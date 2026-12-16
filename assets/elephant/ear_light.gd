@@ -1,0 +1,62 @@
+extends RefCounted
+
+# Rows from the LOD0 ear rings. Each contains atlas Y, inner and outer
+# distances from the atlas origin in texels, and maximum separation in metres.
+const SECTIONS = [
+    Vector4(476.100006,21.239960,25.251984,0.009492),
+    Vector4(474.339996,19.054779,29.583069,0.024890),
+    Vector4(471.480011,15.951874,35.933167,0.047124),
+    Vector4(466.200012,12.979980,43.424011,0.071647),
+    Vector4(457.619995,10.423370,52.055511,0.098038),
+    Vector4(446.619995,7.997772,61.827667,0.110869),
+    Vector4(434.519989,5.900024,71.862030,0.109866),
+    Vector4(421.377045,4.186798,82.001221,0.108536),
+    Vector4(407.134064,2.801422,92.402710,0.107685),
+    Vector4(392.940002,1.769989,102.660004,0.107511),
+    Vector4(379.462952,1.153748,113.153229,0.107511),
+    Vector4(366.034821,0.891541,123.502258,0.107511),
+    Vector4(351.799988,0.825989,132.160034,0.107511),
+    Vector4(336.204437,0.904633,138.641235,0.107511),
+    Vector4(319.802216,1.180023,143.431183,0.107511),
+    Vector4(303.399994,1.651978,146.437958,0.107511),
+    Vector4(287.054810,2.342560,147.534943,0.107511),
+    Vector4(270.709625,3.229706,146.848846,0.107511),
+    Vector4(255.000000,4.247955,144.667969,0.107571),
+    Vector4(239.893326,5.397400,140.634155,0.107788),
+    Vector4(225.422226,6.677948,135.105652,0.108143),
+    Vector4(212.320007,8.023956,129.446045,0.108588),
+    Vector4(200.855560,9.396332,124.057343,0.109072),
+    Vector4(190.759995,10.834167,118.537537,0.109570),
+    Vector4(181.960007,12.390015,113.044006,0.110059),
+    Vector4(174.569626,14.007019,107.773315,0.110509),
+    Vector4(168.474808,15.742035,102.528900,0.110906),
+    Vector4(163.259995,17.817993,96.877991,0.111264),
+    Vector4(158.860001,20.300354,90.436066,0.111579),
+    Vector4(155.339996,23.123657,83.587738,0.111840),
+    Vector4(152.479996,26.313995,77.053986,0.112058),
+    Vector4(150.296295,30.085602,70.834991,0.096889),
+    Vector4(148.772598,34.224335,64.930573,0.073056),
+    Vector4(147.639999,38.114044,60.061981,0.052219),
+    Vector4(146.890366,41.820099,56.530701,0.035000),
+    Vector4(146.531845,45.277039,54.035248,0.020837),
+    Vector4(146.320007,47.671967,52.391968,0.011230),
+]
+
+static func build(material: BaseMaterial3D, sun: DirectionalLight3D) -> ShaderMaterial:
+    var layer := ShaderMaterial.new()
+    layer.shader = preload("ear_light.gdshader")
+    var image := Image.create(1, 332, false, Image.FORMAT_RGBA8)
+    var j := SECTIONS.size()-1
+    for row in 332:
+        var y := float(row+146)
+        while j>1 and SECTIONS[j-1].x<y:
+            j-=1
+        var a: Vector4 = SECTIONS[j]
+        var b: Vector4 = SECTIONS[j-1]
+        var section := a.lerp(b, clampf((y-a.x)/(b.x-a.x),0.,1.))
+        image.set_pixel(0,row,Color(section.y/160.,section.z/160.,section.w/.12,1.))
+    layer.set_shader_parameter("section_map",ImageTexture.create_from_image(image))
+    layer.set_shader_parameter("skin",material.albedo_texture)
+    layer.set_shader_parameter("to_sun",sun.global_basis.z.normalized())
+    layer.set_shader_parameter("strength",sun.light_energy)
+    return layer

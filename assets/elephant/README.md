@@ -285,6 +285,13 @@ Run `python3 check_tail_skin.py` in this directory with NumPy and FFmpeg. It pai
 
 ### Ear folds and texture detail
 
+[Compare ear backlighting off and on](backlight.mp4) or [watch all three mesh levels](backlight-levels.mp4). Walk shows the backlit rim. EarFan shows the other side in direct light, where the effect almost disappears.
+
+The Godot preview with `--field-light` adds one material pass. It estimates thickness from 37 cross sections of the LOD0 ear and uses the animated normals and skin color to tint the thinner parts when lit from behind. The GLBs work independently. If you move the sun in another scene, update the shader’s `to_sun` direction and `strength` with the light.
+
+Run `python3 check_ear_uv.py` with NumPy to compare the lookup against paired vertices on both ears at rest. Across the three levels, median absolute error stays below 1 mm, but individual errors reach 26.5 mm. These numbers measure agreement with the modeled shell. The tissue color and attenuation are artistic estimates.
+
+
 [Compare 7efdc96 on the left with the revised ears on the right](ear-skin.mp4). [Watch all three levels from left to right](ear-levels.mp4). The camera moves behind the near ear during Walk, then shows the opposite ear during EarFan. The upper and outer folds have different contours on each side. Fine branching and skin mottling are procedural. The back edge can still appear angular at the lowest detail level.
 
 Run `python3 check_ear_uv.py` here with NumPy. For each ear triangle whose center is below 2.06 m in the bind pose, the script measures the lowest color texture density across all directions on that triangle. The median increased from 58.0–58.5 to 89.4–93.2 texels per meter across the six ears. This measures texture coverage before filtering. The test also checks that other surfaces stay outside the two reserved regions.
