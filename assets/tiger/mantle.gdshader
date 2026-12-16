@@ -3,6 +3,8 @@ render_mode cull_back, depth_draw_never, blend_mix, diffuse_burley, specular_sch
 uniform sampler2D coat : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float layer;
 uniform float length_m;
+uniform bool ring_coat = true;
+varying float ring_fur;
 uniform bool tiger_ruff = false;
 uniform bool face_coat = false;
 uniform bool brow_coat = true;
@@ -182,6 +184,16 @@ void vertex(){
         sweep=mix(sweep,TANGENT*sign(atlas.x-768.)*1.27+BINORMAL*slope,pad);
         reach=mix(reach,.15+.16*smoothstep(65.,215.,abs(atlas.x-768.)),pad);
         coverage=max(coverage,pad);
+    }
+    ring_fur=0.;
+    if(tiger_ruff && ring_coat && root.x<-.62 && atlas.x>=499. && atlas.x<=613. && atlas.y<485.){
+        // V runs from the rump to the tip. Shorten the outer shells at
+        // the cap, where adjacent tangent frames turn toward each other.
+        ring_fur=smoothstep(31.,87.,atlas.y);
+        float tip=smoothstep(453.,483.,atlas.y);
+        sweep=BINORMAL*(1.31-.94*tip);
+        reach=.59-.31*tip;
+        coverage=max(coverage,ring_fur);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -486,6 +498,32 @@ void fragment(){
         float m=smoothstep(.0,.78,collar);
         ALBEDO=mix(ALBEDO,base*(.45+.14*layer+.69*fibre+.20*lock),m);
         ALPHA=mix(ALPHA,collar*max(.94*(1.-smoothstep(.2,.45,layer)),neck_fibre*(.74+.22*grazing)),m);
+    }
+    if(ring_fur>0.){
+        // Sample the same circular phase at both edges of the tail atlas.
+        float v=p.y;
+        float angle=(p.x-500.)*(6.28318530718/112.);
+        angle+=.014*sin(v*.28+angle*5.)+.028*sin(.077*v+angle*2.);
+        angle+=layer*.014*cos(v*.17+angle*3.);
+        vec2 axis=vec2(cos(angle),sin(angle));
+        vec2 flow=vec2(v*.069,v*.047);
+        float fade=1.-smoothstep(.85,3.7,footprint);
+        float strand=mix(.5,noise2(axis*63.+flow),fade);
+        float fleck=noise2(axis*35.+v*.47+layer*2.);
+        strand=mix(strand,fleck,.18);
+        float bundle=noise2(axis*14.+flow*.41);
+        float fibre=.72*strand+.28*bundle;
+        float softness=clamp(.15*footprint,.065,.32);
+        float threshold=.22+.57*layer;
+        float cover=smoothstep(threshold-softness,threshold+softness,fibre);
+        float shift=layer*(1.8+2.6*bundle);
+        vec2 sample_uv=vec2(p.x,max(29.,v-shift))/2048.;
+        vec3 base=textureGrad(coat,sample_uv,dx,dy).rgb*COLOR.rgb;
+        ALBEDO=mix(pigment,base,.68)*(.26+.15*layer+.98*strand+.27*bundle);
+        // Thin the silhouette so grazing light cannot form a solid rim.
+        float rim=smoothstep(.49,.97,grazing);
+        ALBEDO*=1.-.36*rim;
+        ALPHA=ring_fur*cover*(.62-.32*rim);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

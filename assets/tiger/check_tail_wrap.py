@@ -24,6 +24,16 @@ def check(data, expected):
     st = read(attrs['TEXCOORD_0'],2)*2048
     bones = [model['nodes'][i]['name'] for i in model['skins'][0]['joints']]
     tail = np.array([name.startswith('tail') for name in bones])[read(attrs['JOINTS_0'],4)[:,0]]
+    # Check the extra guard hair mask against every positive joint weight.
+    binds = read(attrs['JOINTS_0'],4)
+    weights = read(attrs['WEIGHTS_0'],4)
+    joint_mask = np.array([name.startswith("tail") for name in bones])[binds]
+    mask = (v[:,0] < -.62) & (st[:,0] >= 499) & (st[:,0] <= 613) & (st[:,1] < 485)
+    assert np.array_equal(mask, tail)
+    assert np.array_equal(mask, (joint_mask & (weights > 0)).any(1))
+    active = mask & (st[:,1] > 31)
+    assert tail[faces[active[faces].any(1)]].all()
+    print(expected, "rings,", active.sum(), "fur vertices,", mask.sum(), "tail vertices")
     use = tail[faces].all(1)
     low,high = uv[~use].min(1),uv[~use].max(1)
     assert not np.any((low[:,0]<621)&(high[:,0]>=492)&(low[:,1]<492)&(high[:,1]>=21))

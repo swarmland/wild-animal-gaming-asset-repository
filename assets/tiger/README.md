@@ -699,3 +699,11 @@ Run `python3 assets/tiger/check_neck.py` with NumPy and FFmpeg installed. The sc
 The previous texture offset put each neutral iris center 2.625 mm toward the outside of its corneal shell. Both now sit on the shell centerline. The horizontal texture scale changed from 82 to 70 texels per 21 mm, widening the frontal pupil while preserving some foreshortening at oblique angles. This is an artistic adjustment. The iris still follows the curved eye surface and can appear narrow on the far side of a turn.
 
 Run `python3 assets/tiger/center_iris.py` with NumPy and commit 104df7b available. The script reconstructs all three GLBs and compares the bytes, allowing only the horizontal texture coordinates of the eye shells to change. The gaze morphs, eyelids and animation tracks remain unchanged.
+
+### Tail coat
+
+[Compare the tail without and with the extra fur](tail-coat.mp4), or [watch LOD0, LOD1 and LOD2 from left to right](tail-coat-levels.mp4). Each pass covers Stalk and LookAround. The Godot preview enables this with `--coat`. To isolate the change set `ring_coat` to false on all five layers.
+
+The hairs follow the length of the tail atlas. Their direction changes with the skinned surface. The fiber pattern repeats around the tail, with shorter hairs near the end and reduced opacity at grazing angles. The underlying GLBs are unchanged. The tip is still angular in close views of LOD2.
+
+Run `python3 assets/tiger/check_tail_wrap.py` with NumPy and FFmpeg. The shader mask selects only tail vertices, with positive coverage on 496, 251 and 97 vertices respectively. No adjacent triangle reaches the rump. The repeated texture borders matched in the color, surface and normal maps at all three levels.
