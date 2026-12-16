@@ -17,6 +17,8 @@ varying float coverage;
 varying float facial;
 uniform bool muzzle_coat = true;
 varying float muzzle;
+uniform bool cheek_fringe = false;
+varying float fringe;
 
 // The short coat starts behind the moving nostril rim, wrapping down
 // the sides before it joins the longer cheek hairs.
@@ -106,6 +108,21 @@ void vertex(){
         sweep=mix(sweep,flow,muzzle);
         reach=mix(reach,mix(.115,.35,smoothstep(1415.,1640.,atlas.y)),muzzle);
         coverage=max(coverage,muzzle);
+    }
+    fringe=0.;
+    if(face_coat && cheek_fringe && flank_coat){
+        float side_uv=abs(atlas.x-768.);
+        // The 32-column head shares its chart with separate tuft geometry.
+        // Only lift the head itself, never the off-grid tuft vertices.
+        float col=side_uv/46.3125;
+        float skin=1.-step(.004,abs(col-round(col)));
+        fringe=skin*smoothstep(177.,297.,side_uv)*(1.-smoothstep(461.,584.,side_uv))
+              *smoothstep(1056.,1150.,atlas.y)*(1.-smoothstep(1490.,1660.,atlas.y));
+        // Fan back from the jaw and down toward the chin.
+        vec3 flow=TANGENT*sign(atlas.x-768.)*.84-BINORMAL*.67;
+        sweep=mix(sweep,flow,fringe);
+        reach=mix(reach,1.63,fringe);
+        coverage=max(coverage,fringe);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -207,6 +224,16 @@ void fragment(){
         seed=mix(seed,mix(.5,noise2(grain*vec2(2.8,.34)),fade),muzzle_mix);
         tuft=mix(tuft,mix(.5,noise2(grain*vec2(.91,.16)),.32+.68*fade),muzzle_mix);
     }
+    if(fringe>0.){
+        float along=abs(p.x-768.);
+        float row=p.y+.62*along;
+        row+=2.2*sin(.058*along+.041*p.y)+.68*sin(.16*along+.21*p.y);
+        row+=.89*sin(.29*along+.164*p.y)+layer*2.61*sin(.094*p.y+.11*along);
+        float fade=1.-smoothstep(.55,2.9,footprint);
+        vec2 grain=vec2(row,along);
+        seed=mix(seed,mix(.5,noise2(grain*vec2(1.12,.084)),fade),fringe);
+        tuft=mix(tuft,noise2(grain*vec2(.23,.035)),fringe);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -256,6 +283,12 @@ void fragment(){
         vec3 hair=pigment*(.49+.16*layer+.65*seed+.17*tuft);
         ALBEDO=mix(ALBEDO,hair,muzzle_mix);
         ALPHA=mix(ALPHA*step(.001,facial),opacity*muzzle_mask(p)*(.52+.29*grazing),muzzle_mix);
+    }
+    if(fringe>0.){
+        float tips=smoothstep(.17,.78,.63*seed+.37*tuft-.16*layer);
+        float alpha=tips*(.095+.88*grazing*grazing);
+        ALPHA=mix(ALPHA,alpha,fringe);
+        ALBEDO=mix(ALBEDO,pigment*(.39+.25*layer+.75*seed+.21*tuft),fringe);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

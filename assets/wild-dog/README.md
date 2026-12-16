@@ -157,6 +157,14 @@ Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
+### Cheek fringe on the coarse mesh
+
+[Compare LOD2 with the fringe off and on](fringe.mp4) or [watch LOD0 through LOD2 together](fringe-levels.mp4). The first 24 frames show Trot and the following 96 show Listen. Use `--coat` in the draft preview. The five Godot coat passes extend farther around the lower cheeks of LOD2 and keep most of the added opacity at grazing angles. This avoids adding triangles to the 4,998-triangle GLB. The other meshes retain their modeled tufts. The lower jaw still looks angular in profile.
+
+Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.gd` from the repository root to check layer selection. Run `python3 assets/wild-dog/check_outline.py` with NumPy and FFmpeg for the measured comparison. [The measurement film](outline.mp4) stacks LOD0, the previous LOD2 and the revised LOD2 from top to bottom. Each band contains rows 292–571 from a 1,440 × 900 orthographic render spanning 445 mm. The camera tracks the head and sweeps about 48° to either side over 24 evenly spaced Listen poses.
+
+The test uses excess green to estimate background coverage and sums the remaining coverage on each half of each row. Mean absolute width differences from LOD0 fell from 5.71 to 2.00 mm in the two frontal views and from 2.54 to 1.64 mm across all 24 views. This measures projected coverage, including the neck where visible. It cannot show whether each individual hair matches.
+
 ### Cheek and chin
 
 [Compare the earlier model on the left with the new coat on the right](fringe.jpg). [Watch Listen at three levels of detail](detail.mp4).

@@ -25,6 +25,10 @@ func run():
             if not shell or not shell.get_shader_parameter("flank_coat") or shell.get_shader_parameter("rest_points")!=roots or shell.render_priority!=step:
                 quit(1)
                 return
+            if shell.get_shader_parameter("cheek_fringe") != (lod==2):
+                push_error("Unexpected cheek fringe for detail %d" % lod)
+                quit(1)
+                return
             if shell.get_shader_parameter("tail_coat") != (lod==2):
                 push_error("Unexpected tail layer for detail %d" % lod)
                 quit(1)

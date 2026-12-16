@@ -35,7 +35,9 @@ static func attach(hide: BaseMaterial3D, dog: bool, mesh: Mesh = null) -> void:
         fur.shader = preload("mantle.gdshader")
         fur.set_shader_parameter("face_coat", dog)
         # Only the low mesh has no modeled guard hairs.
-        if dog:fur.set_shader_parameter("tail_coat",tail_vertices==79)
+        if dog:
+            fur.set_shader_parameter("tail_coat",tail_vertices==79)
+            fur.set_shader_parameter("cheek_fringe",tail_vertices==79)
         if roots:
             fur.set_shader_parameter("rest_points",roots)
             fur.set_shader_parameter("flank_coat",true)
