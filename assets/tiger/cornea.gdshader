@@ -10,7 +10,37 @@ uniform float iris_light : hint_range(0.,1.) = 1.;
 uniform float clearing : hint_range(0.,1.) = 1.;
 uniform float sky_strength : hint_range(0.,1.) = 1.;
 
+uniform sampler2D nasal_color : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D nasal_normal : hint_normal, filter_linear_mipmap, repeat_disable;
+uniform float nasal_gain = 1.;
+
 void fragment() {
+    vec2 chart=UV*atlas_size-vec2(768.,1360.);
+    if(forest && nasal_gain>0. && abs(chart.x)<73. && abs(chart.y)<78.){
+        float x=abs(chart.x);
+        float y=chart.y;
+        // Isolate the pink leather from the black nostril wells and hair.
+        vec2 du=dFdx(UV),dv=dFdy(UV);
+        vec3 color_n=textureGrad(nasal_color,UV,du,dv).rgb;
+        float mask=smoothstep(.025,.115,color_n.r-color_n.g);
+        mask*=1.-smoothstep(55.,65.,x);
+        mask*=smoothstep(-76.,-54.,y)*(1.-smoothstep(24.,32.,y-17.*smoothstep(9.,38.,x)));
+        mask*=mix(smoothstep(2.,7.,x),1.,smoothstep(-20.,5.,y));
+        float spread=length(fwidth(chart));
+        vec2 pores=textureGrad(nasal_normal,UV,du,dv).rg*2.-1.;
+        float detail=1.-smoothstep(.74,3.8,spread);
+        vec3 normal_n=normalize(NORMAL+(.72*detail)*(TANGENT*pores.x+BINORMAL*pores.y));
+        vec3 reflection_n=normalize(mat3(INV_VIEW_MATRIX)*reflect(-normalize(VIEW),normal_n));
+        float rim_n=pow(1.-clamp(dot(normal_n,VIEW),0.,1.),3.);
+        // Use the same two canopy openings as the eyes, with broader lobes.
+        float width_n=.022+.042*(1.-detail);
+        float gap_n=exp((dot(reflection_n,normalize(vec3(.96,.38,-.22)))-1.)/width_n);
+        float upper_n=exp((dot(reflection_n,normalize(vec3(.76,.64,.15)))-1.)/(1.55*width_n));
+        float sky_n=smoothstep(-.18,.65,reflection_n.y);
+        float glint_n=(.29*gap_n+.19*upper_n)*.022/width_n;
+        ALBEDO=mix(vec3(.63,.76,.89),vec3(1.,.97,.89),min(1.,glint_n*4.));
+        ALPHA=nasal_gain*mask*(glint_n+(.045+.13*rim_n)*sky_n);
+    }else{
     vec2 q=(UV*atlas_size-iris)/radius;
     float r=length(q);
     if (r>1.15) discard;
@@ -104,4 +134,5 @@ void fragment() {
     }
     ALPHA=alpha;
     ALBEDO=color/max(alpha,.0001);
+    }
 }

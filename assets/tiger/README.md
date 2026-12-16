@@ -857,3 +857,11 @@ Run `python3 check_lining.py` here with NumPy to check the triangles touched by 
 [Compare the original above and the new shading below](limb-light.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](limb-light-levels.mp4). The camera follows one stride and the transition into LookAround. With `--field-light` the Godot preview estimates how much sky each patch of fur can see past the belly and opposite legs. The approximation uses twelve joint positions and tapered segments. It leaves the GLBs unchanged.
 
 Run `godot --headless --script res://assets/tiger/check_canopy.gd -- --field-light` from the repository root with FAUNA_LOD set to 0, 1 and 2. It checks all twelve positions over 600 poses per level. Run `python3 check_limb_light.py` here with NumPy and FFmpeg for a fixed crossing pose and a soil control across the clip. In frame 8 (zero based), mean gray in the far hind leg patch changed from 187 to 136. On the exposed near leg it changed from 107 to 105. Compression affects individual pixels. The largest shift in average brightness across the soil patch was below 0.1 on a 0–255 scale in the LOD0 clip.
+
+### Reflections on the nose
+
+[Compare the original on the left with the revised nose on the right](nose-light.mp4) or [compare LOD0 through LOD2 from left to right](nose-light-levels.mp4). The camera follows the head during Stalk and arcs around it during LookAround. The tight portraits omit ground shadows outside the frame.
+
+With `--field-light`, the Godot preview uses the nose normal map to break up reflections of two openings in the canopy. The existing pink pigment separates the nose from the nostril wells. At a distance the shader softens and broadens the highlights. The GLBs are unchanged.
+
+Run `python3 check_nose_light.py` with NumPy and FFmpeg. The script checks the nasal chart on all three meshes and compares paired LOD0 frames. Within the muzzle crop, the mean increase for the 200 pixels that brightened most varied from 21 to 36 gray levels during Stalk and 24 to 41 during LookAround. Dark pixels gained less than 0.2 levels on average in every LOD0 frame. A small angular step remains visible on the bridge in extreme profile.

@@ -101,6 +101,8 @@ func setup():
         var reflection := material as Material
         while reflection.next_pass:
             reflection = reflection.next_pass
+        reflection.set_shader_parameter("nasal_color",material.albedo_texture)
+        reflection.set_shader_parameter("nasal_normal",material.normal_texture)
         reflection.render_priority = 7
         reflection.next_pass = canopy
     else:
