@@ -62,6 +62,8 @@ uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
 uniform bool scapular_coat = true;
+uniform bool throat_flow = true;
+varying float bib_flow;
 uniform bool chest_coat = true;
 uniform bool dorsal_filter = true;
 uniform bool crest_filter = true;
@@ -176,6 +178,7 @@ void vertex(){
     paw=0.;
     collar=0.;
     chest=0.;
+    bib_flow=0.;
     if(tiger_ruff && flank_coat){
         root=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
         float hip=smoothstep(-.81,-.56,root.x)*(1.-smoothstep(.53,.69,root.x));
@@ -211,6 +214,12 @@ void vertex(){
             sweep=mix(sweep,vec3(-1.12,-1.15,.08*sign(root.z)),collar);
             reach=mix(reach,1.04,collar);
             coverage=max(coverage,collar);
+        }
+        if(throat_flow){
+            bib_flow=smoothstep(.465,.575,root.x)*(1.-smoothstep(.779,.879,root.x))
+                    *smoothstep(.493,.657,root.y)*(1.-smoothstep(.804,.935,root.y))
+                    *(1.-smoothstep(.085,.173,abs(root.z)));
+            coverage=max(coverage,bib_flow);
         }
         if(chest_coat){
             float neck=smoothstep(.38,.53,root.x)*(1.-smoothstep(.716,.83,root.x))
@@ -294,6 +303,8 @@ void vertex(){
         reach*=1.-.41*ridge;
         sweep*=1.+.42*ridge;
     }
+    sweep=mix(sweep,vec3(-.94,-1.37,.72*root.z),bib_flow);
+    reach=mix(reach,1.13,bib_flow);
     sweep-=NORMAL*dot(sweep,NORMAL);
     if(filament==0.) VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
 }
@@ -701,6 +712,25 @@ void fragment(){
         float m=smoothstep(.0,.78,collar);
         ALBEDO=mix(ALBEDO,base*(.45+.14*layer+.69*fibre+.20*lock),m);
         ALPHA=mix(ALPHA,collar*max(.94*(1.-smoothstep(.2,.45,layer)),neck_fibre*(.74+.22*grazing)),m);
+    }
+    if(bib_flow>.001){
+        // Carry the pale hairs from the lower jaw onto the chest,
+        // fanning out from the midline as the neck broadens.
+        vec3 q=root*1000.;
+        float t=.72*q.y+.69*q.x;
+        float across=q.z*(1.+.00045*(t-980.));
+        float side=q.x-.69*q.y+.25*abs(q.z);
+        float wave=1.6*sin(.05*t+.034*q.z)+.45*sin(.19*t+.14*q.x);
+        float u=mix(across,sign(q.z)*(106.+.49*(side-174.)),smoothstep(80.,160.,abs(q.z)));
+        float clump=noise2(vec2(.245*(u+wave),.033*t));
+        float strand=noise2(vec2(1.29*(u+wave+.89*layer*(clump-.5)),.071*t));
+        strand=mix(strand,.5,smoothstep(.91,3.9,footprint));
+        float edge=abs(q.z)+19.*(clump-.5)+9.*(strand-.5);
+        float cream=1.-smoothstep(80.,146.,edge);
+        vec3 hair=mix(pigment,vec3(.81,.753,.654),.89*cream);
+        float tip=smoothstep(.12+.58*layer,.39+.58*layer,.64*strand+.36*clump);
+        ALBEDO=mix(ALBEDO,hair*(.27+.18*layer+.81*strand+.46*clump),bib_flow);
+        ALPHA=max(ALPHA,bib_flow*max(.91*(1.-smoothstep(.16,.48,layer)),tip*(.71+.19*grazing)));
     }
     if(haunch>0.){
         // Brush out and down from the tail base. Keep the grain anchored

@@ -873,3 +873,11 @@ Run `python3 check_nose_light.py` with NumPy and FFmpeg. The script checks the n
 Run `python3 round_naris.py` and `python3 check_wing_fit.py` from this folder in a checkout with commit `15b4c25` available. The first reproduces the binary changes in memory. The second projects the upper rim from eight angles per side, with half-millimeter scan lines in the head frame. The largest inward step in that interval dropped from 0.98 to 0.01 mm on LOD0 and from 1.55 to 0.34 mm on LOD1. These are mesh measurements. The Godot clips also include the coat layers.
 
 The edited triangles follow the head joint without shape displacements. The Blender profile test above checked six cross-sections per mesh, welded edges, UV area, head intersections and whisker attachment. All recesses measured between 4.45 and 11.58 mm.
+
+### Throat fur in the Godot preview
+
+[Compare the throat during Stalk and LookAround](bib-flow.mp4). Columns show LOD0 through LOD2. The upper row disables `throat_flow` and the lower row enables it. Each animation is sampled over 72 frames at 30 fps for comparison. The [field film](field.mp4) shows normal playback.
+
+Hairs fan out from the midline below the jaw. Their direction comes from the skin in the bind pose so the grain follows the neck turn. This changes the preview shader only. LOD2 still has no individual throat tufts in the GLB.
+
+Run `python3 check_bib.py bib-flow.mp4` in this folder with NumPy and FFmpeg. At frames 72 and 108 the camera faces the chest. The test compares mean absolute grayscale differences three pixels across and along the hairs in a 160 × 60 patch below the jaw. The ratio rose from 1.39 to 2.35 at LOD0, 1.15 to 2.34 at LOD1 and 1.29 to 2.36 at LOD2. This measures directional texture in the film. Individual long tufts remain visible in profile at the two higher settings.
