@@ -778,3 +778,11 @@ Run `python3 check_understory.py` with NumPy and FFmpeg to check the LOD0 compar
 [Compare the original sky stripe on the left with the softer reflection on the right](forest-eye.mp4). The camera follows one eye for 54 Stalk frames and the other for 96 LookAround frames. The cornea now samples gaps in the forest texture in the reflected direction. The sampled area widens with distance, while small highlights from the clearing remain separate. The standalone preview uses a sky gradient with `--field-light`. Wildlife Naturalist uses the forest backdrop. Set `forest_gaps` to false to restore the stripe.
 
 [Inspect six lossless frames during LookAround](forest-blink.png). Each pair of rows shows the old and revised lighting, from LOD0 at the top to LOD2 at the bottom. Run `python3 check_forest_eye.py` with NumPy and FFmpeg. The script checks the moving LOD0 comparison and measures pixel changes on the uncompressed RGB crops at all three levels. The two center columns match exactly while the lid is closed. Both frames before and after those columns show changes. The compressed movie alone has small differences even during closure.
+
+### Fur around the tail base
+
+[Compare the earlier coat on the left with the new pattern on the right](rear-coat.mp4). [Compare LOD0, LOD1 and LOD2 from left to right](rear-coat-levels.mp4). Both recordings show 54 Stalk frames and 96 LookAround frames. The camera sweeps behind the moving tail to show where each bar ends.
+
+With `--coat`, the five existing layers brush hair down and out from the tail base. The shader samples the two flanks at different heights and blends the stripe ends into a warmer center and pale underside. Set `rear_coat` to false for the earlier appearance. The markings are an artistic choice. The embedded textures and geometry are unchanged. The lowest level still shows a pointed underside from behind.
+
+Run `python3 assets/tiger/check_tail_wrap.py` with NumPy and FFmpeg. The haunch mask covers 515, 286 and 149 vertices respectively. It has equal weights on duplicate positions, covers the entire disk under the tail and excludes all triangles touching a tail joint. The script also checks the embedded tail texture borders.

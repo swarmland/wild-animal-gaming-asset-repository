@@ -6,6 +6,8 @@ uniform bool whisker_filter = true;
 varying float filament;
 uniform float length_m;
 uniform bool ring_coat = true;
+uniform bool rear_coat = true;
+varying float haunch;
 varying float ring_fur;
 uniform bool tiger_ruff = false;
 uniform bool face_coat = false;
@@ -200,6 +202,16 @@ void vertex(){
         sweep=mix(sweep,TANGENT*sign(atlas.x-768.)*1.27+BINORMAL*slope,pad);
         reach=mix(reach,.15+.16*smoothstep(65.,215.,abs(atlas.x-768.)),pad);
         coverage=max(coverage,pad);
+    }
+    haunch=0.;
+    // The tail is a separate overlapping surface on its own atlas strip.
+    if(tiger_ruff && rear_coat && flank_coat && root.x<-.53 &&
+       !(atlas.x>=499. && atlas.x<=613. && atlas.y<485.)){
+        haunch=(1.-smoothstep(-.751,-.543,root.x))*(1.-smoothstep(.121,.205,abs(root.z)));
+        haunch*=smoothstep(.435,.594,root.y)*(1.-smoothstep(.941,1.105,root.y));
+        sweep=mix(sweep,vec3(-.42,-1.32,.40*root.z/.16),haunch);
+        reach=mix(reach,.76,haunch);
+        coverage=max(coverage,haunch);
     }
     ring_fur=0.;
     if(tiger_ruff && ring_coat && root.x<-.62 && atlas.x>=499. && atlas.x<=613. && atlas.y<485.){
@@ -557,6 +569,39 @@ void fragment(){
         float m=smoothstep(.0,.78,collar);
         ALBEDO=mix(ALBEDO,base*(.45+.14*layer+.69*fibre+.20*lock),m);
         ALPHA=mix(ALPHA,collar*max(.94*(1.-smoothstep(.2,.45,layer)),neck_fibre*(.74+.22*grazing)),m);
+    }
+    if(haunch>0.){
+        // Brush out and down from the tail base. Keep the grain anchored
+        // in bind coordinates across the thigh, torso and rear cap.
+        float z=root.z*1000.;
+        float y=(root.y-.832)*1000.;
+        float x=(root.x+.806)*1000.;
+        float q=z*(1.+.0011*y)+.23*x+.95*sin(.089*y+.047*z);
+        q+=layer*.86*sin(.18*z+.14*y)+.49*sin(.26*y-.14*z);
+        float fade=1.-smoothstep(.84,3.8,footprint);
+        float hair=mix(.5,noise2(vec2(q*1.36,y*.105)),fade);
+        float bunch=noise2(vec2(q*.29,y*.052));
+        float fibre=.70*hair+.30*bunch;
+        float jitter=4.8*(bunch-.5)+3.7*(hair-.5);
+        // Draw from the existing flanks at different heights. Let the
+        // bars end independently instead of continuing around the cap.
+        float u=abs(z)+jitter;
+        float v=274.+.76*y-.46*u+.29*x+11.*sin(.022*z+.013*y)+jitter;
+        float lateral=113.+.36*u+.08*y+3.8*sin(.046*y)+jitter;
+        vec2 uv=vec2(1792.+sign(z)*lateral,clamp(v,64.,426.))/2048.;
+        vec3 side=textureGrad(coat,uv,dFdx(uv),dFdy(uv)).rgb;
+        float end_shift=.11*y+12.*sin(.032*y+.73*sign(z))+9.*sin(.049*y+.051*z);
+        float middle=1.-smoothstep(11.,76.,u+end_shift*smoothstep(3.,47.,u));
+        vec3 warm=vec3(.46,.239,.123);
+        vec3 pale=vec3(.78,.697,.56);
+        vec3 core=mix(warm,pale,1.-smoothstep(-190.,-42.,y+jitter));
+        vec3 base=mix(side,core,middle);
+        float shade=1.-.36*exp(-.00016*(z*z+1.4*y*y));
+        float edge=smoothstep(.0,.84,haunch);
+        ALBEDO=mix(ALBEDO,base*COLOR.rgb*shade*(.34+.19*layer+.93*hair+.21*bunch),edge);
+        float blur_tip=clamp(.16*footprint,.071,.36);
+        float alpha=smoothstep(.13+.62*layer-blur_tip,.13+.62*layer+blur_tip,fibre);
+        ALPHA=mix(ALPHA,max(.93*(1.-smoothstep(.20,.42,layer)),alpha*(.64+.27*grazing)),edge);
     }
     if(ring_fur>0.){
         // Sample the same circular phase at both edges of the tail atlas.

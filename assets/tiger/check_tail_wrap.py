@@ -31,6 +31,20 @@ def check(data, expected):
     mask = (v[:,0] < -.62) & (st[:,0] >= 499) & (st[:,0] <= 613) & (st[:,1] < 485)
     assert np.array_equal(mask, tail)
     assert np.array_equal(mask, (joint_mask & (weights > 0)).any(1))
+    # Test the separate haunch mask across every split vertex and face.
+    def smooth(a,b,value):
+        t = np.clip((value-a)/(b-a),0.,1.)
+        return t*t*(3.-2.*t)
+    x,y,z = v.T
+    rear = (1.-smooth(-.751,-.543,x))*(1.-smooth(.121,.205,np.abs(z)))
+    rear *= smooth(.435,.594,y)*(1.-smooth(.941,1.105,y))
+    rear[(st[:,0]>=499)&(st[:,0]<=613)&(st[:,1]<485)] = 0.
+    assert not tail[faces[(rear[faces]>0).any(1)]].any()
+    _,first,rev = np.unique(v,axis=0,return_index=True,return_inverse=True)
+    assert np.array_equal(rear, rear[first][rev.reshape(-1)])
+    cap = np.abs(x+.8056)<1.e-5
+    assert cap.any() and (rear[cap]>.99).all()
+    print(expected, "rings,", (rear>0).sum(), "haunch vertices, minimum cap weight", rear[cap].min())
     active = mask & (st[:,1] > 31)
     assert tail[faces[active[faces].any(1)]].all()
     print(expected, "rings,", active.sum(), "fur vertices,", mask.sum(), "tail vertices")
