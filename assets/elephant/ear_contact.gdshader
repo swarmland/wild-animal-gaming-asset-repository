@@ -10,6 +10,7 @@ uniform vec3 bend;
 uniform vec3 upper;
 uniform vec3 middle;
 uniform vec3 lower;
+uniform float luster_gain = 1.;
 uniform float wear_gain = 1.;
 uniform float ivory_gain = 1.;
 uniform vec3 near_ear;
@@ -53,6 +54,21 @@ float occlusion(vec3 p,vec3 n,vec3 a,vec3 b,float ra,float rb){
     float ratio=min(1.,mix(ra,rb,t)/d);
     float facing=smoothstep(-.48,.86,dot(n,ray)/d);
     return ratio*ratio*(.08+.92*facing);
+}
+
+// Project the moving shaft onto the plane normal to the sun. A segment
+// behind the ivory cannot block the direct reflection on that surface.
+float trunk_cover(vec3 p,vec3 a,vec3 b,float ra,float rb){
+    vec3 offset=a-p;
+    vec3 segment=b-a;
+    vec3 axis=segment-to_sun*dot(segment,to_sun);
+    float t=clamp(-dot(offset,axis)/max(.00001,dot(axis,axis)),0.,1.);
+    vec3 ray=offset+t*segment;
+    float depth=dot(ray,to_sun);
+    float radius=mix(ra,rb,t);
+    float spread=.022+.10*max(depth,0.);
+    float distance_to_axis=length(ray-depth*to_sun);
+    return smoothstep(.0,.11,depth)*(1.-smoothstep(radius-spread,radius+spread,distance_to_axis));
 }
 
 void fragment(){
@@ -136,6 +152,8 @@ void fragment(){
     vec2 fiber=vec2(along*1.94,around*7.+.14*sin(along*7.3));
     vec2 worn=vec2(along*4.8,around*2.);
     vec2 fx1=dFdx(fiber),fy1=dFdy(fiber),wx=dFdx(worn),wy=dFdy(worn);
+    vec2 stria=vec2(.62*along,13.*around+.09*sin(along*8.));
+    vec2 sx1=dFdx(stria),sy1=dFdy(stria);
     if(wear_gain>0. && uv.x>260. && uv.x<630. && uv.y>12. && uv.y<116.){
         vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
         float line=textureGrad(cells,fiber,fx1,fy1).r;
@@ -151,6 +169,27 @@ void fragment(){
         vec3 tint=mix(vec3(.89,.816,.69),vec3(.73,.566,.39),.55*base);
         vec3 ivory=tint*(.68+.19*sky+.23*light);
         ivory*=1.+stain*(.31*(line-.30)+.175*(grain-.30));
+        if(luster_gain>0.){
+            float block=trunk_cover(p,bend,upper,.213,.169);
+            block=max(block,trunk_cover(p,upper,middle,.169,.141));
+            block=max(block,trunk_cover(p,middle,lower,.141,.124));
+            vec3 eye=normalize(mat3(INV_VIEW_MATRIX)*VIEW);
+            vec3 reflected=reflect(-eye,n);
+            float gloss=smoothstep(.04,.83,along);
+            // Fine lines run down the tusk and wrap exactly at the UV cut.
+            float streak=textureGrad(cells,stria,sx1,sy1).r;
+            float gleam=pow(max(.0,dot(reflected,to_sun)),mix(9.,34.,gloss));
+            float sky_glow=smoothstep(.12,.92,reflected.y);
+            float rim=pow(1.-clamp(dot(eye,n),0.,1.),3.);
+            float sunlit=smoothstep(.0,.45,dot(n,to_sun))*(1.-block);
+            float clear=(1.-shade)*smoothstep(.0,.24,along);
+            float warmth=.34*(streak-.30)+.14*(rough-.30);
+            vec3 patina=ivory*(.93+.10*sky+warmth*(1.-.62*gloss));
+            patina*=1.-.28*block*light;
+            patina+=vec3(1.,.87,.65)*gleam*sunlit*(.18+.26*gloss);
+            patina+=vec3(.66,.81,1.)*sky_glow*(.12+.22*rim);
+            ivory=mix(ivory,patina,clear*luster_gain);
+        }
         float wrinkle=.18*(rough-.30)+.33*(grain-.30);
         vec3 hide=vec3(.395,.301,.231)*(.78+.38*light+wrinkle);
         float amount=mix(.52,.48+.22*(1.-sky),tooth)*wear_gain;
