@@ -35,8 +35,6 @@ func setup():
         return
     material.vertex_color_use_as_albedo = true
     material.vertex_color_is_srgb = false
-    if "--coat" in OS.get_cmdline_user_args():
-        preload("res://assets/wild-dog/mantle.gd").attach(material, true, hide.mesh)
     player = animal.find_children("*", "AnimationPlayer")[0]
     player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
     contact = preload("res://assets/wild-dog/sole_contact.gd").new(animal, SPECIES)
@@ -70,6 +68,19 @@ func setup():
         world.ambient_light_energy = .34
         world.ambient_light_color = Color("e2eaff")
         root.add_child(daylight)
+        var plains := GradientTexture2D.new()
+        plains.gradient = Gradient.new()
+        plains.gradient.colors = PackedColorArray([Color("a5c8e2"), Color("f4c389"), Color("715237"), Color("aa784b")])
+        plains.gradient.offsets = PackedFloat32Array([0., .38, .45, 1.])
+        plains.fill_to = Vector2.DOWN
+        var sheen := ShaderMaterial.new()
+        sheen.shader = preload("res://assets/wild-dog/cornea.gdshader")
+        sheen.set_shader_parameter("atlas_size", Vector2(2048, 2048))
+        sheen.set_shader_parameter("iris", Vector2(110, 73))
+        sheen.set_shader_parameter("radius", 53.)
+        sheen.set_shader_parameter("habitat", plains)
+        sheen.set_shader_parameter("plains_sun", daylight.sun.global_basis.z)
+        material.next_pass = sheen
     else:
         var bounce := DirectionalLight3D.new()
         bounce.rotation_degrees = Vector3(65, 38, 0)
@@ -82,6 +93,8 @@ func setup():
             light.rotation_degrees = Vector3(-37, angle, 0)
             light.light_energy = 1.36 if angle == 35 else 0.64
             root.add_child(light)
+    if "--coat" in OS.get_cmdline_user_args():
+        preload("res://assets/wild-dog/mantle.gd").attach(material, true, hide.mesh)
     if "--check-blink" in OS.get_cmdline_user_args():
         checking = true
         await check_blink(animal)

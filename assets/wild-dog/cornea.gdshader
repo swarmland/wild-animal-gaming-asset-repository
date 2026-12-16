@@ -5,6 +5,10 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform vec3 plains_sun = vec3(0.);
+uniform float plains_strength : hint_range(0.,1.) = 1.;
+uniform float iris_light : hint_range(0.,1.) = 1.;
+uniform float clearing : hint_range(0.,1.) = 1.;
 uniform float sky_strength : hint_range(0.,1.) = 1.;
 
 void fragment() {
@@ -44,8 +48,68 @@ void fragment() {
 
     float opacity=edge*(.018+window*(forest?.26:.197)+.22*grazing);
     float shine=sky_strength*edge*sky_light;
+    // A break between branches just above the forest horizon. Integrate
+    // small highlights over the reflected pixel footprint as the camera recedes.
+    vec3 tint=mix(vec3(.72,.85,1.),vec3(1.,.98,.91),core);
+    if (forest) {
+        vec3 axis=normalize(vec3(.96,.38,-.22));
+        vec3 across=normalize(cross(axis,vec3(0.,1.,0.)));
+        vec2 st=vec2(dot(ray,across),dot(ray,cross(across,axis)));
+        vec2 footprint=fwidth(st);
+        vec2 size=vec2(.148,.088);
+        vec2 spread=sqrt(size*size+footprint*footprint/6.);
+        vec2 uv=st/spread;
+        float disc=exp(-dot(uv,uv))*size.x*size.y/(spread.x*spread.y);
+        vec2 offset=(st-vec2(.214,.096))/(spread*.50);
+        disc+=.54*exp(-dot(offset,offset))*size.x*size.y/(spread.x*spread.y);
+        float glow=exp(-dot(st,st)*18.);
+        float glint=sky_strength*clearing*edge*smoothstep(.72,.94,dot(ray,axis))
+                    *min(.93,1.15*disc+.15*glow);
+        tint=mix(tint,vec3(1.,.995,.956),glint);
+        shine+=glint*(1.-shine);
+    }
     // Composite in one pass so the highlight does not add another mesh draw.
     float base=opacity*mix(1.,falloff,sky_strength)*(1.-shine);
-    ALPHA=base+shine;
-    ALBEDO=(light*base+mix(vec3(.72,.85,1.),vec3(1.,.98,.91),core)*shine)/max(base+shine,.0001);
+    vec3 color=light*base+tint*shine;
+    float alpha=base+shine;
+    if (forest) {
+        // An uneven strip of skylight between the trees. Its reflection
+        // crosses the pupil as the eye turns under a stationary canopy.
+        float h=ray.y-.42+.055*ray.x-.04*ray.z;
+        float softness=max(.065,.5*fwidth(h));
+        float strip=1.-smoothstep(.035,.035+softness,abs(h));
+        float clouds=smoothstep(.07,.54,luminance);
+        float cover=.46+.54*clouds;
+        float reflection=(strip*.22+.135*exp(-h*h*16.))*cover;
+        // Approximate light returning through the lower iris. Keep the
+        // center clear so only the reflected sky reaches the dark pupil.
+        float annulus=smoothstep(.39,.49,r)*(1.-smoothstep(.68,.94,r));
+        float bounce=annulus*smoothstep(-.23,.58,q.y)*.36;
+        float transmission=iris_light*edge*(1.-alpha);
+        color+=transmission*(vec3(.91,.59,.18)*bounce+cool*reflection);
+        alpha+=transmission*(bounce+reflection);
+    }
+    if (dot(plains_sun,plains_sun)>.5) {
+        // Reflected sun direction and a warm strip just above the horizon.
+        // Widen a subpixel sun disc while conserving its integrated light.
+        vec3 delta=ray-normalize(plains_sun);
+        float variance=.0011;
+        vec3 dx=dFdx(ray), dy=dFdy(ray);
+        float area=variance+(dot(dx,dx)+dot(dy,dy))/12.;
+        float distance2=dot(delta,delta);
+        float sun_disc=exp(-distance2/area)*variance/area;
+        float flare=exp(-distance2*19.);
+        float band=exp(-pow(abs(ray.y-.17)/.105,2.));
+        float gold=.13*band*(.45+.55*canopy);
+        float sun=min(1.,1.35*sun_disc+.105*flare);
+        float amount=edge*plains_strength*sky_strength;
+        float haze=amount*(1.-alpha)*gold;
+        color+=haze*vec3(1.,.72,.44);
+        alpha+=haze;
+        // Let the small direct highlight cover the broader sky reflection.
+        color=mix(color,vec3(1.,.987,.93),amount*sun);
+        alpha=mix(alpha,1.,amount*sun);
+    }
+    ALPHA=alpha;
+    ALBEDO=color/max(alpha,.0001);
 }

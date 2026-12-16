@@ -258,7 +258,7 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.546 and 0.539 in 95b8678 to 0.841 and 0.813 here. The new medians are 0.911 and 0.880. The recordings also differ in lighting and model revisions.
+The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.546 and 0.539 in 95b8678 to 0.844 and 0.808 here. The new medians are 0.912 and 0.884. The recordings also differ in lighting and model revisions.
 
 Run `python3 assets/wild-dog/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
@@ -300,6 +300,16 @@ At LOD1 the tail shot averaged 24 and 39 nearly white pixels in Trot and Listen 
 
 ## Optional eye reflections in Godot
 
+[Compare the previous field reflection on the left with the sun and horizon on the right](plains.mp4). [Watch all three detail levels](plains-levels.mp4). The camera tracks one eye during Trot for 24 frames and the other during Listen for 96 frames at 30 fps.
+
+The standalone preview now connects the reflection shader when you use `--field-light`. Its gradient stands in for the sky and grassland. Wildlife Naturalist uses the plains image. Both take the light direction from the field sun at setup and soften the small highlight as the projected eye shrinks. The warm horizon band is an approximation. Setting `plains_strength` to zero restores the previous field reflection. The GLBs are unchanged.
+
+From the repository root, run `FAUNA_LOD=0 godot --headless --path . --script res://assets/wild-dog/check_plains.gd -- --field-light --coat`. Repeat with either flag or both omitted at LOD0, 1 and 2. This checks that the five coat layers preserve the eye shader when both are enabled, and that the shader has the configured light direction.
+
+Run `python3 assets/wild-dog/check_plains.py` with NumPy and FFmpeg. In the comparison movie a median of 333 pixels per frame during Trot and 356.5 during Listen brightened by more than 12 gray levels. No pixels exceeded that threshold on frames 101 and 102 (zero-based). The script optionally accepts the 240-frame full-size comparisons as arguments. In a 544 × 288 crop the largest absolute differences during closure were 11, 11 and 12 gray levels for LOD0 through LOD2. Compression affects the pixel values.
+
+### Earlier sky reflection
+
 [Compare the earlier sky reflection on the left with the revised one on the right](sky.mp4). Both views follow the same eye through a blink for 72 frames at 30 fps. The camera moves around the head. The brighter patch of sky stays fixed in world space and the reflected horizon fades into the pupil. The habitat image controls how much sky shows through. This approximates distant light and cannot reflect moving objects.
 
 The optional shader defaults to `sky_strength = 1.0`. Set it to zero to reproduce the earlier reflection. The GLB is unchanged. For the visibility check, compare matching 1440 × 900 Godot frames with the two settings at three angles per eye and three detail levels. Count pixels where any RGB channel differs by more than 8 on a 0–255 scale. The test checks fully open and closed poses. It does not measure every intermediate lid position.
@@ -309,7 +319,7 @@ The optional shader defaults to `sky_strength = 1.0`. Set it to zero to reproduc
 The GLBs and the default preview work independently of this effect. To try it in a Godot scene, pass a mipmapped landscape texture with sky in its upper half and a material instance unique to this animal. This uses the material’s next pass and adds a transparent draw of the mesh. Disable it for distant shots if fill rate is a concern.
 
 ```gdscript
-func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
+func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D, sun: DirectionalLight3D):
     var sheen := ShaderMaterial.new()
     sheen.shader = preload("res://assets/wild-dog/cornea.gdshader")
     sheen.set_shader_parameter("habitat", landscape)
@@ -317,6 +327,7 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
     sheen.set_shader_parameter("iris", Vector2(110, 73))
     sheen.set_shader_parameter("radius", 53.0)
     sheen.set_shader_parameter("forest", false)
+    sheen.set_shader_parameter("plains_sun", sun.global_basis.z)
     material.next_pass = sheen
 ```
 
