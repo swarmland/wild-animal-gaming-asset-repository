@@ -8,6 +8,12 @@ func verify():
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.keep_aspect = Camera3D.KEEP_WIDTH
     camera.size = 2.4
+    var perspective := "--perspective" in OS.get_cmdline_user_args()
+    var distance_to_subject := 3.0
+    if perspective:
+        distance_to_subject = 2.4 * 2.55
+        camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+        camera.fov = rad_to_deg(2.0 * atan(0.5 / 2.55))
     root.add_child(camera)
     for lod in 3:
         var state := GLTFState.new()
@@ -37,7 +43,7 @@ func verify():
                 var t := i/96.
                 player.seek(player.current_animation_length*t,true)
                 rig.force_update_all_bone_transforms()
-                camera.look_at_from_position(Vector3(sin(t*TAU),.16,cos(t*TAU))*3.,Vector3.ZERO)
+                camera.look_at_from_position(Vector3(sin(t*TAU),.16,cos(t*TAU)).normalized()*distance_to_subject,Vector3.ZERO)
                 shade.project(rig,camera)
                 for bone in shade.anchors:
                     var pose := rig.global_transform*rig.get_bone_global_pose(bone)

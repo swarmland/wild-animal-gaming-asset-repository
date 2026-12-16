@@ -66,6 +66,9 @@ func setup():
     if "--field-light" in OS.get_cmdline_user_args():
         var daylight := preload("res://assets/wild-dog/field_light.gd").new()
         daylight.configure(SPECIES, WIDTH)
+        if "--perspective" in OS.get_cmdline_user_args():
+            for lamp in [daylight.sun, daylight.sky]:
+                lamp.directional_shadow_max_distance = WIDTH * 3.5
         world.ambient_light_energy = .34
         world.ambient_light_color = Color("e2eaff")
         root.add_child(daylight)
@@ -127,7 +130,13 @@ func show_pose(seconds: float, delta := 0.0):
     else:
         contact.resolve()
     var angle := TAU * seconds / 8.0
-    camera.position = CENTER + Vector3(sin(angle), 0.16, cos(angle)) * WIDTH
+    var view := Vector3(sin(angle), 0.16, cos(angle)).normalized()
+    var distance_to_subject := WIDTH
+    if "--perspective" in OS.get_cmdline_user_args():
+        camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+        distance_to_subject = WIDTH * 2.55
+        camera.fov = rad_to_deg(2.0 * atan(0.5 / 2.55))
+    camera.position = CENTER + view * distance_to_subject
     camera.look_at_from_position(camera.position, CENTER)
     if depth_layer:
         preload("res://assets/wild-dog/leg_depth.gd").follow(depth_layer,contact.rig)

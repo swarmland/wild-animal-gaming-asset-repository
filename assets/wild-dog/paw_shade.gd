@@ -1,6 +1,6 @@
 extends Node2D
 
-# Flat ground and an orthographic camera. Track the five rigid contact patches
+# Flat ground and a level roll angle. Track the five rigid contact patches
 # on each paw using the center texels on the wild dog's pad atlas.
 var anchors := {}
 var stamps := []
@@ -62,16 +62,11 @@ func bind(source: MeshInstance3D, rig: Skeleton3D):
 
 func project(rig: Skeleton3D, camera: Camera3D):
     stamps.clear()
-    var o := camera.unproject_position(Vector3.ZERO)
-    var x := camera.unproject_position(Vector3.RIGHT)-o
-    var z := camera.unproject_position(Vector3.BACK)-o
     for bone in anchors:
         var pose := rig.global_transform*rig.get_bone_global_pose(bone)
         var points: PackedVector3Array = pose*anchors[bone]
         var heading := (points[2]+points[3])*.5-points[0]
         var forward := Vector2(heading.x,heading.z).normalized()
-        var along := x*forward.x+z*forward.y
-        var across := z*forward.x-x*forward.y
         for k in 6:
             var p := points[k] if k<5 else points[0].lerp((points[2]+points[3])*.5,.32)
             var lift := maxf(0.,p.y)
@@ -83,7 +78,10 @@ func project(rig: Skeleton3D, camera: Camera3D):
             var density := (.55 if k==0 else .59)*exp(-lift/.013)
             if halo: density=.48*exp(-lift/.049)
             if density<.003:continue
-            var center := o+x*p.x+z*p.z
+            var plane := ground_basis(camera,p)
+            var center := plane.origin
+            var along := plane.basis_xform(forward)
+            var across := plane.basis_xform(Vector2(-forward.y,forward.x))
             var basis := Transform2D(along*size.x,across*size.y,center)
             stamps.append([basis,density])
     queue_redraw()
@@ -93,3 +91,10 @@ func _draw():
         draw_set_transform_matrix(stamp[0])
         draw_texture_rect(radial,Rect2(-1,-1,2,2),false,Color(.048,.032,.022,stamp[1]))
     draw_set_transform_matrix(Transform2D.IDENTITY)
+
+# Local screen derivatives of the floor projection, centered on this pad.
+func ground_basis(camera: Camera3D, point: Vector3) -> Transform2D:
+    var at := Vector3(point.x,0.,point.z)
+    var x := camera.unproject_position(at+Vector3.RIGHT*.025)-camera.unproject_position(at-Vector3.RIGHT*.025)
+    var z := camera.unproject_position(at+Vector3.BACK*.025)-camera.unproject_position(at-Vector3.BACK*.025)
+    return Transform2D(x*20.,z*20.,camera.unproject_position(at))

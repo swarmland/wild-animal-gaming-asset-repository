@@ -20,7 +20,11 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 [Compare the previous lighting on the left and revised daylight on the right](daylight.mp4). The field camera follows the same animation on both sides. The new lighting uses a warm sun and a cooler directional light that casts a soft shadow under the torso. The field scene also projects diffuse shade between the shoulder and hip joints onto the ground. This approximation assumes a flat surface.
 
-To reproduce the lighting in the standalone preview, append `-- --field-light` to the command above. The turntable uses `--field-light --coat --paw-shade`. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+To reproduce the turntable, append `-- --field-light --coat --paw-shade --perspective` to the command above. The camera uses a horizontal field of view of about 22° and a distance of 2.55 frame widths. Omit `--perspective` for the original orthographic framing. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+
+[Compare Trot and Listen at LOD0, LOD1 and LOD2](lens-levels.mp4) from left to right at 30 fps. The field scene uses perspective and narrows the field of view during the portrait. The background remains a panorama. Foot shadows use a local approximation to the ground projection at each contact.
+
+Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd -- --perspective` to check the preview at all three levels. The peak sampled error was below 0.001 px at active pad centers at the project viewport size. The field renderer separately checked 144 planted contacts against its projected shadow mask with zero misses. The median correlation of foreground ground detail across 31 frame pairs was 0.934 in the full showcase.
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
@@ -153,7 +157,7 @@ Run the stance test above to check ear rotation, onset and loop closure. The sep
 
 [Compare the original oval on the left with individual pad shadows on the right](contacts.mp4). [Watch all three levels of detail](contacts-levels.mp4). Trot follows a front paw for 0.8 seconds, then the camera turns around the planted paws during Listen for 3.2 seconds.
 
-The optional `--paw-shade` preview draws a soft patch under each paw and a tighter shadow under each of its five pads. The shadows rotate in the ground plane, widen and fade with lift. LOD2 toe centers come from the average of the five rim vertices. This approximation assumes an orthographic camera, flat ground at Y=0 and the supplied UV layout. It does not model bumps, grass or nearby objects.
+The optional `--paw-shade` preview draws a soft patch under each paw and a tighter shadow under each of its five pads. The shadows rotate in the ground plane, widen and fade with lift. LOD2 toe centers come from the average of the five rim vertices. This approximation assumes flat ground at Y=0 and the supplied UV layout. It does not model bumps, grass or nearby objects.
 
 Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd` from the repository root. The test orbits the camera for 96 poses per behavior per level. All 9,108 pad samples below 15 mm had a shadow center within 0.001 pixels of the projected ground point. This checks placement before rasterization. The separate directional shadow in the field film uses the skinned silhouette.
 
