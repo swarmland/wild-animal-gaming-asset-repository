@@ -883,3 +883,11 @@ The upper tufts now lie closer to the shaft. Only the positions of 792 hair tips
 Run `python3 brush_rake.py` in this directory with NumPy and cd36329 in Git history to reproduce the meshes in memory and check triangle orientation. The sample_tail.gd and check_tail.py procedure above confirmed that all 1,550 LOD0 and 590 LOD1 tufts intersect the shaft in all 120 sampled poses per level.
 
 Run `python3 check_flag_light.py` with FFmpeg and NumPy on the LOD0 comparison. It counts pixels brighter than 175 gray levels and more than 24 levels above both vertical neighbors in the upper crop. The mean per frame fell from 792 to 431 in Trot and from 583 to 341 in Listen. This measures isolated highlights in the crop, which also includes background and body pixels.
+
+### Crown and nape
+
+[Compare the previous coat on the left with the new coat on the right](nape.mp4). The camera looks down between the ears during Trot, then follows the head around both sides during Listen. [Compare the revised coat at LOD0, LOD1 and LOD2 from left to right](nape-levels.mp4).
+
+The Godot coat shader uses resting positions to fan short hairs from the crown down the neck. The inner layers share a tan base across the triangles that close the top of the head. This hides the radial streaks visible from above. The head and neck still meet along a visible line at close range. The change requires `--coat` and leaves the GLBs unchanged.
+
+Run `python3 check_nape.py` here with NumPy and FFmpeg. The test checks both sides of the texture seams and all 411, 251 and 123 crown vertices at the three levels. No ear joints influence the affected triangles. The film check compares horizontal brightness differences three pixels apart in a fixed central crop across 24 Trot and 96 Listen frames.

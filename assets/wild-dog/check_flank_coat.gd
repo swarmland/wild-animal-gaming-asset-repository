@@ -25,6 +25,9 @@ func run():
             if not shell or not shell.get_shader_parameter("flank_coat") or shell.get_shader_parameter("rest_points")!=roots or shell.render_priority!=step:
                 quit(1)
                 return
+            if shell.shader.get_shader_uniform_list().filter(func(u): return u.name=="nape_coat").size()!=1:
+                quit(1)
+                return
             if shell.get_shader_parameter("chin_coat") != (lod==2):
                 push_error("Unexpected chin layer for detail %d" % lod)
                 quit(1)

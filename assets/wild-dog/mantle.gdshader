@@ -6,6 +6,8 @@ uniform bool whisker_filter = true;
 varying float filament;
 uniform float length_m;
 uniform bool short_mantle = true;
+uniform bool nape_coat = true;
+varying float nape_fur;
 uniform bool filter_back = true;
 uniform bool face_coat = false;
 uniform bool ear_coat = true;
@@ -229,6 +231,25 @@ void vertex(){
         filament=smoothstep(.0,.48,grow)*(.52-.34*t)*(1.-smoothstep(.001,.0026,pixel));
         coverage=max(coverage,step(.001,filament));
     }
+    nape_fur=0.;
+    if(face_coat && flank_coat && nape_coat && atlas.y>1100.){
+        // Only the head grid and upper neck. The off-grid cheek locks
+        // have their own geometry and the ear cups use a separate chart.
+        vec2 col=abs(atlas.x-768.)*vec2(104.,64.)/1482.;
+        vec2 error=abs(col-round(col));
+        float skin=atlas.x>=1542. ? 1. : 1.-step(.00005,min(error.x,error.y));
+        nape_fur=skin*smoothstep(.42,.511,root.x)*(1.-smoothstep(.59,.667,root.x))
+                 *smoothstep(.743,.802,root.y)*(1.-smoothstep(.063,.113,abs(root.z)));
+        // Vertices closing the crown have separate UVs for each fan
+        // triangle. Include the whole cap to avoid radial streaks.
+        float crown=smoothstep(.51,.56,root.x)*smoothstep(.920,.947,root.y)*(1.-smoothstep(.655,.690,root.x))
+                    *(1.-smoothstep(.048,.091,abs(root.z)));
+        nape_fur=max(nape_fur,crown);
+        vec3 flow=vec3(-.98,-1.12,root.z*3.2);
+        sweep=mix(sweep,flow,nape_fur);
+        reach=mix(reach,.276,nape_fur);
+        coverage=max(coverage,nape_fur);
+    }
     if(face_coat && short_mantle && atlas.x>=1542.){
         // Reduce the gap between layers at the spine. Keep the lateral
         // markings and the longer hair over the tail at their full length.
@@ -377,6 +398,19 @@ void fragment(){
         seed=mix(seed,mix(.5,hair,fade),ankle);
         tuft=mix(tuft,mix(.5,clump_value,.4+.6*fade),ankle);
     }
+    if(nape_fur>0.){
+        // Fan out from the midline and continue down the nape across
+        // both head UV borders. Use millimeters in the resting pose.
+        vec3 q=root*1000.;
+        float t=q.y+.7*q.x-1240.;
+        float arc=q.z*(1.+.0018*t)+1.24*sin(.074*t+.086*q.z);
+        arc+=.51*sin(.21*t-.17*q.z)+.26*sin(.36*t+.35*q.z+layer);
+        float fine=noise2(vec2(arc*1.63,t*.18));
+        float clump=noise2(vec2(arc*.39,t*.061));
+        float fade=1.-smoothstep(.46,1.83,footprint);
+        seed=mix(seed,mix(.5,fine,fade),nape_fur);
+        tuft=mix(tuft,mix(.5,clump,.42+.58*fade),nape_fur);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -386,6 +420,7 @@ void fragment(){
     if(brush>0.) blur=clamp(.12*footprint,.06,.34);
     if(muzzle>0.) blur=mix(blur,clamp(.23*footprint,.083,.42),muzzle_mix);
     if(ankle>0.) blur=mix(blur,clamp(.21*footprint,.075,.43),ankle);
+    if(nape_fur>0.) blur=mix(blur,clamp(.18*footprint,.07,.45),nape_fur);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -501,6 +536,15 @@ void fragment(){
         float visible=smoothstep(.04+.69*layer,.22+.69*layer,fiber);
         ALBEDO=mix(ALBEDO,hair,amount);
         ALPHA=max(ALPHA,visible*amount*(.68+.23*grazing));
+    }
+    if(nape_fur>0.){
+        float shade=smoothstep(.023,.077,abs(root.z))*smoothstep(.805,.893,root.y);
+        float apex=smoothstep(.925,.949,root.y)*(1.-smoothstep(.048,.084,abs(root.z)));
+        vec3 color=mix(pigment,vec3(.708,.585,.408)*COLOR.rgb,apex);
+        vec3 fur=color*(.631+.094*layer+.315*seed+.194*tuft)*(1.-.25*shade);
+        ALBEDO=mix(ALBEDO,fur,nape_fur);
+        ALPHA=max(ALPHA,opacity*nape_fur*(.59+.16*grazing)*(1.-.64*layer*grazing));
+        ALPHA=max(ALPHA,apex*nape_fur*(1.-smoothstep(.19,.52,layer))*.91);
     }
     if(filament>0.){
         ALBEDO=vec3(.039,.028,.022);
