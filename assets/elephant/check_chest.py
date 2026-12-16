@@ -155,7 +155,7 @@ for lod in range(3):
     filename=Path(sys.argv[sys.argv.index('--')+1])/(path.stem+'.chestposes')
     with filename.open('rb') as file:
         assert file.readline().strip().decode()==hashlib.sha256(current).hexdigest()
-        samples=np.fromfile(file,'<f4').reshape(576,len(targets)+12*len(names))
+        samples=np.fromfile(file,'<f4').reshape(576,len(targets)+12*39)
     assert np.isfinite(samples).all()
     for st in (base,pix[faces[sleeve]]):
         ratios=[]

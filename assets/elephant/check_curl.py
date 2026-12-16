@@ -21,7 +21,19 @@ for lod in range(3):
     # The later cheek and flank changes are tested by check_cheeks.py.
     # Keep comparing the actual Walk buffers with the live export.
     doc,c=prior('6d0f0a7')
-    current,latest=unpack(path.read_bytes())
+    from flex_tip import before_bend
+    current,latest=unpack(before_bend(path,path.read_bytes()))
+    expanded,buffers=unpack(path.read_bytes())
+    for anim in expanded['animations']:
+        count=193 if anim['name']=='Walk' else 385
+        for ch in anim['channels'][-2:]:
+            sampler=anim['samplers'][ch['sampler']]
+            q=np.frombuffer(buffers[expanded['accessors'][sampler['output']]['bufferView']],'<f4').reshape(-1,4)
+            assert len(q)==count and np.array_equal(q[0],q[-1])
+            assert np.allclose(np.linalg.norm(q,axis=1),1.,atol=1e-6)
+            assert np.linalg.norm(q[1]+q[-2]-2*q[0])<.001
+            assert np.max(np.linalg.norm(np.diff(q,axis=0),axis=1))<.005
+    print(path.name,'two additional rotations per clip, closed unit keys')
     assert doc['animations']==current['animations']
     for animation in doc['animations']:
         for sampler in animation['samplers']:
@@ -61,4 +73,4 @@ for lod in range(3):
         assert np.max(np.linalg.norm(np.diff(q,axis=0),axis=1))<.005
         assert np.linalg.norm(q[1]+q[-2]-2*q[0])<.001
     assert {i for i in range(len(c)) if c[i]!=b[i]}==changed
-    print(path.name,'only six Walk rotations changed, 193 unit keys each, closed loops')
+    print(path.name,'earlier edit changed six Walk rotations, 193 unit keys each, closed loops')

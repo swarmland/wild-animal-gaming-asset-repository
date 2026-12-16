@@ -82,13 +82,15 @@ Both ears now taper toward rounded rims. At revision f37bbd0, nonadjacent triang
 
 The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear crossed the torso in 9 of 120 EarFan samples at LOD0. The revised meshes passed 3,456 checks at 120 Hz across Walk and EarFan, both ears and all three LODs. No sampled ear crossed the torso or itself. Both retained contact with the skull. The test excludes blends between clips.
 
-### Walking trunk motion
+### Trunk tip motion
 
-[Compare the previous Walk on the left with the revised swing on the right](curl.mp4). [Watch Walk and EarFan at all three levels](curl-levels.mp4). Six lower joints flex in sequence. In Walk the lower quarter of the shaft swings from about 20° forward to 25° back relative to vertical in side view. The tip sweeps 309 mm laterally relative to the upper shaft. The timing and range are artistic estimates.
+[Compare c9f005c on the left with the current tip on the right](flex.mp4). Watch both loops at LOD0, LOD1 and LOD2 from the [side](flex-levels.mp4) and [front](flex-front.mp4).
 
-The free shaft cleared the connected legs, torso and tusks in 1,728 loop samples and 3,072 transition samples. Minimum sampled height above the floor was 171 mm rounded to the nearest millimeter. During Walk the tip can overlap a foot in side view. The nearest sampled lower-trunk vertex to a front foot triangle was 97.8 mm away at LOD0, 99.3 mm at LOD1 and 99.4 mm at LOD2. This separate test includes nail shells and all shape keys. Vertex distances do not establish continuous clearance between frames.
+The 39-joint rig adds trunk12 and trunk13 below trunk11. Blended skin weights let the lower trunk bend while both nostrils stay together on the terminal joint. The mesh triangle counts are unchanged. During Walk the angle between the last two sampled shaft segments in profile varies by 6.42° across the cycle, up from 0.05°. The tip sweeps about 310 mm laterally relative to the upper shaft. During EarFan the terminal joint reaches peak local flexion 0.275 s after the base, anticipating the swing of trunk11. These timings are artistic estimates.
 
-Run the ear clearance commands below first. Then run these from the repository root with the same pose directory and commits 545ec76 and afb0ae9 available. The switches test samples 32 frames at 24 fps from 16 starting phases in each direction per detail level. It checks the free shaft against the torso, legs and tusks during the blend. The nail shell check covers Walk.
+The free shaft cleared the connected legs, torso and tusks in 1,728 loop samples and 3,072 transition samples. Minimum sampled height above the floor was about 176 mm. During Walk the tip can overlap a foot in side view. The nearest sampled lower-trunk vertex to a front foot triangle was 95.0 mm away at LOD0, 96.7 mm at LOD1 and 96.9 mm at LOD2. This separate test includes nail shells and all shape keys. Vertex distances do not establish continuous clearance between frames.
+
+Run the ear clearance commands below first. Then run these from the repository root with the same pose directory and commits 545ec76, afb0ae9, 6d0f0a7 and c9f005c available. The switches test samples 32 frames at 24 fps from 16 starting phases in each direction per detail level. It checks the free shaft against the torso, legs and tusks during the blend. The nail shell check covers Walk.
 
 ```sh
 python3 assets/elephant/check_curl.py
@@ -228,7 +230,7 @@ The ivory now has a continuous cylindrical texture with a cut on the inner face.
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.527 and 0.597 in 28f9000 to 0.827 and 0.817 here. The new medians are 0.900 and 0.884. The recordings also differ in lighting and model revisions.
+The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.527 and 0.597 in 28f9000 to 0.845 and 0.835 here. The new medians are 0.911 and 0.900. The recordings also differ in lighting and model revisions.
 
 Run `python3 assets/elephant/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
@@ -238,12 +240,12 @@ A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a med
 
 [Watch the front and side views together](reach.mp4) or [compare the old and new poses](reach.jpg). Each pair of columns shows 7707ae5 followed by the revised motion. The fixed cameras show in-place clips with a cut after 48 frames of Walk, followed by 96 frames of EarFan. Use [the field scene](field.mp4) for moving ground.
 
-[Compare the frontal sweep](sweep-levels.mp4) and [side view](reach-levels.mp4) at LOD0, LOD1 and LOD2 from left to right. The 12 joints bend in sequence. The tip also moves laterally during Walk. The timing and range are artistic choices.
+[Compare the frontal sweep](sweep-levels.mp4) and [side view](reach-levels.mp4) at LOD0, LOD1 and LOD2 from left to right. These earlier clips show the original 12 trunk joints bending in sequence. The tip also moves laterally during Walk. The timing and range are artistic choices.
 
 | Measure | Earlier motion | Revised motion |
 | --- | ---: | ---: |
 | Walk tip travel across the body relative to the upper shaft | 1.7 cm | 32.1 cm |
-| EarFan delay between peak local flexion at the base and tip | 0.00 s | 0.60 s |
+| Earlier EarFan delay between peak local flexion at trunk0 and trunk11 | 0.00 s | 0.60 s |
 | Peak shaft extension at LOD0 | 1.37% | 1.20% |
 | Peak shaft extension at LOD1 | 0.92% | 0.83% |
 | Peak shaft extension at LOD2 | 0.71% | 0.65% |

@@ -93,7 +93,7 @@ def check(path, directory):
 
     # The shaft rings precede the duplicated UV seams and nasal passages.
     lod = int(path.stem[-1])
-    first = np.flatnonzero(read(attrs["JOINTS_0"], 4)[:, 0] == names.index("trunk11"))[0]
+    first = np.flatnonzero(read(attrs["JOINTS_0"], 4)[:, 0] == names.index("trunk13"))[0]
     width = [40, 28, 20][lod]
     count = 8 * [9, 5, 2][lod] + 1
     rings = ids.reshape(-1)[first:first + count * width].reshape(count, width)
@@ -105,6 +105,7 @@ def check(path, directory):
     sweep = []
     floor = float("inf")
     walk_angles = []
+    local_bend = []
     # None of these shells uses the separate eyelid morph.
     vertices = np.unique(np.concatenate(shells))
     points = positions[vertices]
@@ -170,6 +171,8 @@ def check(path, directory):
         if frame < 192:
             line = centers[count//4]-centers[0]
             walk_angles.append(np.degrees(np.arctan2(line[0],line[1])))
+            upper = centers[count//2]-centers[count//4]
+            local_bend.append(walk_angles[-1]-np.degrees(np.arctan2(upper[0],upper[1])))
         floor = min(floor, float(xyz[polygons[1][free],1].min()))
         if any(free[a] for a,b in head.overlap(trees[0])):
             raise ValueError(f"{path.name} sample {frame} free trunk touches torso or legs")
@@ -198,6 +201,8 @@ def check(path, directory):
                 raise ValueError(label + " self-intersection")
     print(path.name, "minimum free trunk height (m)", floor, "Walk distal angle range", min(walk_angles), max(walk_angles))
     assert floor>0 and min(walk_angles)<0<max(walk_angles)
+    print("Walk tip relative bend range (degrees)",np.ptp(local_bend))
+    assert 6.<np.ptp(local_bend)<7.
     travel = np.ptp(sweep[:192])
     print(path.name, "Walk tip lateral range relative to upper shaft (m)", travel)
     assert .30 < travel < .34
@@ -206,13 +211,13 @@ def check(path, directory):
     for channel in clip["channels"]:
         target = channel["target"]
         name = model["nodes"][target["node"]]["name"]
-        if name in ("trunk0", "trunk11") and target["path"] == "rotation":
+        if name in ("trunk0", "trunk11", "trunk13") and target["path"] == "rotation":
             sampler = clip["samplers"][channel["sampler"]]
             rot = read(sampler["output"], 4)
             seconds = read(sampler["input"], 1).ravel()
             assert np.allclose(rot[0], rot[-1])
             peak_frame[name] = seconds[np.argmin(2*np.arctan2(rot[:, 1], rot[:, 3]))]
-    delay = peak_frame["trunk11"] - peak_frame["trunk0"]
+    delay = peak_frame["trunk13"] - peak_frame["trunk0"]
     print("EarFan delay between peak base and tip flexion (s)", delay)
     assert 0 < delay < 1
     print(path.name, f"passed 192 Walk and 384 EarFan poses, peak shaft extension {peak:.2%}, minimum root depth {1000*min_depth:.1f} mm")

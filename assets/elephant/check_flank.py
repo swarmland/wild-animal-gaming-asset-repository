@@ -9,6 +9,9 @@ import numpy as np
 
 
 def prior_verified(path, data, samples_dir=None):
+    from flex_tip import before_bend
+    current = data
+    data = before_bend(path,current)
     path = Path(path).resolve()
     baseline = subprocess.check_output(
         ['git','show','8c3fe12:assets/elephant/'+path.name],cwd=path.parent)
@@ -56,8 +59,8 @@ def prior_verified(path, data, samples_dir=None):
         weights = read(attrs['WEIGHTS_0'],4)[verts]
         targets = np.array([read(t['POSITION'],3)[verts] for t in p['targets']])
         with (samples_dir/(path.stem+'.chestposes')).open('rb') as stream:
-            assert stream.readline().strip().decode()==hashlib.sha256(data).hexdigest()
-            samples=np.fromfile(stream,'<f4').reshape(576,len(targets)+12*len(doc['skins'][0]['joints']))
+            assert stream.readline().strip().decode()==hashlib.sha256(current).hexdigest()
+            samples=np.fromfile(stream,'<f4').reshape(576,len(targets)+12*39)
         maps = np.stack([uv[f[selected]] for uv in (before,after)]).astype(float)*[1536,1024]
         values = []
         for sample in samples:

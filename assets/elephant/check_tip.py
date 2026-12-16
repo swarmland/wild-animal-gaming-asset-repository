@@ -54,7 +54,7 @@ for lod in range(3):
     worst = 0.
     moving=np.linalg.norm(delta,axis=1)>0
     joint_names=[gltf['nodes'][n]['name'] for n in gltf['skins'][0]['joints']]
-    assert np.all(read(attrs['JOINTS_0'],4)[moving,0]==joint_names.index('trunk11'))
+    assert np.all(read(attrs['JOINTS_0'],4)[moving,0]==joint_names.index('trunk13'))
     assert np.all(read(attrs['WEIGHTS_0'],4)[moving,0]>.9999)
     edges=[]
     for side in [-1,1]:
