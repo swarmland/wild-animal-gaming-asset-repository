@@ -42,9 +42,11 @@ for path in sorted(Path(__file__).parent.glob('wild-dog-lod?.glb')):
     base = tree(palm)
     ids = np.unique(v,axis=0,return_inverse=True)[1].flatten()
     paws = [names.index(n) for n in ('fore-1foot','fore1foot','hind-1foot','hind1foot')]
-    # All toe and nail vertices are rigid in foot space.
+    # The two new morphs act in foot space. Keep contact vertices rigid.
     assert np.all(w[toe|claw,0]==1)
-    assert not any(np.any(arr(t['POSITION'],3)[toe|claw]) for t in p['targets'])
+    assert g['meshes'][0]['extras']['targetNames'][-2:]==['LoadDiagonal1','LoadDiagonal2']
+    delta=np.stack([arr(t['POSITION'],3) for t in p['targets']])
+    assert not delta[:-2,toe|claw].any() and not delta[:,v[:,1]<=.006].any()
     counts = {k:0 for k in paws}
     for i,(digit,nail) in enumerate(zip(digits,nails)):
         bones = np.unique(j[np.concatenate([digit,nail]),0])
@@ -60,10 +62,41 @@ for path in sorted(Path(__file__).parent.glob('wild-dog-lod?.glb')):
     import hashlib
     with (directory/(path.stem+'.paws')).open('rb') as stream:
         assert stream.readline().strip().decode()==hashlib.sha256(d).hexdigest()
-        poses = np.fromfile(stream,'<f4').reshape(800,-1)[:,len(p['targets']):].reshape(800,len(names),4,3)
+        samples=np.fromfile(stream,'<f4').reshape(800,-1)
+        poses=samples[:,len(delta):].reshape(800,len(names),4,3)
+        loads=samples[:,len(delta)-2:len(delta)]
+    assert np.allclose(loads[400:],.44)
+    assert np.allclose(loads[:400,0],np.roll(loads[:400,1],200),atol=.00001)
+    assert loads[:400,0].argmax() in range(86,91)
+    assert loads[:400,0].max()>.999 and loads[180:400,0].max()<.0001
+    for foot in paws:
+        band=(j[:,0]==foot)&(v[:,1]<.06)
+        diagonal=int(names[foot] in ['fore1foot','hind-1foot'])
+        assert not delta[-1-diagonal,band].any()
+        change=delta[-2+diagonal,band]
+        spread=np.ptp((v[band]+change)[:,2])-np.ptp(v[band,2])
+        print(names[foot],'spread and compression mm',spread*1000,-change[:,1].min()*1000)
+        assert .002<spread<.009 and .0027<-change[:,1].min()<.004
+    selected = f[(v[f,1]<.12).all(1)]
+    def cross(pos):
+        a,b,c=pos[selected].transpose(1,0,2)
+        return np.cross(b-a,c-a)
+    rest=cross(v)
+    for load in np.linspace(0,1,21):
+        posed=v+load*(delta[-2]+delta[-1])
+        assert ((cross(posed)*rest).sum(1)>.54*(rest**2).sum(1)).all()
+        def loaded(tris):
+            return BVHTree.FromPolygons(posed.tolist(),tris.tolist(),all_triangles=True)
+        main=loaded(palm)
+        for digit,nail in zip(digits,nails):
+            pad,tip=loaded(digit),loaded(nail)
+            assert pad.overlap(main) and pad.overlap(tip) and not main.overlap(tip)
+            for shell,tris in [(pad,digit),(tip,nail)]:
+                assert not any(a<b and not set(ids[tris[a]]).intersection(ids[tris[b]]) for a,b in shell.overlap(shell))
     def points(mask):
         matrices=poses[:,j[mask,0]]
-        return np.einsum('ij,tijk->tik',v[mask],matrices[:,:,:3,:])+matrices[:,:,3,:]
+        pos=v[mask]+np.einsum('ti,ijk->tjk',loads,delta[-2:,mask])
+        return np.einsum('tij,tijk->tik',pos,matrices[:,:,:3,:])+matrices[:,:,3,:]
     tips = points(claw)
     assert np.isfinite(tips).all()
     clearance=tips[:,:,1].min()

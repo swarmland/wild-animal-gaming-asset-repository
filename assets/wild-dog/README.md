@@ -364,11 +364,19 @@ Run `blender --background --factory-startup --python-exit-code 1 --python assets
 
 ### Toes and claws
 
+[Compare unloaded paws on the left with the new load response on the right](paw-load.mp4). [Watch all three detail levels in order](paw-load-levels.mp4). The camera tracks the front and rear paws through one half-speed Trot cycle each, then circles a front paw during Listen.
+
+The GLBs include two additional blend shapes, LoadDiagonal1 and LoadDiagonal2. Each follows one diagonal pair. Trot builds pressure through stance and releases it before lift. Listen holds both at 44% of peak. This timing and the amount of compression are artistic estimates. At full weight the forepaws widen by 4.5–6.1 mm and compress by 3.9 mm. Hind paws widen by 4.0–4.1 mm and compress by 3.2 mm. The deformation fades to zero below 6 mm and above 68 mm. Resting geometry, UVs and triangle counts are unchanged.
+
+Run `python3 assets/wild-dog/paw_load.py` from the project root with NumPy and revision 0547ad6 to verify the GLBs. The Blender test below checks 21 load settings for attachment, triangle orientation and self-intersections within each toe and claw. It also uses the actual animated blend weights for ground clearance. The lowest detail level still shows corners at the toe tips.
+
+### Earlier paw geometry
+
 [Compare the previous paws on the left with the new ones on the right](paws.jpg), [watch Trot and Listen](paws.mp4) or [view LOD0 through LOD2 from left to right](paws-levels.mp4).
 
-Each paw has four knuckles and four curved claws. The toe fur darkens toward the pads. Both the toes and claws follow the foot bone rigidly. A claw intersects its own digit but clears the main paw surface. This version adds 32 triangles at LOD0 and LOD1 and removes 32 at LOD2.
+Each paw has four knuckles and four curved claws. The toe fur darkens toward the pads. Each toe and claw uses one foot bone and follows the local compression described above. A claw intersects its own digit but clears the main paw surface. This version adds 32 triangles at LOD0 and LOD1 and removes 32 at LOD2.
 
-Godot sampled 400 poses per behavior per level. The lowest claw vertices stayed 3.31, 3.55 and 3.58 mm above the flat floor. The minimum longitudinal gap between low rigid vertices on the front and rear paws on the same side was 10.04, 10.43 and 11.89 mm. The gap is smaller than before the claws were added. The measurement includes all rigid foot vertices below 60 mm in the bind pose. It excludes transitions and uneven terrain.
+Godot sampled 400 poses per behavior per level. The lowest claw vertices stayed 3.31, 3.55 and 3.58 mm above the flat floor. The minimum longitudinal gap between low vertices after deformation on the front and rear paws on the same side was 10.04, 10.43 and 11.89 mm. The gap is smaller than before the claws were added. The measurement includes all fully foot-weighted vertices below 60 mm in the bind pose. It excludes transitions and uneven terrain.
 
 The separate stance test still measured less than 0.171 mm of longitudinal slide. Run these commands from the repository root for the attachment and clearance checks. The optional flag writes a separate file for each level with the GLB hash, morph weights and bone transforms.
 

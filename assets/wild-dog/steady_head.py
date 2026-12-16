@@ -51,7 +51,8 @@ def original(path):
 
 def before_pitch(path,data):
     old = original(path)
-    assert stabilize(bytearray(old))==data
+    from paw_load import before_load
+    assert stabilize(bytearray(old))==before_load(path,data)
     return old
 
 
@@ -68,6 +69,7 @@ if __name__=="__main__":
                 assert f.readline().strip().decode()==hashlib.sha256(raw).hexdigest()
                 return np.fromfile(f,"<f4").reshape(800,-1)
         a,b = poses(sys.argv[1],old),poses(sys.argv[2],new)
+        b = np.delete(b, [-12*len(names)-2,-12*len(names)-1],axis=1)
         assert np.array_equal(a[400:],b[400:])
         def joints(d):
             return d[:400,-12*len(names):].reshape(400,-1,4,3)
