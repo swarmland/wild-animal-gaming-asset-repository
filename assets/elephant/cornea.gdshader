@@ -5,6 +5,9 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform vec3 savanna_sun = vec3(0.);
+uniform float amber_gain : hint_range(0.,1.) = 1.;
+uniform bool neutral_sky = false;
 uniform float sky_strength : hint_range(0.,1.) = 1.;
 
 void fragment() {
@@ -18,6 +21,10 @@ void fragment() {
     float u=.5+.47*dot(ray.xz,vec2(.68,-.7332));
     float v=.44-.42*ray.y;
     vec3 scene=textureLod(habitat,vec2(u,v),1.65).rgb;
+    if(neutral_sky){
+        // A two-color horizon for the standalone preview without a plate.
+        scene=mix(vec3(.16,.09,.036),vec3(.56,.64,.79),smoothstep(.32,.56,1.-v));
+    }
     float sky=smoothstep(-.05,.32,ray.y);
     float grazing=pow(1.-clamp(dot(n,VIEW),0.,1.),4.);
     vec3 cool=vec3(.69,.84,1.);
@@ -46,6 +53,33 @@ void fragment() {
     float shine=sky_strength*edge*sky_light;
     // Composite in one pass so the highlight does not add another mesh draw.
     float base=opacity*mix(1.,falloff,sky_strength)*(1.-shine);
-    ALPHA=base+shine;
-    ALBEDO=(light*base+mix(vec3(.72,.85,1.),vec3(1.,.98,.91),core)*shine)/max(base+shine,.0001);
+    vec3 color=light*base+mix(vec3(.72,.85,1.),vec3(1.,.98,.91),core)*shine;
+    float alpha=base+shine;
+    if(dot(savanna_sun,savanna_sun)>.5){
+        // The iris atlas has an elliptical pupil. Constrain the light
+        // returned through the iris to its lower, pigmented annulus.
+        float pupil=length(q*vec2(.91,1.14));
+        float ring=smoothstep(.49,.59,pupil)*(1.-smoothstep(.72,.96,r));
+        float a=atan(q.y,q.x+.00001);
+        float detail=1.-smoothstep(.009,.047,length(fwidth(q)));
+        float fibres=.76+detail*(.14*sin(71.*a+2.*r)+.10*sin(134.*a-6.*r));
+        float bounce=.21*ring*smoothstep(-.41,.61,q.y)*fibres;
+        float h=ray.y-.26-.113*ray.x+.076*ray.z+.041*(canopy-.5);
+        float width2=.009+fwidth(h)*fwidth(h)/12.;
+        float strip=.102*exp(-h*h/width2)*sqrt(.009/width2)*(.58+.42*canopy);
+        float gain=amber_gain*sky_strength*edge;
+        float amount=gain*(1.-alpha);
+        color+=amount*(vec3(.64,.263,.071)*bounce+vec3(.82,.91,1.)*strip);
+        alpha+=amount*(bounce+strip);
+        // Average the sun disc over the reflected pixel footprint.
+        vec3 delta=ray-normalize(savanna_sun);
+        vec3 dx=dFdx(ray),dy=dFdy(ray);
+        float size=.0016+(dot(dx,dx)+dot(dy,dy))/12.;
+        float distance2=dot(delta,delta);
+        float glint=gain*min(1.,.0019/size*exp(-distance2/size)+.12*exp(-distance2*29.));
+        color=mix(color,vec3(1.,.972,.88),glint);
+        alpha=mix(alpha,1.,glint);
+    }
+    ALPHA=alpha;
+    ALBEDO=color/max(alpha,.0001);
 }

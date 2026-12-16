@@ -314,7 +314,32 @@ A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a med
 
 Run sample_ears.gd and check_ears.py as above. Travel measures the range of the difference in lateral position between the lowest and highest shaft ring centers. Extension uses the distance between neighboring centers compared with the bind pose. All 1,728 sampled poses passed the existing shaft, ear, head and tusk clearance checks with Probe active.
 
-## Optional eye reflections in Godot
+## Eye reflections in Godot
+
+[Compare the previous lighting on the left with the revision on the right](amber.mp4)
+or [see LOD0 through LOD2 from left to right](amber-levels.mp4).
+The camera tracks one eye through 48 frames of Walk and the other
+through 96 frames of EarFan. The crease pattern fades across the outer
+lid and cheek. The edge of the modeled lid remains visible at some angles.
+
+The field preview now chains the eye material before the ear and skin passes.
+With `--field-light`, it uses a two-color horizon. Wildlife Naturalist uses
+its plains image instead. Both use the direction of the field light for
+the small sun reflection and add warm light across the lower brown iris.
+The reflected sky is an approximation. These effects require Godot and
+do not change the GLBs.
+
+To isolate the reflection set `amber_gain` to zero or one on the cornea
+material while keeping `socket_gain` fixed on the contact material.
+The moving comparison switches both together. The separate open and
+closed test switches only `amber_gain`. It uses three camera angles
+per eye at 0.53 and 2.16 seconds into EarFan and counts pixels whose
+largest absolute channel difference exceeds 8 out of 255. In 1440 × 900
+lossless Godot captures, the 18 open views each had 6,028 to 8,521 changed
+pixels. All 18 closed views had zero above that threshold. This tests the
+endpoints of the blink and does not establish clearance at every angle.
+
+### Earlier sky reflection
 
 [Compare the earlier sky reflection on the left with the revised one on the right](sky.mp4). Both views follow the same eye through a blink for 72 frames at 30 fps. The camera moves around the head. The brighter patch of sky stays fixed in world space and the reflected horizon fades into the pupil. The habitat image controls how much sky shows through. This approximates distant light and cannot reflect moving objects.
 
@@ -333,6 +358,7 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
     sheen.set_shader_parameter("iris", Vector2(122, 74))
     sheen.set_shader_parameter("radius", 46.0)
     sheen.set_shader_parameter("forest", false)
+    sheen.next_pass = material.next_pass
     material.next_pass = sheen
 ```
 

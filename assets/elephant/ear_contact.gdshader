@@ -18,6 +18,7 @@ uniform vec3 far_top;
 uniform float contact_gain = 1.;
 uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform float foot_gain = 0.;
+uniform float socket_gain = 1.;
 varying vec3 rest;
 
 void vertex(){
@@ -91,7 +92,32 @@ void fragment(){
     vec2 sx=dFdx(side),sy=dFdy(side),fx=dFdx(front),fy=dFdy(front);
     float foot=foot_gain*(1.-smoothstep(.49,.79,rest.y))
                *(1.-smoothstep(1.44,1.61,abs(rest.x)))*smoothstep(.09,.17,abs(rest.z));
-    if(foot>.001){
+    // A shared tangent plane runs across the outer lid and cheek.
+    // Exclude the eye, lash atlas and the moving wet rim.
+    vec3 eye_delta=vec3(rest.x-1.883,rest.y-2.556,abs(rest.z)-.562);
+    vec2 mm=vec2(.866*eye_delta.x-.5*eye_delta.z,eye_delta.y)*1000.;
+    float radial=length(mm*vec2(.92,1.06));
+    float socket_weight=socket_gain*(1.-smoothstep(.126,.178,length(eye_delta)));
+    bool lid=uv.x<232. && uv.y>=139. && uv.y<178.;
+    if(uv.x<232. && uv.y<139.) socket_weight=0.;
+    if(lid) socket_weight*=1.-smoothstep(151.,171.,uv.y);
+    vec2 grain_uv=mm*.0081;
+    vec2 gx=dFdx(grain_uv),gy=dFdy(grain_uv);
+    float footprint=max(length(gx),length(gy))*256.;
+    if(socket_weight>.001){
+        float grain=textureGrad(cells,grain_uv,gx,gy).r;
+        float rough=textureGrad(cells,grain_uv*.38+vec2(.12,.43),gx*.38,gy*.38).r;
+        float radius=radial+2.3*(rough-.28)+1.5*sin(.165*mm.x+.063*mm.y);
+        float arc=radius*.78+.66*sin(.11*mm.y-.035*mm.x);
+        float fold=sin(arc)+.41*sin(1.89*arc+.095*mm.x);
+        float detail=1.-smoothstep(1.8,7.,footprint);
+        float relief=detail*(.33*(grain-.28)+.042*fold)+.16*(rough-.28);
+        float hollow=.16*(1.-smoothstep(55.,112.,radial));
+        float dark=shade+socket_weight*(hollow+max(0.,-relief));
+        float warm=socket_weight*(.065+max(0.,relief)*.56);
+        ALBEDO=mix(vec3(.009,.005,.004),vec3(.39,.247,.165),warm/max(.001,dark+warm));
+        ALPHA=min(.86,dark+warm)*contact_gain;
+    }else if(foot>.001){
         vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
         // Keep projection weights fixed even as a lifted foot rolls.
         float axis=rest.x>0. ? .94 : -1.29;

@@ -70,7 +70,15 @@ func setup():
         world.ambient_light_color = Color("e2eaff")
         root.add_child(daylight)
         ear_layer = preload("res://assets/elephant/ear_light.gd").build(material, daylight.sun, hide.mesh)
-        material.next_pass = ear_layer
+        var sheen := ShaderMaterial.new()
+        sheen.shader = preload("res://assets/elephant/cornea.gdshader")
+        sheen.set_shader_parameter("atlas_size",Vector2(1536,1024))
+        sheen.set_shader_parameter("iris",Vector2(122,74))
+        sheen.set_shader_parameter("radius",46.)
+        sheen.set_shader_parameter("savanna_sun",daylight.sun.global_basis.z)
+        sheen.set_shader_parameter("neutral_sky",true)
+        sheen.next_pass = ear_layer
+        material.next_pass = sheen
     else:
         var bounce := DirectionalLight3D.new()
         bounce.rotation_degrees = Vector3(65, 38, 0)
