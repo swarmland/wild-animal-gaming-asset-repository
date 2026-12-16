@@ -6,6 +6,7 @@ uniform sampler2D cells : filter_linear_mipmap, repeat_enable;
 uniform float strength = 1.;
 uniform float trunk_gain = 1.;
 uniform float cheek_gain = 1.;
+uniform float ridge_gain = 1.;
 uniform float hip_gain = 1.;
 varying vec3 rest;
 
@@ -69,7 +70,7 @@ void fragment(){
         ROUGHNESS=.85;
         SPECULAR=.19;
         ALPHA=trunk_gain*mask*.84;
-    }else if(rest.x<-.7){
+    }else if(rest.x<-.7 || (rest.y>2.28 && rest.x<1.03 && abs(rest.z)<.52)){
         // Follow the round of the rump across the two vertical atlas cuts.
         // Side-specific offsets keep the fine creases from mirroring.
         float z=abs(rest.z);
@@ -86,11 +87,49 @@ void fragment(){
         float row=h+.056*sin(5.*arc+2.4*h)+.006*(wide-.30)+side*.034;
         vec2 uv=vec2(89.+73.*arc+8.*h+3.*sin(6.*row),204.-83.*row)/vec2(768.,512.);
         vec3 color=texture(skin,uv).rgb;
-        if(mask*hip_gain<.001) discard;
-        ALBEDO=color*COLOR.rgb*(1.+.23*(fine-.30)+.15*(wide-.30));
-        ROUGHNESS=.86;
-        SPECULAR=.21;
-        ALPHA=mask*.91*hip_gain;
+        float alpha=mask*.91*hip_gain;
+        vec3 result=color*COLOR.rgb*(1.+.23*(fine-.30)+.15*(wide-.30));
+        if(rest.y<=2.28 || z>=.52){
+            if(alpha<.001) discard;
+            ALBEDO=result;
+            ROUGHNESS=.86;
+            SPECULAR=.21;
+            ALPHA=alpha;
+        }else{
+            // Follow the back over the haunch. The two sides meet on the
+            // spine, so keep the transverse coordinate signed throughout.
+            float a=rest.x;
+            float lateral=rest.z;
+            float rear=1.-smoothstep(-1.84,-1.03,a);
+            float s=a+rear*.79*(rest.y-3.05);
+            vec2 q=vec2(s+.042*sin(6.*lateral+1.5*s),lateral+.045*sin(4.*s+2.*lateral));
+            float ridge=smoothstep(2.28,2.535,rest.y)*(1.-smoothstep(.78,1.03,a))
+                      *(1.-smoothstep(.18,.52,abs(z)));
+            vec2 projected=q*vec2(2.7,3.11);
+            float rough=texture(cells,projected*.43).r;
+            float grain=texture(cells,projected).r;
+            vec2 lookup=vec2(179.+46.*q.x+8.*q.y,176.+83.*q.y+6.*sin(3.*q.x));
+            vec3 hide=texture(skin,lookup/vec2(768.,512.)).rgb;
+            // A finer patch breaks up long parallel flank folds.
+            vec2 detail=vec2(602.+68.*q.y+4.*sin(5.*q.x),656.-42.*q.x);
+            vec3 secondary=texture(skin,detail/vec2(1536.,1024.)).rgb;
+            hide=mix(hide,secondary,.53+.22*(rough-.30));
+            float height=.0017*(grain-.30)+.0024*(rough-.30);
+            vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
+            vec3 bx=cross(dy,NORMAL),by=cross(NORMAL,dx);
+            float det=dot(dx,bx);
+            vec3 slope=(bx*dFdx(height)+by*dFdy(height))*sign(det)/max(.00000001,abs(det));
+            float coat=.93*ridge*ridge_gain;
+            float total=coat+(1.-coat)*alpha;
+            if(total<.001) discard;
+            float weight=coat/total;
+            NORMAL=normalize(NORMAL-slope*.52*weight);
+            vec3 pigment=hide*COLOR.rgb*(1.31+.35*(grain-.30)+.28*(rough-.30));
+            ALBEDO=mix(result,pigment,weight);
+            ROUGHNESS=mix(.86,.88,weight);
+            SPECULAR=mix(.21,.18,weight);
+            ALPHA=total;
+        }
     }else{
         // Project across both UV islands in bind space. The horizontal axis
         // turns around the outer shoulder before the chest chart begins.

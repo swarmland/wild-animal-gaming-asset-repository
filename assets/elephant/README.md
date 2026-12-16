@@ -711,3 +711,9 @@ Run `python3 assets/elephant/ear_rim.py` from the repository root with NumPy and
 With `--field-light`, the lit hide pass projects fine wrinkles across the cheek and upper trunk from their resting positions. It blends in the original local color and fades before reaching the eye and the lower shaft. A faint color transition remains visible at close range. The GLBs are unchanged.
 
 Run `python3 check_cheek_grain.py` in this directory with NumPy and FFmpeg. In the central crop it compares mean horizontal and vertical differences five pixels apart. Dividing the smaller by the larger gives a measure of directional balance. The LOD0 median rose from 0.65 to 0.96 in Walk and from 0.69 to 0.97 in EarFan. The crop also darkened by 5 to 7 gray levels. The figures describe the loss of vertical streaking in this view. They do not establish anatomical accuracy.
+
+### Back and rump texture
+
+[Compare the original on the left with the revised skin on the right](back-hide.mp4) during Walk from behind and EarFan from above. [Compare LOD0, LOD1 and LOD2 from left to right](back-hide-levels.mp4). The Godot preview with `--field-light` blends two patches of hide along the spine. The GLBs are unchanged.
+
+Run `python3 check_back_hide.py back-hide.mp4` with NumPy and OpenCV to inspect sampling bounds and compare directional streaking. Walk scores fell from 0.75–0.78 to 0.18 across the three levels. The overhead LOD2 score was nearly unchanged (0.364 to 0.368). These checks measure texture direction only.
