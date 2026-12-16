@@ -372,6 +372,14 @@ Run sample_ears.gd and check_ears.py as above. Travel measures the range of the 
 
 ## Eye reflections in Godot
 
+[Compare the original sky band on the left with the softer reflection on the right](curved-sky.mp4). [Watch all three mesh levels from left to right](curved-sky-levels.mp4). The field shader now varies sky brightness with viewing angle, softens the upper lid shadow over the iris and keeps the small sun reflection separate. The shadow is an estimate in iris coordinates and cannot track the moving lid exactly. The GLBs are unchanged.
+
+Set `curved_sky` to false to reproduce the previous reflection. With both settings we captured one Walk cycle and one EarFan cycle. At LOD0 the median peak luminance drop across five rows near the pupil center fell from 16.2 to 3.8 during Walk and from 15.3 to 7.6 during EarFan. The EarFan highlight peaked at 225 out of 255 in both views. Run `python3 check_curved_sky.py` here with NumPy and FFmpeg to check the paired recording.
+
+Separate lossless captures used the six eye angles and two EarFan times below at each detail level. The 18 open views changed by more than 8 out of 255 in at least one channel at 9,543 to 14,351 pixels each. The 18 closed views had zero pixels over that threshold. To check a capture folder, pass it to the script. Supply 0000.png through 0023.png in two groups of twelve, first disabled and then enabled, alternating open and closed views in each group.
+
+### Earlier iris and socket lighting
+
 [Compare the previous lighting on the left with the revision on the right](amber.mp4)
 or [see LOD0 through LOD2 from left to right](amber-levels.mp4).
 The camera tracks one eye through 48 frames of Walk and the other
@@ -385,7 +393,7 @@ the small sun reflection and add warm light across the lower brown iris.
 The reflected sky is an approximation. These effects require Godot and
 do not change the GLBs.
 
-To isolate the reflection set `amber_gain` to zero or one on the cornea
+With `curved_sky` disabled, isolate the earlier reflection by setting `amber_gain` to zero or one on the cornea
 material while keeping `socket_gain` fixed on the contact material.
 The moving comparison switches both together. The separate open and
 closed test switches only `amber_gain`. It uses three camera angles

@@ -5,6 +5,7 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform bool curved_sky = true;
 uniform vec3 savanna_sun = vec3(0.);
 uniform float amber_gain : hint_range(0.,1.) = 1.;
 uniform bool neutral_sky = false;
@@ -68,6 +69,29 @@ void fragment() {
         float width2=.009+fwidth(h)*fwidth(h)/12.;
         float strip=.102*exp(-h*h/width2)*sqrt(.009/width2)*(.58+.42*canopy);
         float gain=amber_gain*sky_strength*edge;
+        if(curved_sky){
+            // Integrate a broader sky over the convex surface. Keep the
+            // small sun reflection separate from the diffuse horizon.
+            float pixel=length(fwidth(ray));
+            float spread=.067+min(.24,pixel*pixel/12.);
+            float altitude=ray.y-.42+.079*ray.x-.085*ray.z;
+            float patch_light=exp(-altitude*altitude/spread)*sqrt(.067/spread);
+            float fres=.026+.974*pow(1.-clamp(dot(n,VIEW),0.,1.),5.);
+            float upper=smoothstep(-.26,.72,ray.y);
+            float sky_weight=edge*min(.35,fres*(.42+1.74*upper));
+            float spark=sky_strength*edge*gap*(.51*core+.078*halo);
+            float film=sky_weight*(1.-spark);
+            vec3 reflection=mix(scene,cool,.64*upper);
+            color=film*reflection+spark*mix(vec3(.74,.85,1.),vec3(1.,.967,.864),core);
+            alpha=film+spark;
+            // Feather the upper lid's shadow into the iris. Keep the
+            // dark pupil clear and the radial detail on the lower rim.
+            float hood=ring*(1.-smoothstep(-.53,.34,q.y+.19*q.x*q.x));
+            float shade=(1.-alpha)*.41*gain*hood;
+            color+=shade*vec3(.032,.015,.008);
+            alpha+=shade;
+            strip=.074*patch_light*(.62+.38*canopy);
+        }
         float amount=gain*(1.-alpha);
         color+=amount*(vec3(.64,.263,.071)*bounce+vec3(.82,.91,1.)*strip);
         alpha+=amount*(bounce+strip);
