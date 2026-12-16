@@ -33,6 +33,8 @@ varying float facial;
 uniform bool guard_grain = true;
 uniform bool muzzle_coat = true;
 varying float muzzle;
+uniform bool inner_foreleg = true;
+varying float elbow;
 uniform bool wrist_flow = true;
 uniform bool ankle_coat = true;
 uniform bool join_coat = true;
@@ -95,6 +97,7 @@ void vertex(){
     float reach=1.-.48*facial;
     root=vec3(0.);
     flank=0.;
+    elbow=0.;
     rump=0.;
     brush=0.;
     if(face_coat && flank_coat){
@@ -106,6 +109,12 @@ void vertex(){
         float length_mask=smoothstep(-.56,-.43,root.x)*(1.-smoothstep(.39,.51,root.x));
         float limb=smoothstep(.27,.475,root.y);
         flank=length_mask*limb*smoothstep(.054,.109,abs(root.z));
+        if(inner_foreleg && body>.5){
+            elbow=smoothstep(.16,.24,root.x)*(1.-smoothstep(.386,.463,root.x))
+                  *smoothstep(.267,.336,root.y)*(1.-smoothstep(.445,.54,root.y))
+                  *(1.-smoothstep(.061,.097,abs(root.z)))*smoothstep(.003,.038,abs(root.z));
+            flank=max(flank,elbow);
+        }
         // Carry the downward comb through the hock and wrist before
         // the short lower coat fades. Keep the belly and pads clear.
         if(join_coat && ankle_coat){
@@ -500,6 +509,32 @@ void fragment(){
         float m=smoothstep(.0,.70,flank);
         ALBEDO=mix(ALBEDO,pigment*(.24+.26*layer+.98*seed+.25*tuft),m);
         ALPHA=mix(ALPHA,opacity*flank*(.53+.38*grazing),m);
+    }
+    if(elbow>.001){
+        // Keep the short hairs in skin coordinates across the compressed
+        // atlas on the inner foreleg. Bend the clumps around the elbow.
+        vec3 mm=root*1000.;
+        float side=sign(mm.z);
+        float x=mm.x-316.;
+        float y=mm.y-378.;
+        float z=abs(mm.z)-63.;
+        float arc=x-.16*y+.0012*y*y+.92*sin(.11*y+.048*x+side);
+        float around=z+.84*sin(.072*y+.083*x)+.27*layer*sin(.31*x);
+        vec3 shaft=vec3(arc,around,y+.22*x+side*29.);
+        float fibre=fiber_volume(shaft*vec3(1.64,1.72,.129));
+        float lock=fiber_volume(shaft*vec3(.32,.39,.052));
+        float fade=1.-smoothstep(.64,3.1,footprint);
+        float hair=mix(.5,fibre,fade);
+        float strand=.68*hair+.32*lock;
+        vec3 field=vec3(x+.36*y,z,y-.27*x)+side*vec3(37.,13.,29.);
+        float patch_value=fiber_volume(field*vec3(.036,.033,.027));
+        float pattern=patch_value+.14*(lock-.5)+.07*(hair-.5)+.15*smoothstep(10.,91.,y);
+        vec3 sable=mix(vec3(.037,.024,.021),vec3(.71,.644,.551),smoothstep(.36,.61,pattern));
+        vec3 local=textureLod(coat,UV,3.3).rgb;
+        vec3 fur=mix(local,sable,.41)*COLOR.rgb;
+        float tip=smoothstep(.11+.61*layer,.39+.61*layer,strand);
+        ALBEDO=mix(ALBEDO,fur*(.36+.22*layer+1.03*strand),elbow);
+        ALPHA=max(ALPHA,elbow*max(.92*(1.-smoothstep(.16,.46,layer)),tip*(.67+.21*grazing)));
     }
     if(rump>0.){
         // A feathered ivory blaze surrounded by warm sable hairs. Rest

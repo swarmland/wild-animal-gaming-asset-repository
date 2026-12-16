@@ -41,17 +41,34 @@ for lod in range(3):
     assert np.isfinite(samples).all()
 
 
-    def stretch(points):
+    # Compare the mapping of the added markings against the original UVs.
+    # Use the broad field only. Individual fibres are intentionally long.
+    mm=v[vertices].astype(float)*1000
+    x,y,z=mm.T
+    def fade(a,b,t):
+        w=np.clip((t-a)/(b-a),0,1)
+        return w*w*(3.-2.*w)
+    mask=(fade(160,240,x)*fade(463,386,x)*fade(267,336,y)*fade(540,445,y)
+          *fade(97,61,abs(z))*fade(3,38,abs(z)))
+    inside=mask[faces].mean(axis=1)>.5
+    assert inside.any()
+    print('Inner triangles',inside.sum())
+    assert (np.ptp(np.sign(z[faces[inside]]),axis=1)==0).all()
+    x,y,z=x-316,y-378,abs(z)-63
+    field=np.column_stack((x+.36*y,z,y-.27*x))*[.036,.033,.027]
+    field_edges=field[faces][:,1:]-field[faces][:,:1]
+    def stretch(points,edges=texture):
         a,b,c = points[faces].transpose(1,0,2)
         ab,ac = b-a,c-a
         d = np.linalg.norm(ab,axis=1)
         plane = np.stack([d,np.zeros_like(d),(ac*ab).sum(1)/d,
                           np.linalg.norm(np.cross(ab,ac),axis=1)/d],axis=1)
-        high,low = np.linalg.svd(np.linalg.solve(plane.reshape(-1,2,2),texture),
+        high,low = np.linalg.svd(np.linalg.solve(plane.reshape(-1,2,2),edges),
                                  compute_uv=False).T
         return high/low
 
     ratios = []
+    field_ratios = []
     for sample in samples:
         pose = sample[len(targets):].reshape(-1,4,3).astype(float)
         affine = (pose[skin]*weights[:,:,None,None]).sum(1)
@@ -59,6 +76,11 @@ for lod in range(3):
         base = v[vertices].astype(float) + np.einsum('i,ijk->jk',w,targets)
         points = np.einsum('ij,ijk->ik',base,affine[:,:3])+affine[:,3]
         ratios.append(stretch(points))
+        field_ratios.append(stretch(points,field_edges))
+    for clip,section in [('Trot',slice(0,60)),('Listen',slice(60,None))]:
+        measures=[np.percentile(np.array(r)[section,inside],95) for r in (ratios,field_ratios)]
+        assert measures[1] < measures[0]
+        print(clip,'inner foreleg p95 UV vs marking field',np.round(measures,2))
     for name, values in [('Bind',stretch(v[vertices].astype(float))),
                          ('Trot',ratios[:60]),('Listen',ratios[60:])]:
         p95 = np.percentile(values,95)

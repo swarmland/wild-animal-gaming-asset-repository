@@ -913,3 +913,17 @@ Run `python3 check_wrist_flow.py` with NumPy and FFmpeg. The ratio of horizontal
 Run `python3 savanna_soil.py` here with NumPy and FFmpeg to generate a repeatable 2048 px square tile covering 2.56 metres. In the field scene, bind savanna.png with mipmaps to `dirt` in habitat.gdshader and set `savanna_width` to 2.89 metres. The shader uses the field camera and travel uniforms for perspective and motion.
 
 Run `python3 check_ground.py field.mp4` on the 1440 × 900 film at 24 fps. It tracks foreground detail four frames apart in the moving shot at 1.625 m/s. The predicted position should correlate better than either two-pixel horizontal offset. This measures image alignment, separate from the rig's stance test.
+
+### Short fur inside the forelegs
+
+[Compare the coat through Trot and Listen](inner-arm.mp4). Columns show LOD0 through LOD2. The upper row disables `inner_foreleg` and the lower row enables it. The first 48 frames show the stride from opposite sides. The remaining 96 follow the chest and elbows during Listen.
+
+The Godot shader adds short hairs and irregular markings on the inner forelegs. It samples a volume in bind coordinates so the markings follow the elbow as it flexes. A gradual fade at the midline keeps the two sides separate. The underlying GLB textures are unchanged. Some horizontal bands remain visible on the underside of the torso.
+
+Run the shoulder test above on fresh pose files. It compares the ratio of largest to smallest texture scale for the original UVs and the added marking coordinates, on triangles with mean inner foreleg weight above 0.5. Each number is the 95th percentile over 60 sampled poses. It measures the mapping of broad markings only. The final shader blends these with existing pigment and directional strands.
+
+| Level | Triangles | Trot UVs to volume | Listen UVs to volume |
+| --- | ---: | ---: | ---: |
+| LOD0 | 281 | 4.91 to 3.42 | 3.07 to 1.37 |
+| LOD1 | 134 | 5.15 to 3.05 | 3.68 to 1.38 |
+| LOD2 | 40 | 4.24 to 2.51 | 3.42 to 1.38 |
