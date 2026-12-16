@@ -438,7 +438,7 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 Use `--coat` in the preview. Set `bridge_coat` to false on the five coat materials to isolate this change. The effect shares the existing passes. It leaves the GLBs unchanged and requires the Godot coat shader. The short hairs still look more regular than the modeled whiskers in extreme close-ups.
 
-Run `python3 check_bridge.py` with NumPy and FFmpeg in this folder. The mask reaches 642, 238 and 47 vertices at LOD0 through LOD2. None has a blend shape offset. The test checks the location of those vertices and measures the encoded comparison. The mean absolute brightness difference in the central 200 × 220 pixels was 8.13 gray levels in Stalk and 7.87 in LookAround. The largest frame-to-frame step in the average difference across each view was below 0.18 on a 0–255 scale. This measures broad brightness changes and can miss individual flickering strands.
+Run `python3 check_bridge.py` with NumPy and FFmpeg in this folder. The original bridge mask reached 642, 238 and 47 vertices at LOD0 through LOD2. None has a blend shape offset. The test checks the location of those vertices and measures the encoded comparison. The mean absolute brightness difference in the central 200 × 220 pixels was 8.13 gray levels in Stalk and 7.87 in LookAround. The largest frame-to-frame step in the average difference across each view was below 0.18 on a 0–255 scale. This measures broad brightness changes and can miss individual flickering strands.
 
 #### Pale markings around the eyes
 
@@ -650,6 +650,16 @@ Run `python3 assets/tiger/check_join.py` from the repository root with NumPy, FF
 
 [Compare the old and new muzzle](whisker-pads.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](whisker-levels.mp4). Stalk lasts 54 frames and LookAround lasts 96 frames at 30 fps. The camera follows the head from opposite sides in the two clips.
 
-With `--coat`, short hairs curve away from the groove below the nose and across the spotted whisker pads. The shader varies the pigment along the hairs and fades fine detail with distance. The long whiskers and GLBs are unchanged. The pale band immediately above the nose is still smooth in close-up.
+With `--coat`, short hairs curve away from the groove below the nose and across the spotted whisker pads. The shader varies the pigment along the hairs and fades fine detail with distance. The long whiskers and GLBs are unchanged. The pale band above the nose in that comparison is addressed below.
 
 Run `python3 check_whisker_pads.py` in this folder with NumPy and FFmpeg. It compares the two halves of the LOD0 video. In the 12 frontal Stalk frames, mean absolute vertical contrast over two pixels in the lower muzzle increased from 5.85 to 11.90 gray levels. In 19 frontal LookAround frames it rose from 6.00 to 12.17. The same check on the paired source videos at LOD1 and LOD2 also showed increased contrast. Mean absolute change in a central patch of nose leather stayed below 1.08 gray levels in each sampled frontal frame across the three levels. These measurements test local detail and spill into the nose. They cannot establish realism.
+
+### Fur above the nose
+
+[Compare the previous straight cutoff on the left with the curved edge on the right](nasal-rim.mp4) or [watch LOD0, LOD1 and LOD2 together](nasal-levels.mp4). The camera follows the muzzle from one side during Stalk and the other during LookAround. Both clips run at 30 fps. The left view uses the same whisker pads as the right.
+
+With `--coat`, the fur follows the dip between the nostrils. On the coarsest mesh, the two rings across the upper edge of the nose are about 64 texels apart. The shader extends the fur layers across the gap and trims their opacity per pixel. The tips pick up some of the warmer pigment farther up the bridge. Set `nasal_rim` to false on the five coat passes to recover the previous transition. The GLBs are unchanged.
+
+Run `python3 check_nasal_rim.py` with NumPy and FFmpeg in this folder. It verifies that all 150, 54 and 15 vertices in the support area lie on the muzzle and have no blend shape offsets. It then measures the LOD0 video at 10 frontal views in Stalk and 18 in LookAround. The test compares contrast across the pale strip and mean absolute differences on the nose leather and dark nostril pixels.
+
+At LOD0 the mean two-pixel contrast in the strip rose from 0.23 to 11.27 gray levels in Stalk and from 0.27 to 11.15 in LookAround. Across the paired renders at all three levels the peak mean absolute difference for each sampled nose or nostril region stayed below 1.04 gray levels. Some short hairs still look parallel in extreme close-up, especially in profile.

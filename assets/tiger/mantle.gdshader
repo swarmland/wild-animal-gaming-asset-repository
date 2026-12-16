@@ -22,6 +22,7 @@ float pad_mask(vec2 p){
 }
 varying float brow;
 uniform bool bridge_coat = true;
+uniform bool nasal_rim = true;
 varying float bridge_fur;
 
 // Stop above the nose leather. Narrow the strip between the eyelids.
@@ -29,7 +30,15 @@ float bridge_mask(vec2 p){
     float x=abs(p.x-768.);
     float w=1.-smoothstep(61.,147.,x);
     float socket=length(vec2((x-92.)/44.,(p.y-1687.-.31*(x-92.))/52.));
-    return w*smoothstep(.93,1.61,socket)*smoothstep(1434.,1492.,p.y)
+    float start=smoothstep(1434.,1492.,p.y);
+    if(nasal_rim){
+        // Follow the shallow central dip, then turn up over each nostril.
+        // Reevaluate in the fragment stage between widely spaced LOD2 rings.
+        float rim=1386.+19.*smoothstep(9.,36.,x)+10.*smoothstep(48.,69.,x);
+        float rise=smoothstep(rim-1.,rim+7.,p.y);
+        start=mix(start,rise,1.-smoothstep(61.,102.,x));
+    }
+    return w*smoothstep(.93,1.61,socket)*start
             *(1.-smoothstep(1816.,1952.,p.y));
 }
 uniform bool cat_ear = true;
@@ -110,6 +119,13 @@ void vertex(){
     bridge_fur=0.;
     if(tiger_ruff && bridge_coat){
         bridge_fur=bridge_mask(atlas);
+        if(nasal_rim){
+            // Extend the support mesh below the visible edge. The fragment
+            // mask clips it back to the curve even on the coarse muzzle.
+            float support=1.-smoothstep(61.,102.,abs(atlas.x-768.));
+            support*=smoothstep(1350.,1387.,atlas.y)*(1.-smoothstep(1430.,1492.,atlas.y));
+            bridge_fur=max(bridge_fur,support);
+        }
         float spread=(atlas.x-768.)*.009;
         vec3 flow=BINORMAL*.86+TANGENT*spread;
         sweep=mix(sweep,flow,bridge_fur);
@@ -341,6 +357,14 @@ void fragment(){
     if(bridge_fur>0.){
         vec3 hair=pigment*(.54+.12*layer+.55*seed+.16*tuft);
         float strength=opacity*bridge_mask(p)*(.40+.24*grazing);
+        if(nasal_rim && p.y<1520.){
+            float rim=(1.-smoothstep(1428.,1520.,p.y))*(1.-smoothstep(58.,107.,abs(p.x-768.)));
+            // Carry ochre from the roots down into the pale tips.
+            vec2 along=vec2(.004*(p.x-768.),1.)*(13.+11.*tuft+6.*seed);
+            vec3 warm=textureGrad(coat,UV+along/2048.,dx,dy).rgb*COLOR.rgb;
+            hair=mix(hair,mix(pigment,warm,.57)*(.245+.12*layer+.83*seed+.25*tuft),rim);
+            strength*=1.+.51*rim;
+        }
         ALBEDO=mix(ALBEDO,hair,bridge_mix);
         ALPHA=mix(ALPHA*step(.001,max(brow,facial)),strength,bridge_mix);
     }
