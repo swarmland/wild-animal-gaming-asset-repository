@@ -8,6 +8,8 @@ var camera: Camera3D
 var player: AnimationPlayer
 var pads
 var contact
+var canopy: ShaderMaterial
+var walked := 0.
 var checking := false
 var elapsed := 0.0
 
@@ -86,6 +88,17 @@ func setup():
         world.ambient_light_energy = .34
         world.ambient_light_color = Color("e2eaff")
         root.add_child(daylight)
+        canopy = ShaderMaterial.new()
+        canopy.shader = preload("res://assets/tiger/canopy.gdshader")
+        canopy.render_priority = 6
+        canopy.set_shader_parameter("pigment", material.albedo_texture)
+        var sun := daylight.sun.global_basis.z
+        canopy.set_shader_parameter("ground_offset", -Vector2(sun.x,sun.z)/sun.y)
+        var reflection := material as Material
+        while reflection.next_pass:
+            reflection = reflection.next_pass
+        reflection.render_priority = 7
+        reflection.next_pass = canopy
     else:
         var bounce := DirectionalLight3D.new()
         bounce.rotation_degrees = Vector3(65, 38, 0)
@@ -123,9 +136,13 @@ func show_pose(seconds: float, delta := 0.0):
             contact.begin(player, clip, clip == CLIPS[1])
     player.advance(delta)
     if not contact.tracks.is_empty():
-        contact.advance_step(delta)
+        walked += contact.advance_step(delta)
     else:
         contact.resolve()
+        if clip == CLIPS[0]:
+            walked += delta*.96/1.8
+    if canopy:
+        canopy.set_shader_parameter("trail_offset",walked/3.76)
     var angle := TAU * seconds / 8.0
     camera.position = CENTER + Vector3(sin(angle), 0.16, cos(angle)) * WIDTH
     camera.look_at_from_position(camera.position, CENTER)

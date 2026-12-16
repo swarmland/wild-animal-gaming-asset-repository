@@ -16,6 +16,20 @@ Each tuft has a triangular base perpendicular to the shaft. The four directional
 
 Run `python3 assets/tiger/check_stalk.py -- "$poses"` after generating the .paws samples with sample_throat.gd and --paws. The test requires commit 457f435 and checks the entire GLB against the intended changes. It samples 400 poses per loop and 25 frames from each of 32 transitions per level. Among 3,791, 1,468 and 412 triangles around the neck and upper forelegs respectively, no sampled face reversed relative to its bind orientation. Minimum retained triangle area was 19.5%, 22.8% and 40.3% respectively. This test does not cover the full mesh.
 
+## Canopy light in motion
+
+[Compare the tiger without and with canopy light](dapple.mp4) or [watch the three levels together](dapple-levels.mp4). At 30 fps the camera follows two strides of Stalk and one LookAround loop. The same pattern of light and shade crosses the tiger and the trail. A point on the coat samples the ground along the sun direction. The shader uses the distance traveled by the gait controller, so the pattern stops moving with the ground during a transition to rest.
+
+The Godot preview uses the same shader with `--field-light`, including on its plain background. The extra material pass approximates light filtering through leaves. It cannot account for individual branches in the background image. The separate GLBs are unchanged.
+
+Run this check from the repository root. It samples ten seconds at 60 Hz, including both changes of behavior. It checks travel in Stalk, zero drift at rest and the speed bounds during blends.
+
+```sh
+for lod in 0 1 2; do
+  FAUNA_LOD=$lod godot --headless --path . --script res://assets/tiger/check_canopy.gd -- --field-light --coat
+done
+```
+
 ## Preview
 
 Run from the project root with Godot 4.7.2. Choose 0, 1 or 2 for FAUNA_LOD.
@@ -312,9 +326,9 @@ Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/ch
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-[Compare the earlier forest floor on the left and the top-down texture on the right](trail.mp4). The old demo stretched a narrow strip of the background under the paws. The new field renderer samples a square forest floor texture at equal scale along both ground axes. Overlapping patches of soil, leaves and mottled light follow the ground through the orbit. The light pattern only affects the trail. The plain standalone preview and GLBs are unchanged.
+[Compare the earlier forest floor on the left and the top-down texture on the right](trail.mp4). The old demo stretched a narrow strip of the background under the paws. The new field renderer samples a square forest floor texture at equal scale along both ground axes. Overlapping patches of soil, leaves and mottled light follow the ground through the orbit. That comparison predates the canopy light on the tiger.
 
-In the encoded orbit movie, the minimum and median foreground detail correlations were 0.901 and 0.915 for Stalk and 0.888 and 0.908 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
+In the earlier orbit movie at 8a2b71c, the minimum and median foreground detail correlations were 0.901 and 0.915 for Stalk and 0.888 and 0.908 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
 
 Run `python3 assets/tiger/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
@@ -322,9 +336,9 @@ Run `python3 assets/tiger/check_orbit.py` from the repository root with NumPy an
 
 [Watch the corrected orbit](orbit.mp4). The distant landscape used to slide in the opposite direction from the far ground. The field camera now samples the backdrop at a horizontal offset of −1.8 times yaw in turns. Each texture period spans 0.9 UV units, so the landscape repeats twice in a full turn. The backdrop is flat. Nearby branches and distant hills still move together. This change affects the field recordings and Wildlife Naturalist. The standalone turntable has a plain background and the GLBs are unchanged.
 
-Run `python3 assets/tiger/check_horizon.py` from the repository root with NumPy and FFmpeg. It tracks horizontal image detail in two strips outside the animal, comparing frames two apart and excluding slow turns below 0.024 radians per pair. In the earlier full showcase orbit, 0 of 50 pairs moved in the expected direction. In this asset’s encoded orbit all 50 did. The larger of the two 95th-percentile position errors was 0.47 pixels. This measures backdrop motion separately from the soil test.
+Run `python3 assets/tiger/check_horizon.py` from the repository root with NumPy and FFmpeg. It tracks horizontal image detail in two strips outside the animal, comparing frames two apart and excluding slow turns below 0.024 radians per pair. In the earlier full showcase orbit, 0 of 50 pairs moved in the expected direction. In the orbit at 8a2b71c all 50 did. The larger of the two 95th-percentile position errors was 0.47 pixels. This measures backdrop motion separately from the soil test.
 
-A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.826, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
+An earlier check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.826, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
 
 ### Paw loading
 
