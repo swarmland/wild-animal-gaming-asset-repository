@@ -60,6 +60,14 @@ The four legs now join the torso at the hips and shoulders. Blender found no int
 
 The forehead and trunk now form one connected surface. Split texture vertices at the join have identical skin weights. Blender found no intersections between nonadjacent triangles on the joined head and trunk in 121 Godot poses per clip per LOD (726 poses). This check excludes the eyes, ears and body. The silent videos use the Godot 4.7.2 Web export rendered in headless Chrome.
 
+### Fine creases in field light
+
+[Compare 79b2808 on the left with the new shading on the right](creases.mp4). [Compare all three detail levels](creases-levels.mp4). The camera follows the head through 48 frames of Walk and 96 frames of EarFan at 30 fps. Watch the lighter skin between the eyes as the head turns.
+
+Use `--field-light` in the Godot preview. The existing ear contact pass samples a shared 256 × 256 procedural height texture at two scales. A pair of samples along the projected sun direction shades the sides of shallow creases. The pattern follows the skin UVs and fades near the split between forehead and shaft and as the camera pulls back. The effect is cosmetic and only available in the Godot field lighting setup. The underlying GLBs are unchanged. The larger folds still look soft at high magnification.
+
+Run `godot --headless --path . --script res://assets/elephant/check_ear_contact.gd` from the repository root. The test checks that the three materials share the same texture and that the vertices inside the two UV masks stay within the head and upper trunk bounds. It counted 1,194, 527 and 204 vertices respectively. This checks placement at vertices. Inspect the films for the appearance between them.
+
 ### Forehead and upper trunk
 
 [Compare 6232220 on the left with the revised skin on the right](crown.mp4). [Watch LOD0 through LOD2 from left to right](crown-levels.mp4). Each film starts with 48 Walk frames and continues through 96 EarFan frames at 30 fps.

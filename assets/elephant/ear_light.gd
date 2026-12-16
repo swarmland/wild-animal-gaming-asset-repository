@@ -42,6 +42,27 @@ const SECTIONS = [
     Vector4(146.320007,47.671967,52.391968,0.011230),
 ]
 
+# A small repeating height field for the fine cracks between larger folds.
+# Share it between detail levels and regenerate only on a fresh launch.
+static var hide_cells: ImageTexture
+
+static func cells() -> ImageTexture:
+    if hide_cells == null:
+        var noise := FastNoiseLite.new()
+        noise.seed = 291
+        noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+        noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+        noise.cellular_distance_function = FastNoiseLite.DISTANCE_EUCLIDEAN
+        noise.frequency = .068
+        noise.fractal_type = FastNoiseLite.FRACTAL_NONE
+        noise.domain_warp_enabled = true
+        noise.domain_warp_frequency = .055
+        noise.domain_warp_amplitude = 5.
+        var img := noise.get_seamless_image(256,256,false,false,.15)
+        img.generate_mipmaps()
+        hide_cells = ImageTexture.create_from_image(img)
+    return hide_cells
+
 static func build(material: BaseMaterial3D, sun: DirectionalLight3D) -> ShaderMaterial:
     var layer := ShaderMaterial.new()
     layer.shader = preload("ear_light.gdshader")
@@ -61,6 +82,8 @@ static func build(material: BaseMaterial3D, sun: DirectionalLight3D) -> ShaderMa
     layer.set_shader_parameter("strength",sun.light_energy)
     var shade := ShaderMaterial.new()
     shade.shader = preload("ear_contact.gdshader")
+    shade.set_shader_parameter("cells", cells())
+    shade.set_shader_parameter("to_sun", sun.global_basis.z.normalized())
     shade.render_priority = 1
     layer.next_pass = shade
     return layer

@@ -5,6 +5,7 @@ func _initialize():
     sample.call_deferred()
 
 func sample():
+    var previous: Texture2D
     for lod in 3:
         var doc := GLTFDocument.new()
         var state := GLTFState.new()
@@ -22,9 +23,30 @@ func sample():
         var sun := DirectionalLight3D.new()
         root.add_child(sun)
         var layer := LIGHT.build(mesh.mesh.surface_get_material(0),sun)
+        var cells: Texture2D = layer.next_pass.get_shader_parameter("cells")
+        if cells == null or cells.get_size() != Vector2(256,256) or (previous != null and cells != previous):
+            push_error("Missing or unshared elephant hide texture")
+            quit(1)
+            return
+        previous = cells
         var arrays := mesh.mesh.surface_get_arrays(0)
         var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
         var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+        var affected := 0
+        for i in uv.size():
+            var t := uv[i]*Vector2(1536,1024)
+            var cheek := t.x>914. and t.x<1112.5 and t.y>603. and t.y<952.
+            var shaft := t.x>248. and t.x<518. and t.y>670. and t.y<960.
+            if cheek or shaft:
+                affected += 1
+                if verts[i].x<1.5 or verts[i].y<1.69 or absf(verts[i].z)>.63:
+                    push_error("Fine creases extend beyond the head and upper trunk")
+                    quit(1)
+                    return
+        print(lod," head mask vertices ",affected)
+        if affected == 0:
+            quit(1)
+            return
         var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
         var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
         var anchors := ["near_ear","near_top","far_ear","far_top"]

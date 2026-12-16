@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
+uniform sampler2D cells : repeat_enable, filter_linear_mipmap;
+uniform vec3 to_sun;
 uniform vec3 skull;
 uniform vec3 near_ear;
 uniform vec3 far_ear;
@@ -32,7 +34,35 @@ void fragment(){
         float dist=min(cup(p,near_ear,near_top),cup(p,far_ear,far_top));
         shade=.32*(1.-smoothstep(.11,.55,dist));
     }
-    if(shade<.001) discard;
-    ALBEDO=vec3(.009,.006,.005);
-    ALPHA=shade*contact_gain;
+    // Keep the relief on the head and upper shaft charts. Taper it off
+    // before reaching the eyes, tusks, ear roots and the lower trunk.
+    float head=smoothstep(914.,1030.,uv.x)*(1.-smoothstep(1106.,1112.5,uv.x))
+              *smoothstep(603.,670.,uv.y)*(1.-smoothstep(860.,952.,uv.y));
+    float shaft=smoothstep(248.,278.,uv.x)*(1.-smoothstep(489.,518.,uv.x))
+               *smoothstep(670.,676.,uv.y)*(1.-smoothstep(825.,960.,uv.y));
+    vec2 coord=uv*vec2(8.,5.)/256.;
+    vec2 dx=dFdx(coord),dy=dFdy(coord);
+    float density=max(length(dx),length(dy))*256.;
+    float weight=max(head,shaft)*(1.-smoothstep(3.,9.,density));
+    if(weight>.001){
+        vec3 sun=mat3(VIEW_MATRIX)*to_sun;
+        float light=smoothstep(-.35,.65,dot(sun,NORMAL));
+        vec2 step_uv=(sun.x*dx+sun.y*dy)/max(.8,density);
+        float h=textureGrad(cells,coord,dx,dy).r;
+        // Sample on both sides of the crease along the projected light.
+        float rise=textureGrad(cells,coord+step_uv,dx,dy).r
+                  -textureGrad(cells,coord-step_uv,dx,dy).r;
+        vec2 fine=coord*1.73+vec2(.38,.14);
+        float grit=textureGrad(cells,fine,dx*1.73,dy*1.73).r;
+        float value=.24*rise+.32*(mix(h,grit,.38)-.26);
+        shade+=weight*(.55+.45*light)*max(0.,-value);
+        float glint=weight*light*max(0.,value)*.27;
+        if(shade+glint<.001) discard;
+        ALBEDO=mix(vec3(.009,.006,.005),vec3(.91,.76,.61),glint/(shade+glint));
+        ALPHA=(shade+glint)*contact_gain;
+    }else{
+        if(shade<.001) discard;
+        ALBEDO=vec3(.009,.006,.005);
+        ALPHA=shade*contact_gain;
+    }
 }
