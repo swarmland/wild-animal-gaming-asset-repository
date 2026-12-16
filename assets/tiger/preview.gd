@@ -122,13 +122,78 @@ func setup():
         var floor_layer := CanvasLayer.new()
         floor_layer.layer = -1
         root.add_child(floor_layer)
+        # Composite the floor before drawing the animal, so a distant
+        # foot's contact shadow cannot paint over a nearer leg.
+        world.background_mode = Environment.BG_CANVAS
+        world.background_canvas_max_layer = 0
+        var stage := WorldEnvironment.new()
+        stage.environment = world
+        root.add_child(stage)
+        var backdrop := ColorRect.new()
+        backdrop.color = world.background_color
+        backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        floor_layer.add_child(backdrop)
+        backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         pads = preload("res://assets/tiger/tiger_pad.gd").new()
         floor_layer.add_child(pads)
         if not pads.bind(hide,contact.rig):
             push_error("Missing paw pad centers")
             quit(1)
             return
+    if "--check-floor" in OS.get_cmdline_user_args():
+        checking = true
+        if not pads or DisplayServer.get_name()=="headless":
+            push_error("Enable contact shading and a rendering display for --check-floor")
+            quit(1)
+            return
+        var failures := await check_floor(pads)
+        quit(1 if failures else 0)
+        return
     show_pose(0.0)
+
+func check_floor(shade: Node2D) -> int:
+    var bg := shade.get_parent().get_child(0) as ColorRect
+    # Cover the shadow pass without rebuilding the polygon buffers.
+    var cover := ColorRect.new()
+    shade.get_parent().add_child(cover)
+    cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    cover.color = bg.color
+    cover.hide()
+    var failures := 0
+    for frame in 192:
+        show_pose((frame+1)/24.,1./24.)
+        if frame%12!=8:
+            continue
+        cover.hide()
+        await RenderingServer.frame_post_draw
+        var shaded := root.get_texture().get_image()
+        cover.show()
+        await RenderingServer.frame_post_draw
+        var plain := root.get_texture().get_image()
+        cover.color = Color.GREEN
+        await RenderingServer.frame_post_draw
+        var key := root.get_texture().get_image()
+        cover.color = bg.color
+        cover.hide()
+        var solid := 0
+        var painted := 0
+        var floor_hits := 0
+        for y in range(0,plain.get_height(),4):
+            for x in range(0,plain.get_width(),4):
+                var a := plain.get_pixel(x,y)
+                var b := shaded.get_pixel(x,y)
+                if a==key.get_pixel(x,y):
+                    solid+=1
+                    if absf(a.g-b.g)>.012:
+                        painted+=1
+                elif a.g-b.g>.025:
+                    floor_hits+=1
+        print("Floor ",frame," opaque ",solid," changed ",painted," ground ",floor_hits)
+        if solid<100 or painted>0 or floor_hits<10:
+            failures+=1
+    cover.queue_free()
+    print("Floor failures ",failures)
+    return failures
 
 func show_pose(seconds: float, delta := 0.0):
     var clip: String = CLIPS[int(seconds / 4.0) % 2]

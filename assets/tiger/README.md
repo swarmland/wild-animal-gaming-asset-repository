@@ -821,3 +821,9 @@ Run `python3 assets/tiger/check_forehead.py` with NumPy and FFmpeg from the repo
 [Compare the previous and revised nape](crest.mp4) during Stalk and LookAround, or [watch LOD0 through LOD2 side by side](crest-levels.mp4). The raised orange ledges between the ears came from long layers of fur seen almost edge-on. The new hairs lie back along the neck. Their density follows the same three-dimensional coordinates on both sides of the texture seam. Use `--coat` in the Godot preview. Toggle `crest_filter` on all five mantle materials to compare. The GLBs are unchanged.
 
 Run `python3 assets/tiger/check_crest.py` with NumPy and FFmpeg. It checks both sides of the seam on all meshes and measures the first Stalk frame of the LOD0 comparison. Over 244 central columns, the mean absolute step in the top orange edge fell from 0.79 to 0.12 pixels. This measures the jagged outline in that view alone. The exposed ridge still looks smooth in close-up.
+
+### Contact shadows behind the feet
+
+[Compare the original preview above with the corrected preview below](ground-order.mp4). The preview now draws the ground and the contact shadows before the animal. This keeps a distant foot's shadow off nearer legs and preserves the color of the toes. The field scene already used this order. The model files are unchanged.
+
+Append `--check-floor` to the turntable options including `--paw-shade` with a rendering display. Repeat with FAUNA_LOD set to 0, 1 and 2. At 16 poses per level, the test covers the shadows first with the background color and then with green. Pixels unchanged by both background colors identify opaque surfaces. It samples every fourth row and column and flags changes greater than 0.012 in the green channel. Across 48 Godot Web views, zero of 632,723 opaque samples exceeded the threshold, and all views showed shading on the ground. This check excludes partially transparent edges.
