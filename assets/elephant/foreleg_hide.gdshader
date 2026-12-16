@@ -6,6 +6,7 @@ uniform sampler2D cells : filter_linear_mipmap, repeat_enable;
 uniform float strength = 1.;
 uniform float trunk_gain = 1.;
 uniform float cheek_gain = 1.;
+uniform float ear_grain = 1.;
 uniform float ridge_gain = 1.;
 uniform float shin_gain = 1.;
 uniform float hip_gain = 1.;
@@ -46,11 +47,58 @@ vec4 shin_hide(vec3 pos, vec3 normal, vec2 uv, vec3 tint, out vec3 slope){
     return vec4(dye,alpha);
 }
 
+// A curved trunk with tapering side branches, measured in metres
+// on the unfolded ear. Filter the ridges as they become subpixel.
+float tributary(vec2 q,float angle,float bend,float reach,float seed){
+    float x=q.x;
+    float y=q.y-angle*x-bend*x*x-.012*sin(13.*x+seed)-.004*sin(42.*x+seed);
+    float w=clamp(1.-x/reach,0.,1.);
+    float width=.003+.009*w;
+    float fork=x-.24-.08*sin(seed);
+    float branch=y-fork*(.31+.27*fork)-.006*sin(26.*fork);
+    float twig=y+.43*(fork-.26)+.009*sin(17.*(fork-.26));
+    float blur=max(.001,fwidth(y)*.52);
+    float arch=1.-smoothstep(0.,width+blur,abs(y));
+    float limbs=max((1.-smoothstep(0.,width*.66+blur,abs(branch)))*smoothstep(.0,.08,fork),
+                     (1.-smoothstep(0.,width*.51+blur,abs(twig)))*smoothstep(.26,.31,fork));
+    return max(arch,.68*limbs)*smoothstep(.0,.26,w)*width/(width+blur);
+}
+
 void fragment(){
     vec2 chart=UV*vec2(1536.,1024.);
     bool cheek=(chart.x>715. && chart.x<1114. && chart.y>600.)
             || (chart.x>244. && chart.x<521. && chart.y>665.);
-    if(cheek && rest.x>1.43 && rest.y>2.008 && rest.y<2.71){
+    bool ear=((chart.x>=1007. && chart.x<=1198.) || (chart.x>=1355. && chart.x<=1535.))
+          && chart.y>=127. && chart.y<=490.;
+    if(ear){
+        float side=sign(rest.z);
+        float outward=.79*(1.56-rest.x)+.61*(abs(rest.z)-.465);
+        vec2 q=vec2(outward,rest.y-2.58);
+        vec2 warp=q+side*vec2(.081,.047);
+        float broad=texture(cells,warp*1.37).r;
+        vec2 crack=warp+vec2(.012*sin(12.*q.y),.013*sin(9.*q.x+3.*q.y));
+        crack+=vec2(.007,-.009)*(broad-.30);
+        float fine=texture(cells,crack*4.31).r;
+        float grit=texture(cells,crack*8.05+vec2(.17,.73)).r;
+        q.y+=.014*(broad-.3)+side*.026*sin(6.*q.x);
+        float branch=max(tributary(q-vec2(.0,.032),.35,-.095,1.36,side),
+                         tributary(q+vec2(.0,.055),-.24,.12,1.45,side+2.));
+        branch=max(branch,tributary(q+vec2(.0,.116),-.72,.29,1.07,side-1.));
+        float height=.0014*(fine-.30)+.0022*(broad-.30)+.00051*(grit-.3)+.00235*branch;
+        vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
+        vec3 bx=cross(dy,NORMAL),by=cross(NORMAL,dx);
+        float det=dot(dx,bx);
+        vec3 slope=(bx*dFdx(height)+by*dFdy(height))*sign(det)/max(.00000001,abs(det));
+        vec3 pigment=texture(skin,UV).rgb*COLOR.rgb;
+        float mask=smoothstep(.035,.27,outward)*ear_grain;
+        if(mask<.001) discard;
+        NORMAL=normalize(NORMAL-.86*slope/max(1.,length(slope)*1.4));
+        ALBEDO=pigment*(1.+.32*(fine-.30)+.21*(broad-.30)+.19*(grit-.3))
+               *mix(vec3(1.),vec3(.79,.69,.66),branch);
+        SPECULAR=.18;
+        ROUGHNESS=.88;
+        ALPHA=.68*mask;
+    }else if(cheek && rest.x>1.43 && rest.y>2.008 && rest.y<2.71){
         // Carry the same folds from below the orbit across the head
         // and trunk charts. The lateral coordinate turns around the jaw.
         float z=abs(rest.z);

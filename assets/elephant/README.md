@@ -731,3 +731,18 @@ Run `python3 check_hind_hide.py` with NumPy and FFmpeg in this directory. It che
 Run `python3 savanna_soil.py` here with NumPy and FFmpeg to generate a repeatable 2048 px square tile covering 2.56 metres. In the field scene, bind savanna.png with mipmaps to `dirt` in habitat.gdshader and set `savanna_width` to 8.56 metres. The shader uses the field camera and travel uniforms for perspective and motion.
 
 Run `python3 check_ground.py field.mp4` on the 1440 × 900 film at 24 fps. It tracks foreground detail four frames apart in the moving shot at 1.125 m/s. The predicted position should correlate better than either two-pixel horizontal offset. This measures image alignment, separate from the rig's stance test.
+
+### Ear skin in the Godot preview
+
+[Compare the animated ears](ear-grain.mp4). The top row shows the previous shading and the bottom row shows the new relief. Columns show LOD0, LOD1 and LOD2. Frames 0–47 follow the near ear during Walk. Frames 48–143 follow the opposite ear during EarFan.
+
+The shader uses positions from the bind pose to carry small creases and tapering ridges with the skin. The ridges are an artistic approximation. They soften with distance and fade near the attachment. The existing transmission pass still lights the rim. Set `ear_grain` to zero on the lit hide material to disable this layer. The GLBs are unchanged.
+
+Run `python3 check_ear_grain.py` here with NumPy and FFmpeg. It compares a 120 px square inside each ear across the paired film. Contrast is the median over frames of the mean grayscale gradient magnitude using four-pixel differences. The brightness shift is the median absolute change in patch mean on a 0–255 scale.
+
+| Motion | LOD0 contrast | LOD1 contrast | LOD2 contrast | Brightness shift across levels |
+| --- | --- | --- | --- | --- |
+| Walk | 10.15 to 13.79 | 10.00 to 13.75 | 9.72 to 13.55 | 4.71–4.76 |
+| EarFan | 11.21 to 15.21 | 11.25 to 15.19 | 11.33 to 14.87 | 8.38–8.45 |
+
+These values characterize the recorded lighting. The coarsest rim can still look angular in profile.
