@@ -89,14 +89,16 @@ def deform(data):
 
 def before_load(path,data):
     old=original(path)
-    assert deform(old)==data
+    from groom_throat import before_groom
+    assert deform(old)==before_groom(path,data)
     return old
 
 
 if __name__=='__main__':
     for path in sorted(Path(__file__).parent.glob('wild-dog-lod?.glb')):
         old=original(path)
-        new=deform(old)
+        from groom_throat import groom
+        new=groom(bytearray(deform(old)),int(path.stem[-1]))
         if sys.argv[1:]==['--write']:
             assert path.read_bytes() in (old,new)
             path.write_bytes(new)
