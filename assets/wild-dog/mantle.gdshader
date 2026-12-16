@@ -17,6 +17,8 @@ varying float coverage;
 varying float facial;
 uniform bool muzzle_coat = true;
 varying float muzzle;
+uniform bool ankle_coat = true;
+varying float ankle;
 uniform bool cheek_fringe = false;
 varying float fringe;
 uniform bool chin_coat = false;
@@ -138,6 +140,18 @@ void vertex(){
         reach=mix(reach,.35,chin);
         coverage=max(coverage,chin);
     }
+    ankle=0.;
+    if(face_coat && flank_coat && ankle_coat && root.y<.315){
+        bool claw=atlas.x>1135. && atlas.x<1210. && atlas.y>330. && atlas.y<410. && root.y<.06;
+        if(!claw){
+            ankle=smoothstep(.006,.016,root.y)*(1.-smoothstep(.176,.315,root.y));
+            float wrist=smoothstep(.04,.095,root.y);
+            vec3 flow=mix(vec3(1.06,-.55,0.),vec3(.12,-1.13,0.),wrist);
+            sweep=mix(sweep,flow,ankle);
+            reach=mix(reach,.18+.23*wrist,ankle);
+            coverage=max(coverage,ankle);
+        }
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
 }
@@ -248,6 +262,19 @@ void fragment(){
         seed=mix(seed,mix(.5,noise2(grain*vec2(1.12,.084)),fade),fringe);
         tuft=mix(tuft,noise2(grain*vec2(.23,.035)),fringe);
     }
+    if(ankle>0.){
+        vec3 mm=root*1000.;
+        float wrist=smoothstep(40.,95.,mm.y);
+        float along=mm.x-mm.y;
+        float across=mm.z+.49*mm.x+.34*mm.y;
+        across+=.35*sin(.24*along+.09*mm.z)+.16*sin(.42*along+.32*mm.z);
+        across+=.32*layer*sin(.2*mm.x+.26*mm.z);
+        float fade=1.-smoothstep(.4,1.9,footprint);
+        float hair=noise2(vec2(across*2.12,along*mix(.32,.135,wrist)));
+        float clump_value=noise2(vec2(across*.57,along*.077));
+        seed=mix(seed,mix(.5,hair,fade),ankle);
+        tuft=mix(tuft,mix(.5,clump_value,.4+.6*fade),ankle);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -256,6 +283,7 @@ void fragment(){
     if(rump>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),rump);
     if(brush>0.) blur=clamp(.12*footprint,.06,.34);
     if(muzzle>0.) blur=mix(blur,clamp(.23*footprint,.083,.42),muzzle_mix);
+    if(ankle>0.) blur=mix(blur,clamp(.21*footprint,.075,.43),ankle);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -316,6 +344,16 @@ void fragment(){
         float alpha=mix(.22*(1.-layer),smoothstep(.43+.19*layer,.74+.19*layer,growth),fade);
         ALPHA=mix(ALPHA,alpha*(.18+.64*grazing),chin);
         ALBEDO=mix(ALBEDO,pigment*(.32+.19*layer+.84*growth),chin);
+    }
+    if(ankle>0.){
+        // Use the posed height for the warm ground bounce and contact shade.
+        float h=max(0.,(INV_VIEW_MATRIX*vec4(VERTEX,1.)).y);
+        float contact=exp(-h/.036);
+        float bounce=exp(-h/.114);
+        vec3 falloff=(1.-.54*contact)*mix(vec3(1.),vec3(1.04,.84,.66),bounce);
+        vec3 hair=pigment*falloff*(.29+.16*layer+.77*seed+.19*tuft);
+        ALBEDO=mix(ALBEDO,hair,ankle);
+        ALPHA=mix(ALPHA,opacity*(.55+.29*grazing)*ankle,smoothstep(.0,.5,ankle));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

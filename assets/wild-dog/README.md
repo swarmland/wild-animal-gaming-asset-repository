@@ -157,6 +157,33 @@ Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
+### Short coat on the lower legs
+
+[Compare the original on the left with the new coat on the right](ankle.mp4)
+or [compare LOD0, LOD1 and LOD2 from left to right](ankle-levels.mp4).
+The camera follows a forepaw for 96 frames of Trot and circles the feet for
+96 frames of Listen. Both shots use detailed contact shadows.
+
+With `--coat`, the five existing layers comb down the shin and forward over the toes.
+The hair pattern follows the mesh. A warm tint and shade fade as the foot rises
+above the preview floor at world Y = 0. This approximates reflected light on
+flat ground. Adjust that height for other terrain. Set `ankle_coat` to false on
+each coat material to disable the effect. Claw vertices and the bottom 6 mm
+of the resting foot receive no added coat. The GLB alone omits this effect.
+
+Run from the repository root with NumPy installed.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses" --paws
+python3 -B assets/wild-dog/check_paw_coat.py "$poses"
+```
+
+Across 400 samples per behavior, the lower bounds on coated vertex clearance
+were 6.64, 6.56 and 13.56 mm respectively. These include an allowance for
+outward and tangential fur displacement. The check covers sampled poses,
+without testing continuous motion between them.
+
 ### Chin on the coarse mesh
 
 [Compare LOD2 without and with the chin coat](chin.mp4) and [watch all three levels](chin-levels.mp4). Trot occupies the first 24 frames. Listen runs for 96 frames as the camera moves from one profile to the other and back. The clips run at 30 fps.
