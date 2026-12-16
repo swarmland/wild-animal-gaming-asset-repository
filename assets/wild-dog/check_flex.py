@@ -1,5 +1,6 @@
 """Evaluate both hind legs in the 400 Godot samples of each behavior."""
 from check_hock import Leg, root, poses
+from soft_shin import before_shin
 from flex_hock import flex, original
 import numpy as np
 
@@ -18,7 +19,7 @@ def normals(points, faces):
 for lod in range(3):
     path = root/f'wild-dog-lod{lod}.glb'
     before = Leg(original(path))
-    after = Leg(path.read_bytes())
+    after = Leg(before_shin(path, path.read_bytes()))
     assert flex(Leg(bytearray(before.data))) == after.data
     ids = np.flatnonzero((before.w!=after.w).any(1))
     assert len(ids)==[640,264,84][lod]

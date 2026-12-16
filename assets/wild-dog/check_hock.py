@@ -67,6 +67,8 @@ def revised():
 
 def before_thigh(path, data):
     from flex_hock import original, flex
+    from soft_shin import before_shin
+    data = before_shin(path, data)
     pre_flex = original(path)
     assert flex(Leg(bytearray(pre_flex))) == data
     data = pre_flex
@@ -127,8 +129,9 @@ def measure(ref, curve):
 
 
 if __name__ == '__main__':
-    after = Leg(low.read_bytes())
-    before = Leg(prior_verified(low,after.data))
+    from soft_shin import before_shin
+    after = Leg(before_shin(low, low.read_bytes()))
+    before = Leg(prior_verified(low,low.read_bytes()))
     src = Leg(high.read_bytes())
     assert len(after.faces)==4998
     changed = np.flatnonzero(np.any(before.v!=after.v,axis=1))

@@ -543,9 +543,22 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 The new check also compares the animation tracks and verifies that the changed vertex data stays within the lid and hair regions. The historical cheek and sole comparisons exclude these regions. All 524 lid hairs intersected the moving lid at 21 blink weights, and no eye triangle centers were visible at full closure in the 18 sampled views.
 
-## Hind-leg flexion in Trot
+## Coarse shin during recovery
 
-[Compare ebad3bc on the left and the current leg on the right](flex.mp4). [Watch all three levels](flex-levels.mp4). Trot runs at quarter speed for the first 96 frames. Listen follows at normal speed.
+[Watch LOD2 before and after](shin.mp4) or [compare LOD0, LOD1 and LOD2](shin-levels.mp4). In the first film, e4409db is on the left. Watch the raised leg above the hock during the first 96 frames of quarter-speed Trot. Listen follows at normal speed.
+
+The torso used to draw the coarse shin forward during recovery. Two rings on each leg now follow the shin and thigh more closely. Their rest centers move forward by 3 and 11 mm to follow the dense outline. This changes positions and joint weights on 56 vertices. UVs, normals, animation tracks and the other two meshes stay unchanged. The coarse hock still has a sharp corner up close.
+
+| Peak sampled shin gap to LOD0 | e4409db | Revised |
+| --- | ---: | ---: |
+| Trot | 34.07 mm | 5.01 mm |
+| Listen | 13.70 mm | 4.55 mm |
+
+After generating the poses below, run `python3 assets/wild-dog/check_shin.py "$poses"` with e4409db in Git history. The check measures four front and four rear points per shin against the coarse segments in side view over 400 samples per clip. It measures agreement across levels, not anatomical accuracy. No affected triangle reversed relative to the previous mesh. The earlier checks reconstruct the preceding revision first.
+
+## Hind-leg flexion in Trot at e4409db
+
+[Compare ebad3bc on the left and e4409db on the right](flex.mp4). [Watch all three levels](flex-levels.mp4). Trot runs at quarter speed for the first 96 frames. Listen follows at normal speed.
 
 The hock now draws up and back during recovery. A smooth change in joint weights lets the upper leg influence the bend while the foot stays on its original track. This affects 640, 264 and 84 vertices at LOD0 through LOD2. The updated GLBs keep the same geometry, textures, skeleton and animation keys. The bend is an artistic estimate.
 
