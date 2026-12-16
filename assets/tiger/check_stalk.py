@@ -56,6 +56,8 @@ for lod in range(3):
     print('reweighted',np.count_nonzero(loss),loss.max())
     from groom_cheeks import groom
     roots = groom(expect,lod)
+    from taper_lids import taper
+    taper(expect,lod)
     assert data==expect
     assert np.allclose(weights.sum(1),1.,atol=1e-5)
     assert np.all(weights>=0)

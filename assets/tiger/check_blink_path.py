@@ -1,6 +1,8 @@
 """Compare both upper lids against the corneal surfaces in background Blender."""
 import numpy as np,sys,subprocess,json,struct
 from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from groom_cheeks import groom
 for lod in range(3):
     path=Path(__file__).parent/f'tiger-lod{lod}.glb'
     data=path.read_bytes()
@@ -30,6 +32,10 @@ for lod in range(3):
     hair=(u<16)&(w>139)&(w<160)
     eye=(u<210)&(w<135)&(x>.9)
     lid&=np.arange(len(v))<=np.flatnonzero(lid)[[828,540,468][lod]-1]
+    # Replay the independently verified cheek change on the reference
+    # so that a change anywhere else outside the eye still fails the test.
+    old=bytearray(old)
+    groom(old,lod)
     oldend=20+int.from_bytes(old[12:16],'little')
     prior=json.loads(old[20:oldend])
     assert doc['animations']==prior['animations']

@@ -50,6 +50,14 @@ Godot 4.7.2 loaded each GLB with GLTFState.HANDLE_BINARY_EMBED_AS_UNCOMPRESSED. 
 
 Check the cheek ruff, neck texture changes and lower jaw from oblique angles. The five-minute uneven-terrain test, complete gait coverage and separate GPU and skinning measurements remain open.
 
+### Eyelid corners
+
+[Watch the blink at normal speed](lid-taper.mp4) with 2ed7850 on the left and the shorter lid extensions on the right. [Compare open and closed poses at all three levels](lid-taper.jpg). Rows run from LOD0 to LOD2 and the earlier mesh comes first in each pair. The change is subtle from the front. The outer corner still has a straight edge at some angles.
+
+The rim recedes up to 1.35 mm at the corner. The fold beyond it sits up to 2.85 mm farther back. Each hair moves with its attachment triangle. The vertex shift is the same in the open and closed poses. The Stalk check reconstructs these edits with taper_lids.py and compares the complete GLB. At 101 blink weights the smallest projected triangle area relative to 2ed7850 was 41.6%, 61.2% and 67.2% across 704, 448 and 384 front lid triangles respectively.
+
+The collision test below replays the cheek grooming on the older reference so those changes are accounted for when comparing the rest of the mesh. The revised lids passed the same 1,515 sampled combinations. All 524 modeled hairs met the lids at 21 closure weights in check_lid_fur.py.
+
 ### Partial blinks
 
 [Watch the blink at one-eighth speed](blink.mp4). On the left, a sliver of gold iris shows through the upper lid as the eye reopens in LookAround. The revised lid on the right moves farther forward over the cornea. The upper crease still looks angular in close-up.
