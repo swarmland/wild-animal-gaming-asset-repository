@@ -5,6 +5,7 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform float plains_iris : hint_range(0.,1.) = 1.;
 uniform vec3 plains_sun = vec3(0.);
 uniform float plains_strength : hint_range(0.,1.) = 1.;
 uniform float iris_light : hint_range(0.,1.) = 1.;
@@ -90,6 +91,39 @@ void fragment() {
         alpha+=transmission*(bounce+reflection);
     }
     if (dot(plains_sun,plains_sun)>.5) {
+        // The iris pattern follows the atlas during eye motion. The pupil
+        // extends to radius .51. Taper the fine spokes as they get small.
+        float theta=atan(q.y,q.x+.00001);
+        float detail=1.-smoothstep(.008,.057,length(fwidth(q)));
+        float fiber_angle=theta+.019*sin(theta*8.+4.*r)+.007*sin(17.*theta-6.*r);
+        float fleck=.5+.23*sin(31.*fiber_angle+5.*r)+.17*sin(67.*fiber_angle-4.*r)
+                    +.10*sin(113.*fiber_angle+7.*r);
+        // Stagger the light and dark portions at different radii. Keep
+        // the fine grain of the original iris visible.
+        float breakup=sin(21.*theta+42.*r+sin(33.*theta-11.*r));
+        float speck=sin(163.*fiber_angle+17.*r+1.3*breakup);
+        float grain=mix(.5,fleck,.47+.26*breakup)+.082*speck;
+        float fiber=mix(.5,grain,detail);
+        float ring=smoothstep(.48,.57,r)*(1.-smoothstep(.77,.97,r));
+        float collar=.62+.11*(fiber-.5)+.017*sin(theta*11.);
+        float rust=exp(-pow(abs(r-collar)/.065,2.));
+        float low=smoothstep(-.34,.55,q.y);
+        vec3 iris_color=mix(vec3(.055,.024,.012),vec3(.45,.226,.088),fiber*fiber);
+        iris_color*=.64+.74*low+.32*rust;
+        float gain=plains_iris*plains_strength*sky_strength*edge;
+        float veil=gain*(1.-alpha)*(.39*ring+.27*smoothstep(.76,.94,r));
+        color+=veil*iris_color*ring;
+        alpha+=veil;
+        // Break up the long horizon reflection with a brighter sky patch.
+        // The patch stays in world space while the eye swivels underneath.
+        vec3 opening_dir=normalize(vec3(.84,.45,.32));
+        vec3 patch_delta=ray-opening_dir;
+        vec3 sx=dFdx(ray),sy=dFdy(ray);
+        float patch_area=.006+(dot(sx,sx)+dot(sy,sy))/12.;
+        float spark=.006/patch_area*exp(-dot(patch_delta,patch_delta)/patch_area);
+        float glimmer=gain*.77*spark;
+        color=mix(color,vec3(.91,.963,1.),glimmer);
+        alpha=mix(alpha,1.,glimmer);
         // Reflected sun direction and a warm strip just above the horizon.
         // Widen a subpixel sun disc while conserving its integrated light.
         vec3 delta=ray-normalize(plains_sun);

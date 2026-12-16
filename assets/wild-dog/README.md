@@ -426,6 +426,16 @@ At LOD1 the tail shot averaged 24 and 39 nearly white pixels in Trot and Listen 
 
 ## Optional eye reflections in Godot
 
+[Compare the iris before and after](iris.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](iris-levels.mp4). Trot tracks one eye for 24 frames and Listen tracks the other for 96 frames at 30 fps. Both halves of the comparison have the earlier sun and horizon reflection enabled.
+
+With `--field-light`, fine radial markings follow the iris texture as the gaze changes. The pigment darkens at the outer edge and varies along each radius. A small patch of brighter sky stays fixed in world space and reflects off the turning eye. Both effects fade at small screen sizes. Set `plains_iris` to zero on the cornea material to see the earlier version. This shares the same draw pass and leaves the GLBs unchanged.
+
+Run `python3 check_iris.py` in this folder with NumPy and FFmpeg installed. It samples amber pixels in the earlier view, measures horizontal contrast at the same locations in both views and checks the difference during eyelid closure. The comparison uses compressed video. The separate Godot blink test measures iris visibility directly.
+
+At LOD0 the median three-pixel contrast across the amber texture softened from 9.53 to 7.35 gray levels during Trot and from 9.25 to 7.45 during Listen. Across all three paired captures the mean absolute difference on closed frames 101 and 102 stayed below 0.93 gray levels. The outer edge of the upper eyelid still looks jagged at high magnification.
+
+### Earlier sun and horizon
+
 [Compare the previous field reflection on the left with the sun and horizon on the right](plains.mp4). [Watch all three detail levels](plains-levels.mp4). The camera tracks one eye during Trot for 24 frames and the other during Listen for 96 frames at 30 fps.
 
 The standalone preview now connects the reflection shader when you use `--field-light`. Its gradient stands in for the sky and grassland. Wildlife Naturalist uses the plains image. Both take the light direction from the field sun at setup and soften the small highlight as the projected eye shrinks. The warm horizon band is an approximation. Setting `plains_strength` to zero restores the previous field reflection. The GLBs are unchanged.
