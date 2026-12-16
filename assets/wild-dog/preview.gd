@@ -8,6 +8,7 @@ var camera: Camera3D
 var player: AnimationPlayer
 var contact
 var depth_layer: ShaderMaterial
+var dust
 var pads
 var checking := false
 var elapsed := 0.0
@@ -115,6 +116,9 @@ func setup():
             push_error("Missing paw pad centers")
             quit(1)
             return
+    if "--dust" in OS.get_cmdline_user_args():
+        dust = preload("res://assets/wild-dog/footfall.gd").new()
+        root.add_child(dust)
     show_pose(0.0)
 
 func show_pose(seconds: float, delta := 0.0):
@@ -125,8 +129,9 @@ func show_pose(seconds: float, delta := 0.0):
         else:
             contact.begin(player, clip, clip == CLIPS[1])
     player.advance(delta)
+    var travel := delta*1.625 if clip==CLIPS[0] else 0.
     if not contact.tracks.is_empty():
-        contact.advance_step(delta)
+        travel = contact.advance_step(delta)
     else:
         contact.resolve()
     var angle := TAU * seconds / 8.0
@@ -140,6 +145,7 @@ func show_pose(seconds: float, delta := 0.0):
     camera.look_at_from_position(camera.position, CENTER)
     if depth_layer:
         preload("res://assets/wild-dog/leg_depth.gd").follow(depth_layer,contact.rig)
+    if dust: dust.advance(contact,delta,travel)
     if pads: pads.project(contact.rig,camera)
 
 func _process(delta):

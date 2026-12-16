@@ -20,7 +20,7 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 [Compare the previous lighting on the left and revised daylight on the right](daylight.mp4). The field camera follows the same animation on both sides. The new lighting uses a warm sun and a cooler directional light that casts a soft shadow under the torso. The field scene also projects diffuse shade between the shoulder and hip joints onto the ground. This approximation assumes a flat surface.
 
-To reproduce the turntable, append `-- --field-light --coat --paw-shade --perspective` to the command above. The camera uses a horizontal field of view of about 22° and a distance of 2.55 frame widths. Omit `--perspective` for the original orthographic framing. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+To reproduce the turntable, append `-- --field-light --coat --paw-shade --perspective --dust` to the command above. The camera uses a horizontal field of view of about 22° and a distance of 2.55 frame widths. Omit `--perspective` for the original orthographic framing. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
 
 [Compare Trot and Listen at LOD0, LOD1 and LOD2](lens-levels.mp4) from left to right at 30 fps. The field scene uses perspective and narrows the field of view during the portrait. The background remains a panorama. Foot shadows use a local approximation to the ground projection at each contact.
 
@@ -760,3 +760,9 @@ Run `python3 check_leg_depth.py` beside the comparison with NumPy and FFmpeg ins
 | Listen | 41.28° → 34.54° | 2.67 → 2.49 mm | 3.66 → 3.01 mm |
 
 Run `python3 assets/wild-dog/check_round.py "$poses"` after the Godot sampling command above, with 44974ae in Git history. Each value is the maximum across both legs, the front and back contours and 400 poses per clip. The distance checks use LOD0 rows 4–8 around the bend and rows 1–5 below it. No edited triangle flipped relative to the original. The shin and toe checks replay the earlier edits separately. LOD2 sole travel measured 0.171 mm or less. Some corners remain visible up close, and matching the dense model does not establish anatomical accuracy.
+
+### Dry ground
+
+Add `--dust` to the preview for [a short puff at touchdown](dust.mp4) (off above, on below). [Compare all three detail levels](dust-levels.mp4) from left to right. Each paw must lift before it can trigger again. Specks and haze move with the ground as Trot slows into Listen. The effect assumes flat, dry soil and runs in Godot outside the GLBs.
+
+Run `FAUNA_LOD=0 godot --headless --path . --script res://assets/wild-dog/check_dust.gd -- --dust --perspective --field-light --coat --paw-shade` and repeat with 1 and 2. All three levels recorded four landings per paw over four strides at 24, 30, 60 and 120 fps. The particle pool emptied by the end of the stop test.
