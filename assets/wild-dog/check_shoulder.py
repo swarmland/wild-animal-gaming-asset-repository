@@ -3,7 +3,8 @@ from pathlib import Path
 import json, sys, hashlib
 import numpy as np
 
-ventral = '--ventral' in sys.argv
+thigh = '--thigh' in sys.argv
+ventral = '--ventral' in sys.argv or thigh
 for lod in range(3):
     path = Path(__file__).parent / f'wild-dog-lod{lod}.glb'
     data = path.read_bytes()
@@ -28,6 +29,8 @@ for lod in range(3):
     if ventral:
         # Include both the leg and torso islands at the brisket.
         keep=(x>-.45)&(x<.52)&(y>.2)&(y<.75)
+        if thigh:
+            keep=(x>-.62)&(x<-.08)&(y>.15)&(y<.69)
     faces = faces[keep[faces].all(1)]
     if not ventral:
         assert len(faces) == [1024,438,153][lod]
@@ -59,8 +62,11 @@ for lod in range(3):
         mask=(fade(-340,-210,x)*fade(431,324,x)
               *fade(126-69*front,48-29*front,abs(z))
               *fade(base-73,base-27,y)*fade(base+149,base+64,y))
+        if thigh:
+            mask=(fade(-553,-463,x)*fade(-165,-272,x)
+                  *fade(243,345,y)*fade(567,497,y)*fade(108,58,abs(z)))
         inside=mask[faces].mean(axis=1)>.5
-        print(path.name,'ventral triangles',inside.sum())
+        print(path.name,'thigh triangles' if thigh else 'ventral triangles',inside.sum())
         assert inside.any()
         field=np.column_stack((x+.27*z,y,z-.19*x))*[.016,.018,.022]
     else:
@@ -96,7 +102,7 @@ for lod in range(3):
     for clip,section in [('Trot',slice(0,60)),('Listen',slice(60,None))]:
         measures=[np.percentile(np.array(r)[section,inside],95) for r in (ratios,field_ratios)]
         assert measures[1] < measures[0]
-        print(clip,'ventral' if ventral else 'inner foreleg','p95 UV vs marking field',np.round(measures,2))
+        print(clip,'thigh' if thigh else 'ventral' if ventral else 'inner foreleg','p95 UV vs marking field',np.round(measures,2))
     if ventral:
         continue
     for name, values in [('Bind',stretch(v[vertices].astype(float))),

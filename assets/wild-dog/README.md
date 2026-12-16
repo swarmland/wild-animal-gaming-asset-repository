@@ -941,3 +941,17 @@ After generating poses with sample_throat.gd, run `python3 assets/wild-dog/check
 | LOD0 | 296 | 5.16 | 2.52 | 4.25 | 1.35 |
 | LOD1 | 118 | 5.02 | 2.17 | 4.29 | 1.35 |
 | LOD2 | 63 | 5.34 | 2.04 | 4.29 | 1.36 |
+
+### Fur across the rear leg folds
+
+[Watch the underside through both motions](thighcoat.mp4). Columns show LOD0 through LOD2. The upper row shows the previous appearance and the lower row enables `thigh_coat`. The camera looks up from below the floor to expose the fold where the hind legs meet the belly. The first 48 frames show two Trot cycles from different sides. The next 96 follow Listen. The field film shows the normal viewing angle.
+
+The Godot shader extends the belly coat over the inner thighs using positions from the bind pose. Short hairs follow the belly near the midline and turn down the legs at the sides. The markings retain some original color, with a softer pale patch on each thigh. This changes the appearance in the coated preview and leaves the GLB textures unchanged.
+
+Generate fresh poses as for the brisket check. Run `python3 assets/wild-dog/check_shoulder.py -- "$poses" --thigh` with NumPy. For triangles with mean fold weight above 0.5, the test measures the ratio between the largest and smallest directional scales. Each value is the 95th percentile over 60 poses per clip. These results compare the original UVs and the added three-dimensional marking coordinates before blending.
+
+| Level | Triangles | Trot UV | Trot volume | Listen UV | Listen volume |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 423 | 4.32 | 2.20 | 3.90 | 1.30 |
+| LOD1 | 208 | 4.64 | 2.11 | 4.12 | 1.33 |
+| LOD2 | 82 | 5.07 | 2.11 | 4.65 | 1.34 |

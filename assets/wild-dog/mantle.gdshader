@@ -33,6 +33,8 @@ varying float facial;
 uniform bool guard_grain = true;
 uniform bool muzzle_coat = true;
 varying float muzzle;
+uniform bool thigh_coat = true;
+varying float thigh;
 uniform bool ventral_coat = true;
 varying float underside;
 uniform bool inner_foreleg = true;
@@ -101,6 +103,7 @@ void vertex(){
     flank=0.;
     elbow=0.;
     underside=0.;
+    thigh=0.;
     rump=0.;
     brush=0.;
     if(face_coat && flank_coat){
@@ -162,7 +165,17 @@ void vertex(){
             underside=smoothstep(-.34,-.21,root.x)*(1.-smoothstep(.324,.431,root.x))
                     *(1.-smoothstep(.048-.029*front,.126-.069*front,lateral))
                     *smoothstep(base-.073,base-.027,root.y)*(1.-smoothstep(base+.064,base+.149,root.y));
+            if(thigh_coat){
+                // The rear leg and belly charts share the same positions
+                // along the fold. Continue the coat across that cut.
+                float fold=smoothstep(-.553,-.463,root.x)*(1.-smoothstep(-.272,-.165,root.x))
+                          *smoothstep(.243,.345,root.y)*(1.-smoothstep(.497,.567,root.y))
+                          *(1.-smoothstep(.058,.108,lateral));
+                underside=max(underside,fold);
+                thigh=fold*smoothstep(.012,.059,lateral)*(1.-smoothstep(.348,.504,root.y));
+            }
             sweep=mix(sweep,vec3(-1.09,-.44,.7*root.z),underside);
+            sweep=mix(sweep,vec3(-.36,-1.12,.18*root.z),thigh);
             reach=mix(reach,.43,underside);
             coverage=max(coverage,underside);
         }
@@ -534,12 +547,27 @@ void fragment(){
         vec3 comb=vec3(lateral,depth,axis);
         float lock=fiber_volume(comb*vec3(.38,.32,.055));
         float hair=fiber_volume(comb*vec3(1.57,1.43,.149));
+        if(thigh>.001){
+            // Use a second volume instead of rotating the coordinates
+            // through the fold, which would pinch the grain at the bend.
+            float crosswise=q.x-.18*(q.y-366.)+.92*sin(.079*q.y+.053*q.z);
+            vec3 drop=vec3(crosswise,q.z+.7*sin(.047*q.y+.023*q.x),q.y+.18*q.x);
+            float down_lock=fiber_volume(drop*vec3(.36,.34,.062));
+            float down_hair=fiber_volume(drop*vec3(1.52,1.41,.172));
+            hair=mix(hair,down_hair,thigh);
+            lock=mix(lock,down_lock,thigh);
+        }
+
         float fade=1.-smoothstep(.6,3.3,footprint);
         float grain=.68*mix(.5,hair,fade)+.32*lock;
         float spot=fiber_volume((q+vec3(.27*q.z,.0,-.19*q.x))*vec3(.016,.018,.022));
         float edge=spot+.16*(lock-.5)+.08*(hair-.5);
         vec3 marking=mix(vec3(.072,.047,.034),vec3(.414,.355,.292),smoothstep(.28,.76,edge));
-        vec3 dye=mix(textureLod(coat,UV,3.45).rgb,marking,.38)*COLOR.rgb;
+        float rear_mix=thigh_coat ? smoothstep(171.,302.,-q.x) : 0.;
+        // Let pale patches show through at the inside of each thigh.
+        float pale=rear_mix*smoothstep(18.,55.,abs(q.z))*(1.-smoothstep(368.,488.,q.y));
+        marking=mix(marking,vec3(.78,.707,.624),pale*smoothstep(.29,.68,edge)*.68);
+        vec3 dye=mix(textureLod(coat,UV,3.45).rgb,marking,.38+.41*rear_mix-.21*pale)*COLOR.rgb;
         float tips=smoothstep(.085+.61*layer,.35+.61*layer,grain);
         ALBEDO=mix(ALBEDO,dye*(.42+.20*layer+.94*grain),underside);
         ALPHA=max(ALPHA,underside*max(.94*(1.-smoothstep(.18,.48,layer)),tips*(.63+.22*grazing)));
