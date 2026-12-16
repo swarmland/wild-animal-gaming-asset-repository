@@ -10,6 +10,7 @@ uniform vec3 bend;
 uniform vec3 upper;
 uniform vec3 middle;
 uniform vec3 lower;
+uniform float wear_gain = 1.;
 uniform float ivory_gain = 1.;
 uniform vec3 near_ear;
 uniform vec3 far_ear;
@@ -113,7 +114,35 @@ void fragment(){
     vec2 plane=mm+vec2(-1.634,0.);
     vec2 cheek_uv=vec2(1057.+.354*plane.x,791.-.213*plane.y-.112*plane.x)/vec2(1536.,1024.);
     vec2 cx=dFdx(cheek_uv),cy=dFdy(cheek_uv);
-    if(socket_weight>.001){
+    // Both sides of the atlas cut share a meridian. Integer circumferential
+    // repeats keep the fibers aligned while the head and camera turn.
+    float around=(uv.y-14.)*.01;
+    float along=(uv.x-350.)/268.;
+    vec2 fiber=vec2(along*1.94,around*7.+.14*sin(along*7.3));
+    vec2 worn=vec2(along*4.8,around*2.);
+    vec2 fx1=dFdx(fiber),fy1=dFdy(fiber),wx=dFdx(worn),wy=dFdy(worn);
+    if(wear_gain>0. && uv.x>260. && uv.x<630. && uv.y>12. && uv.y<116.){
+        vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+        float line=textureGrad(cells,fiber,fx1,fy1).r;
+        float grain=textureGrad(cells,worn,wx,wy).r;
+        float rough=textureGrad(cells,worn*3.,wx*3.,wy*3.).r;
+        float edge=uv.x-350.+1.4*(grain-.3);
+        float tooth=smoothstep(-1.4,2.4,edge);
+        float base=1.-smoothstep(.0,.47,along);
+        float polish=smoothstep(.63,.99,along);
+        float stain=(.30+.7*base)*(1.-.65*polish);
+        float light=smoothstep(-.64,.88,dot(n,to_sun));
+        float sky=smoothstep(-.95,.95,n.y);
+        vec3 tint=mix(vec3(.89,.816,.69),vec3(.73,.566,.39),.55*base);
+        vec3 ivory=tint*(.68+.19*sky+.23*light);
+        ivory*=1.+stain*(.31*(line-.30)+.175*(grain-.30));
+        float wrinkle=.18*(rough-.30)+.33*(grain-.30);
+        vec3 hide=vec3(.395,.301,.231)*(.78+.38*light+wrinkle);
+        float amount=mix(.52,.48+.22*(1.-sky),tooth)*wear_gain;
+        float opacity=shade+(1.-shade)*amount;
+        ALBEDO=mix(mix(hide,ivory,tooth),vec3(.009,.006,.005),shade/max(.001,opacity));
+        ALPHA=opacity*contact_gain;
+    }else if(socket_weight>.001){
         float grain=textureGrad(cells,grain_uv,gx,gy).r;
         float rough=textureGrad(cells,grain_uv*.38+vec2(.12,.43),gx*.38,gy*.38).r;
         float radius=radial+2.3*(rough-.28)+1.5*sin(.165*mm.x+.063*mm.y);

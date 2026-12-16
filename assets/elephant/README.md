@@ -582,3 +582,11 @@ python3 assets/elephant/check_tail_skin.py
 ```
 
 The first check limits changes to the two texture rectangles and verifies that all non-image buffers match the previous version. The earlier leg tests exclude these rectangles from their image comparisons. The separate tail motion test above found no detached roots across 1,728 sampled poses.
+
+### Tusk surface in field light
+
+[Compare the previous shader on the left and the revised tusks on the right](wear.mp4) or [watch LOD0 through LOD2 from left to right](wear-levels.mp4). Each film follows one Walk and one EarFan loop at 30 fps. In the Godot preview use `--field-light`. The GLBs are unchanged.
+
+The contact pass now blends in warm reflected light on the underside of each tusk. The shading still follows the moving trunk. Fine lengthwise markings repeat an integer number of times around the circumference to meet across the inner texture cut. The pattern fades toward each worn tip. The socket uses a rougher texture. Its raised lip still shows a hard outline in profile.
+
+Run `python3 assets/elephant/check_wear.py` with NumPy and FFmpeg installed. In each half of the paired video the check samples four narrow strips inside the tusk. It averages the largest five-pixel drop in grayscale brightness in each strip. The drop fell from 47.88 to 20.46 in Walk frame 23 and from 46.71 to 20.00 in video frame 108 during EarFan. These samples measure the abrupt shadow boundary in two close-ups. The lighting remains an approximation.
