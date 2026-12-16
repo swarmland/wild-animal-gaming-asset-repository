@@ -157,6 +157,32 @@ Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
+### Fur through the hocks, wrists and tail
+
+[Compare the earlier coat on the left with the new coat on the right](leg-coat.mp4)
+or [see the three levels from LOD0 to LOD2](leg-coat-levels.mp4).
+The camera follows the hocks for 96 frames of Trot, then moves around the
+tail for 96 frames of Listen. Look at the back of the white tip as it points
+toward the camera. Individual guard hairs still stand out in this view.
+
+With `--coat`, the downward comb overlaps the short ankle fur before the
+latter fades. The denser layer determines opacity in the overlap. At all
+levels, the same five passes add fine fur at the base of the tail and
+across the rounded tip. Set `join_coat` to false on each fur material to see
+the earlier version. These effects require Godot and leave the GLBs unchanged.
+
+Run `python3 -B assets/wild-dog/check_leg_coat.py` from the repository root
+with NumPy installed. The test evaluates the vertex masks in the 210 to
+345 mm band above the floor in the rest mesh, across all four legs.
+The count includes UV duplicates. A full weight allows the fur layers to
+reach their intended length. It does not mean that every pixel is opaque.
+
+| Detail | Leg vertices | Below half weight before | Below half weight after | Tail base above half weight | Tail tip above half weight |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 708 | 452 | 0 | 616 | 1616 |
+| LOD1 | 346 | 214 | 0 | 262 | 656 |
+| LOD2 | 126 | 70 | 0 | 10 | 29 |
+
 ### Coarse toe silhouettes
 
 [Compare the previous LOD2 on the left with the fitted toes on the right](toe-fit.mp4).
@@ -253,11 +279,11 @@ Run `blender --background --factory-startup --python-exit-code 1 --python check_
 
 ### Tail fur at the lowest detail level
 
-[Compare LOD2 before and after](brush.mp4) with 0d8152f on the left. [Compare all three current levels](brush-levels.mp4) from LOD0 to LOD2 or [watch the LOD2 turntable](brush-orbit.mp4). The paired field shots follow 24 frames of Trot and 96 frames of Listen at 30 fps.
+[Compare LOD2 before and after](brush.mp4) with 0d8152f on the left. [Compare the three earlier levels](brush-levels.mp4) from LOD0 to LOD2 or [watch the LOD2 turntable](brush-orbit.mp4). The paired field shots follow 24 frames of Trot and 96 frames of Listen at 30 fps.
 
 Run `FAUNA_LOD=2 godot --path . --script res://assets/wild-dog/preview.gd -- --coat --field-light --paw-shade` from the project root. The five existing coat layers taper along the skinned tail. Two projections of the vertex positions at rest carry the grain across the white tip. This leaves the GLBs, triangle counts and higher-detail tufts unchanged. Fine parallel lines can remain on the silhouette at high magnification.
 
-Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.gd` to verify that the tail effect is enabled on all five layers at LOD2 only. The shader selects the low mesh by its 79 tail-weighted vertices including UV duplicates. The last five rings contain 35 distinct vertices. Recheck the selection if changing the mesh topology.
+Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.gd` to verify that the full-length tail effect is enabled on all five layers at LOD2 only. The shader selects the low mesh by its 79 tail-weighted vertices including UV duplicates. The last five rings contain 35 distinct vertices. Recheck the selection if changing the mesh topology.
 
 In the new 1440 × 900 field captures, none of the 360 frames contained a pixel with all three channels at or above 250. The matched LOD2 baseline also had zero. The earlier highlight results below use older lighting and recordings.
 

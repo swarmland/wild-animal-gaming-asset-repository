@@ -18,6 +18,7 @@ varying float facial;
 uniform bool muzzle_coat = true;
 varying float muzzle;
 uniform bool ankle_coat = true;
+uniform bool join_coat = true;
 varying float ankle;
 uniform bool cheek_fringe = false;
 varying float fringe;
@@ -87,6 +88,13 @@ void vertex(){
         float length_mask=smoothstep(-.56,-.43,root.x)*(1.-smoothstep(.39,.51,root.x));
         float limb=smoothstep(.27,.475,root.y);
         flank=length_mask*limb*smoothstep(.054,.109,abs(root.z));
+        // Carry the downward comb through the hock and wrist before
+        // the short lower coat fades. Keep the belly and pads clear.
+        if(join_coat && ankle_coat){
+            float joint=body*smoothstep(.133,.206,root.y)*(1.-smoothstep(.385,.538,root.y));
+            joint*=smoothstep(.126,.212,abs(root.x))*smoothstep(.016,.053,abs(root.z));
+            flank=max(flank,joint);
+        }
         float leg=smoothstep(.13,.35,abs(root.x))*(1.-smoothstep(.40,.72,root.y));
         vec3 flow=mix(vec3(-1.34,-.58,0.),vec3(-.46,-1.29,0.),leg);
         sweep=mix(sweep,flow,flank);
@@ -94,8 +102,19 @@ void vertex(){
         sweep=mix(sweep,vec3(-.51,-1.08,.56*root.z/.13),rump);
         reach=mix(reach,.54,rump);
         coverage=max(coverage,rump);
+        if(join_coat && body<.5){
+            // A short comb over the bare section before the modeled tufts.
+            brush=smoothstep(-.732,-.608,root.x)*(1.-smoothstep(-.542,-.466,root.x));
+            // Fine underfur across the end cap. Fade before the tips of
+            // the longer guard hairs that already define the outline.
+            float cap=(1.-smoothstep(-1.048,-.955,root.x))*smoothstep(-1.118,-1.087,root.x);
+            brush=max(brush,cap);
+            reach=mix(reach,.69-.17*cap,brush);
+            sweep=mix(sweep,vec3(-1.29,-.76,0.),brush);
+            coverage=max(coverage,brush);
+        }
         if(tail_coat && body<.5){
-            brush=1.-smoothstep(-.887,-.595,root.x);
+            brush=max(brush,1.-smoothstep(-.887,-.595,root.x));
             // Comb toward the tip and taper the radius at the terminal cap.
             float tip=1.-smoothstep(-1.09,-.99,root.x);
             reach=mix(reach,1.19-.45*tip,brush);
@@ -234,6 +253,13 @@ void fragment(){
         side+=bend*1.8+layer*1.67*cos(.26*q.z+.12*q.x);
         float grain=mix(noise2(vec2(arc*1.82,q.x*.129)),noise2(vec2(side*1.84,q.x*.133)),top);
         float clump=mix(noise2(vec2(arc*.38,q.x*.048)),noise2(vec2(side*.38,q.x*.048)),top);
+        if(join_coat){
+            float end_weight=1.-smoothstep(-1082.,-1024.,q.x);
+            float curl=.62*sin(.093*q.z+.07*y)+.41*sin(.19*q.z-.11*y);
+            vec2 end_uv=vec2(q.z+.22*y+curl+.32*layer,y-.26*q.x);
+            grain=mix(grain,noise2(end_uv*vec2(1.3,.34)),end_weight);
+            clump=mix(clump,noise2(end_uv*vec2(.34,.09)),end_weight);
+        }
         seed=mix(grain,.5,smoothstep(1.35,5.,footprint));
         tuft=mix(clump,.5,smoothstep(4.,9.,footprint));
     }
@@ -317,6 +343,10 @@ void fragment(){
     }
     if(brush>0.){
         ALBEDO=pigment*(.48+.10*layer+.43*seed+.20*tuft);
+        if(join_coat){
+            float end_weight=1.-smoothstep(-1.074,-.988,root.x);
+            ALBEDO=mix(ALBEDO,pigment*(.34+.23*layer+.68*seed+.16*tuft),end_weight);
+        }
         float cover=smoothstep(.19+.46*layer-blur,.19+.46*layer+blur,height);
         float strand=noise2(vec2(root.x*246.,(root.y+.63*root.z)*1312.));
         ALPHA=cover*brush*(.52+.26*grazing)*mix(1.,strand,smoothstep(.2,.78,grazing));
@@ -353,7 +383,12 @@ void fragment(){
         vec3 falloff=(1.-.54*contact)*mix(vec3(1.),vec3(1.04,.84,.66),bounce);
         vec3 hair=pigment*falloff*(.29+.16*layer+.77*seed+.19*tuft);
         ALBEDO=mix(ALBEDO,hair,ankle);
-        ALPHA=mix(ALPHA,opacity*(.55+.29*grazing)*ankle,smoothstep(.0,.5,ankle));
+        float lower=opacity*(.55+.29*grazing)*ankle;
+        if(join_coat && flank>0.){
+            ALPHA=max(ALPHA,lower);
+        }else{
+            ALPHA=mix(ALPHA,lower,smoothstep(.0,.5,ankle));
+        }
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

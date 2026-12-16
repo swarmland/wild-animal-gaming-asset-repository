@@ -27,7 +27,8 @@ for level in range(3):
     x, h, z = m.v[ids].T
     assert (abs(x)>.10).all() and (abs(z)>.025).all()
     assert len(set(zip(np.sign(x), np.sign(z)))) == 4
-    # Below 176 mm the flank mask is zero. Upper blend uses a loose
+    # Below 176 mm the ankle fully overrides the joint comb wherever
+    # the latter is active. The upper blend uses a loose
     # 16 mm bound for the full shell including its tangent offset.
     target = .18+.23*smooth(.04, .095, h)
     length = .008*mask[ids]*(1+(target-1)*mask[ids])
