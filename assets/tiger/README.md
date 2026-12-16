@@ -46,6 +46,8 @@ To reproduce the lighting in the standalone preview, append `-- --field-light --
 
 A continuous facial texture blends the cheek stripes into the profile. Raised eyelids and muzzle contours now catch light during LookAround. The field video closes in on the head.
 
+In the field recording, watch the shade directly underneath each paw as it lifts. Wildlife Naturalist samples each lower leg at two heights. The shade spreads and fades as the leg rises. This effect belongs to the game renderer and is separate from the standalone preview and GLBs. In Godot Web, the directional shadow overlapped all 168 sampled planted paw positions across both loops and all three detail levels.
+
 [Watch the moving-ground field recording](field.mp4). Five additional tail joints delay the tip through each swing. Broader forelegs support the chest, and each paw now has four modeled toes. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 [Watch the 3.2 second close-up loop](attention.mp4). LookAround now pauses between two slow turns. Peak local head rotation was 13.97 degrees. Whisker tips moved up to 4.24 mm relative to the muzzle. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Applying the Godot weights to the GLB vertices showed fixed whisker roots and less than 0.25% strand length change. LOD2 keeps the head motion and blink without hair animation.
