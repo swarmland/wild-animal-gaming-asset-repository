@@ -58,7 +58,8 @@ for lod in range(3):
     roots = groom(expect,lod)
     from taper_lids import taper
     taper(expect,lod)
-    assert data==expect
+    from check_balance import prior_verified
+    assert prior_verified(path,data)==expect
     assert np.allclose(weights.sum(1),1.,atol=1e-5)
     assert np.all(weights>=0)
     # Include adjacent faces using the edited foreleg weights.

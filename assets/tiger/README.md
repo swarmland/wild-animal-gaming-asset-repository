@@ -155,6 +155,22 @@ The tiger’s shadow now follows the shoulder motion and stays sharp under plant
 
 ## Shoulder stripes
 
+[Compare f7ec907 on the left with the current shoulder texture mapping on the right](balance.mp4). [Watch all three detail levels](balance-levels.mp4). The camera follows one side through Stalk and the other through LookAround. The dark curve ahead of the shoulder now follows the leg more evenly. Narrow stripes still bunch near the armpit during compression.
+
+Only 180, 80 and 24 interior UV coordinates changed respectively. The adjustment penalizes stretching and compression while keeping each seam and triangle orientation fixed. The images, positions, animation, skin weights and surface normals are unchanged.
+
+| Detail | Shoulder triangles | Stalk P95 before → after | LookAround P95 before → after |
+| --- | ---: | ---: | ---: |
+| LOD0 | 721 | 4.37 → 2.64 | 3.99 → 2.26 |
+| LOD1 | 340 | 3.55 → 2.59 | 3.00 → 2.10 |
+| LOD2 | 128 | 4.35 → 2.70 | 3.46 → 2.32 |
+
+These are ratios of greatest to least texture scale, pooled over 60 poses per clip. The measurement includes the inner shoulder patches. Generate .pose files with sample_throat.gd, then run `python3 assets/tiger/check_balance.py "$poses"` from the project root with NumPy and commit f7ec907 available. The test compares the same triangles in each pair and verifies that the rest of the GLB is byte-identical.
+
+The earlier blink, Stalk, inner shoulder and sole tests first verify the current UV edit against f7ec907. For the comparisons predating the cheek and lid changes, the tests replay those two changes from 0a8441f and require an exact match. Pose file hashes still refer to the current GLBs.
+
+### Earlier shoulder mapping
+
 [Compare the previous shoulders on the left with the revised shoulders on the right](stripes.jpg). The top two views show Stalk from opposite sides. The bottom row shows LookAround.
 
 Only the texture coordinates changed in the three GLBs. I measured directional stretch on the outer shoulders in 60 skinned poses per loop per LOD. In Stalk the 95th percentile fell from 17.51 to 5.20 at LOD0, 24.76 to 4.11 at LOD1 and 19.36 to 5.68 at LOD2. In LookAround it fell from 15.52 to 4.53, 20.84 to 3.38 and 18.15 to 5.49. The stripe behind the shoulder still bends sharply at some angles.

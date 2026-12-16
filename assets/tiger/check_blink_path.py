@@ -5,7 +5,8 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from groom_cheeks import groom
 for lod in range(3):
     path=Path(__file__).parent/f'tiger-lod{lod}.glb'
-    data=path.read_bytes()
+    from check_balance import prior_verified
+    data=prior_verified(path,path.read_bytes())
     old=subprocess.check_output(['git','show','193c07eab45c57b833ad27a33da1ff34a86a05dc:assets/tiger/'+path.name])
     end=20+int.from_bytes(data[12:16],'little')
     doc=json.loads(data[20:end])

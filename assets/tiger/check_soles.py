@@ -25,7 +25,8 @@ def model(data):
 for lod in range(3):
     path=Path('assets/tiger')/f'tiger-lod{lod}.glb'
     old,p,a,f,old_image=model(subprocess.check_output(['git','show','3e4d47e9aaa86999f202a0067d9a43bde998d140:'+str(path)]))
-    new,q,b,g,new_image=model(path.read_bytes())
+    from check_balance import before_grooming
+    new,q,b,g,new_image=model(before_grooming(path,path.read_bytes()))
     assert len(g)==[49852,19618,4996][lod]
     assert old['animations']==new['animations']
     vertex=a('POSITION')[:,1]<.005
