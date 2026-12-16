@@ -5,6 +5,7 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform float iris_light : hint_range(0.,1.) = 1.;
 uniform float clearing : hint_range(0.,1.) = 1.;
 uniform float sky_strength : hint_range(0.,1.) = 1.;
 
@@ -67,6 +68,25 @@ void fragment() {
     }
     // Composite in one pass so the highlight does not add another mesh draw.
     float base=opacity*mix(1.,falloff,sky_strength)*(1.-shine);
-    ALPHA=base+shine;
-    ALBEDO=(light*base+tint*shine)/max(base+shine,.0001);
+    vec3 color=light*base+tint*shine;
+    float alpha=base+shine;
+    if (forest) {
+        // An uneven strip of skylight between the trees. Its reflection
+        // crosses the pupil as the eye turns under a stationary canopy.
+        float h=ray.y-.42+.055*ray.x-.04*ray.z;
+        float softness=max(.065,.5*fwidth(h));
+        float strip=1.-smoothstep(.035,.035+softness,abs(h));
+        float clouds=smoothstep(.07,.54,luminance);
+        float cover=.46+.54*clouds;
+        float reflection=(strip*.22+.135*exp(-h*h*16.))*cover;
+        // Approximate light returning through the lower iris. Keep the
+        // center clear so only the reflected sky reaches the dark pupil.
+        float annulus=smoothstep(.39,.49,r)*(1.-smoothstep(.68,.94,r));
+        float bounce=annulus*smoothstep(-.23,.58,q.y)*.36;
+        float transmission=iris_light*edge*(1.-alpha);
+        color+=transmission*(vec3(.91,.59,.18)*bounce+cool*reflection);
+        alpha+=transmission*(bounce+reflection);
+    }
+    ALPHA=alpha;
+    ALBEDO=color/max(alpha,.0001);
 }

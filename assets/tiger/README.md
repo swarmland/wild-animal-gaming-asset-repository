@@ -298,11 +298,11 @@ Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/ch
 
 [Compare the earlier forest floor on the left and the top-down texture on the right](trail.mp4). The old demo stretched a narrow strip of the background under the paws. The new field renderer samples a square forest floor texture at equal scale along both ground axes. Overlapping patches of soil, leaves and mottled light follow the ground through the orbit. The light pattern only affects the trail. The plain standalone preview and GLBs are unchanged.
 
-In the encoded orbit movie, the minimum and median foreground detail correlations were 0.900 and 0.915 for Stalk and 0.889 and 0.908 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
+In the encoded orbit movie, the minimum and median foreground detail correlations were 0.900 and 0.917 for Stalk and 0.891 and 0.910 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
 
 Run `python3 assets/tiger/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
-A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.830, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
+A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.828, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
 
 ### Paw loading
 
@@ -333,6 +333,14 @@ Run `python3 assets/tiger/check_digits.py` at the repository root with NumPy and
 The paw test above checked all four feet at each detail level. Every toe met its pad at all 21 load settings. Peak planted slide was below 0.093 mm. This verifies contact with the pad and allows neighboring toes to overlap.
 
 ## Optional eye reflections in Godot
+
+[Compare the earlier shader on the left with the new lighting on the right](iris.mp4). [Watch the current eyes at LOD0, LOD1 and LOD2](iris-levels.mp4). Both films track one eye for the full Stalk cycle, then the opposite eye through LookAround.
+
+The upper pupil reflects a wider strip of sky. Its position follows the reflected world direction, and the backdrop modulates its brightness. The lower iris has a warm return that fades toward the pupil and outer rim. This approximates light inside the eye with a fixed iris mask. It does not simulate refraction or moving branches. Set `iris_light` to zero to reproduce the previous shader. The GLBs have not changed.
+
+Run `python3 check_iris.py` here with NumPy and FFmpeg. In the side-by-side movie, a median of 732 pixels per frame during Stalk and 480 during LookAround brightened by more than 20 gray levels. Frames 125 and 126 (zero-based) had none. At frames 124 and 127 part of the iris was still exposed. The script also accepts full-size 300-frame comparison captures as optional arguments. In a 544 × 288 eye crop, the peak absolute differences during full closure were 12, 13 and 13 gray levels at LOD0 through LOD2. These are encoded video comparisons, subject to compression noise.
+
+### Earlier canopy reflections
 
 [Compare the forest catchlight off and on](clearing.mp4). The camera tracks one eye during Stalk, then the other during LookAround. [Compare LOD0, LOD1 and LOD2 from left to right](clearing-levels.mp4). A pair of closely spaced highlights represents light through a gap above the tree line. Their direction stays fixed in world space as the eye turns. The shader widens the highlights and reduces their peak brightness as the projected eye shrinks. Set `clearing` to zero to disable this addition.
 
