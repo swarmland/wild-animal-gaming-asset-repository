@@ -31,6 +31,22 @@ def check(path):
     assert np.min(vertices[ids, 1]) > 1.12
     assert np.all(np.ptp(vertices[affected, 2], axis=1) < .12)
     bones = [doc["nodes"][i]["name"] for i in doc["skins"][0]["joints"]]
+    # Include the turned edge and the rounded cap, but leave the
+    # middle of each rear spot free of new layers.
+    arc = abs(u - 1384)
+    cap_end = 21 if (len(vertices)+255)//256 == 15 else 33
+    rim = (arc < 137) & (v < 490) & (row < 203) & (
+        ((arc > 35) & (arc < 110)) | (row < cap_end))
+    border = faces[rim[faces].any(axis=1)]
+    outer = np.unique(border)
+    core = (arc >= 123) & (arc <= 137) & (row > 67) & (row < 137) & (v < 490)
+    assert core.any() and not core[outer].any()
+    assert np.all(np.ptp(vertices[border, 2], axis=1) < .12)
+    assert np.min(vertices[outer, 1]) > 1.12
+    for side in (-1, 1):
+        assert (rim & (vertices[:, 2] * side > .1)).sum() >= 30
+    print(path.name, int(rim.sum()), "rim vertices,", len(border), "adjacent triangles")
+    ids = np.union1d(ids, outer)
     joints = read(attrs["JOINTS_0"], 4)[ids]
     weights = read(attrs["WEIGHTS_0"], 4)[ids]
     assert {bones[i] for i in joints[weights > 0]} == {"head", "ear1", "ear-1"}

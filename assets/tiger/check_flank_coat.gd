@@ -25,7 +25,7 @@ func run():
             if not shell or not shell.get_shader_parameter("flank_coat") or shell.get_shader_parameter("rest_points")!=roots or shell.render_priority!=step:
                 quit(1)
                 return
-            for key in ["shin_coat","scapular_coat"]:
+            for key in ["shin_coat","scapular_coat","ear_rim"]:
                 if shell.shader.get_shader_uniform_list().filter(func(u): return u.name==key).size()!=1:
                     quit(1)
                     return

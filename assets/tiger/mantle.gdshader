@@ -55,6 +55,8 @@ float bridge_mask(vec2 p){
 }
 uniform bool cat_ear = true;
 varying float lining;
+uniform bool ear_rim = true;
+varying float velvet;
 uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform bool flank_coat = false;
 varying vec3 root;
@@ -127,6 +129,21 @@ void vertex(){
         sweep=mix(sweep,-TANGENT*1.15-BINORMAL*(.42-.005*row+.18*sin(.073*row)),lining);
         reach=mix(reach,.42,lining);
         coverage=max(coverage,lining);
+    }
+    velvet=0.;
+    if(tiger_ruff && cat_ear && ear_rim && abs(atlas.x-1384.)<137. && atlas.y<490.){
+        float row=atlas.y-(atlas.y>250. ? 272. : 20.);
+        float u=abs(atlas.x-1384.);
+        // Continue the short dark coat around the rolled edge. Keep
+        // the white spot on the back clear of the inner ear lining.
+        float edge=smoothstep(35.,65.,u)*(1.-smoothstep(78.,110.,u));
+        // LOD2 jumps from row 22 to 77. Stop before the longer
+        // triangles can carry cap hairs into the rear spot.
+        float cap_end=textureSize(rest_points,0).y==15 ? 21. : 33.;
+        velvet=max(edge,1.-smoothstep(7.,cap_end,row))*(1.-smoothstep(138.,203.,row));
+        sweep=mix(sweep,-BINORMAL*.65+.16*TANGENT*sin(.083*row),velvet);
+        reach=mix(reach,.17,velvet);
+        coverage=max(coverage,velvet);
     }
     brow=0.;
     if(tiger_ruff && brow_coat){
@@ -473,6 +490,19 @@ void fragment(){
         seed=mix(seed,mix(.5,fine,resolve),forehead);
         tuft=mix(tuft,mix(.5,group,.44+.56*resolve),forehead);
     }
+    if(velvet>0.){
+        // Sample in millimeters so the fibers do not bunch at the cap.
+        vec3 q=root*1000.;
+        float u=abs(q.z)-194.;
+        float h=q.y-1260.;
+        float arc=u+.53*(q.x-853.)-.18*h+.014*u*h;
+        arc+=.77*sin(.28*u+.19*h)+.28*sin(.49*h+.53*u+layer);
+        float fade=1.-smoothstep(.27,1.28,footprint);
+        float fine=noise2(vec2(arc*2.55,h*.31));
+        float group=noise2(vec2(arc*.66,h*.124));
+        seed=mix(seed,mix(.5,fine,fade),velvet);
+        tuft=mix(tuft,mix(.5,group,.31+.69*fade),velvet);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -481,6 +511,7 @@ void fragment(){
     if(shin>0.) blur=mix(blur,clamp(.17*footprint,.06,.41),shin);
     if(paw>0.) blur=clamp(.18*footprint,.055,.43);
     if(bridge_fur>0.) blur=mix(blur,clamp(.23*footprint,.09,.43),bridge_mix);
+    if(velvet>0.) blur=mix(blur,clamp(.22*footprint,.09,.43),velvet);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -504,6 +535,11 @@ void fragment(){
         vec3 hair=vec3(.57,.49,.405)*(.19+.81*depth)*(.26+.74*lip);
         ALBEDO=mix(pigment,hair,.79)*(.18+.36*layer+.88*seed+.38*tuft);
         ALPHA=opacity*lining*(.62+.19*grazing);
+    }
+    if(velvet>0.){
+        vec3 hair=(pigment+vec3(.014,.010,.007))*(.23+.12*layer+.83*seed+.28*tuft);
+        ALBEDO=mix(ALBEDO,hair,velvet);
+        ALPHA=max(ALPHA,opacity*velvet*(.58+.16*grazing)*(1.-.67*layer*grazing));
     }
     if(flank>0.){
         float m=smoothstep(.0,.70,flank);

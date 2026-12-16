@@ -843,3 +843,11 @@ Run `python3 assets/tiger/check_saddle.py` with FFmpeg and NumPy. The paired LOD
 With `--coat` enabled, the shader samples a coarser color mip over the shoulder fold and extends the short chest hairs across it. This reduces streaks where the arm stretches the painted texture. It also softens some stripe edges at close range. The GLB geometry and animation are unchanged.
 
 Run `python3 assets/tiger/check_blade.py` from the repository root with NumPy and FFmpeg. In a fixed central area of the paired LOD0 clip, mean horizontal differences between neighboring 8×8 blocks fell from 16.45 to 10.44 in Stalk and from 16.19 to 13.17 in LookAround. Single pixel differences increased from 7.24 to 8.60 and from 6.70 to 7.06 respectively. These values describe the shift from broad streaks to finer texture. They include natural stripes, so use the film to judge the pattern.
+
+### Fur along the outer ear
+
+[Compare the earlier lining on the left with the revised rim on the right](ear-rim.mp4). The camera follows one ear during 54 frames of Stalk and the other during 96 frames of LookAround. [Compare LOD0, LOD1 and LOD2 from left to right](ear-rim-levels.mp4). The low mesh still has angular corners in profile.
+
+With `--coat` enabled, short hairs turn over the ear edge. The pattern uses the original vertex positions so that the hairs move with the ears. LOD2 tapers the fur earlier at the top to keep it clear of the white spots. The GLBs are unchanged.
+
+Run `python3 check_lining.py` here with NumPy to check the triangles touched by both the lining and the new rim. Across LOD0, LOD1 and LOD2, the rim covers 898, 470 and 180 vertices respectively. Only the head and ear bones influence the affected triangles. None of those triangles include the test vertices in the center of either rear spot.
