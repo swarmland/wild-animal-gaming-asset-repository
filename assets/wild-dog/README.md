@@ -115,9 +115,29 @@ Godot 4.7.2 Mobile on Metal, Apple M5 Pro, 1920 × 1080. Ten independently anima
 
 ## Outer thigh markings
 
+[Compare f8080fa on the left with the revised mapping on the right](thigh.mp4). [Watch all three mesh levels together](thigh-levels.mp4). The camera follows the near hip through Trot and the opposite hip through Listen. The pale patch below the tail still has a sharp edge. Narrow bands across the back of the thigh now stretch less during the stride.
+
+Only interior UVs changed. The check compares the same triangles across 400 Godot poses per behavior on each mesh. The table gives the 95th percentile ratio of greatest to least directional texture scale across all affected triangle samples. A ratio of one indicates equal scale in both directions.
+
+| Level | Moved UVs | Triangles | Trot before → after | Listen before → after |
+| --- | ---: | ---: | ---: | ---: |
+| LOD0 | 434 | 1,002 | 11.43 → 4.08 | 12.28 → 3.85 |
+| LOD1 | 176 | 440 | 9.59 → 4.43 | 10.19 → 4.13 |
+| LOD2 | 56 | 164 | 9.78 → 5.97 | 10.35 → 5.46 |
+
+Run from the repository root with NumPy and f8080fa available. The shared check in check_hock.py verifies UV orientation, fixed seam vertices, unchanged tail coordinates and byte identity outside the UV changes before replaying earlier comparisons.
+
+```sh
+poses=$(mktemp -d)
+godot --headless --path . --script assets/wild-dog/sample_throat.gd -- "$poses" --paws
+python3 assets/wild-dog/check_thigh.py "$poses"
+```
+
+### Earlier rest pose comparison
+
 [Compare the old mapping on the left with the new mapping on the right](coat.jpg). The first two rows show Trot and the last shows Listen. The source coat, geometry, weights and animation are unchanged from a105d49.
 
-Run `python3 check_coat.py` from this directory with NumPy installed. The script measures the ratio of the largest and smallest texture scales on each rest-pose triangle in a fixed region of the outer thighs. A ratio of 1 indicates equal scale in every direction. The 95th percentile fell from 5.77 to 2.82 across 254 triangles at LOD0, from 3.20 to 2.89 across 119 at LOD1 and from 5.07 to 3.31 across 46 at LOD2. This test does not measure skin deformation during animation.
+Run `python3 check_coat.py` from this directory with NumPy installed. The script measures the ratio of the largest and smallest texture scales on each rest-pose triangle in a fixed region of the outer thighs. A ratio of 1 indicates equal scale in every direction. At f8080fa the 95th percentiles were 2.82, 2.89 and 3.31. The current values are 2.35, 2.81 and 3.22 across 254, 119 and 46 triangles respectively. This test does not measure skin deformation during animation.
 
 ## Ear motion and texture
 

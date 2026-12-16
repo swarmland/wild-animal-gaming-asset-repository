@@ -47,7 +47,7 @@ def baseline():
 
 
 def revised():
-    src = Leg(high.read_bytes())
+    src = Leg(before_thigh(high, high.read_bytes()))
     dst = Leg(bytearray(baseline()))
     # Sample the curved sections at the reduced mesh's fourteen azimuths.
     col = np.arange(14)*32/14
@@ -65,7 +65,33 @@ def revised():
     return dst.data
 
 
+def before_thigh(path, data):
+    baseline = subprocess.check_output(['git','show','f8080fa:assets/wild-dog/'+path.name],cwd=root)
+    before = Leg(bytearray(baseline))
+    after = Leg(data)
+    changed = (before.uv!=after.uv).any(1)
+    assert changed.sum()==[434,176,56][int(path.stem[-1])]
+    assert np.isfinite(after.uv).all() and ((after.uv>=0)&(after.uv<=1)).all()
+    assert np.linalg.norm(after.uv-before.uv,axis=1).max()*2048<16
+    x,y,z = before.v.T
+    u,w = before.uv.T*2048
+    tail = ((before.j>=17)&(before.w>0)).any(1)
+    region = (x<-.18)&(y>.31)&(y<.77)&(u>430)&(u<825)&(w<322)&~tail
+    tri = before.faces[changed[before.faces].any(1)]
+    assert region[tri].all()
+    _,ids,n = np.unique(before.v,axis=0,return_inverse=True,return_counts=True)
+    assert (n[ids.ravel()[changed]]==1).all()
+    def winding(mesh):
+        st = mesh.uv[tri].astype(float)
+        return np.linalg.det(st[:,1:]-st[:,:1])
+    assert (winding(before)*winding(after)>0).all()
+    before.uv[:] = after.uv
+    assert before.data==data
+    return baseline
+
+
 def prior_verified(path, data):
+    data = before_thigh(path, data)
     if path.name != low.name:
         return data
     want = Leg(revised())
