@@ -34,6 +34,22 @@ func setup():
         return
     material.vertex_color_use_as_albedo = true
     material.vertex_color_is_srgb = false
+    if "--field-light" in OS.get_cmdline_user_args():
+        # Standalone sky and foliage colors are independent of the field film.
+        var horizon := GradientTexture2D.new()
+        horizon.gradient = Gradient.new()
+        horizon.gradient.colors = PackedColorArray([Color("a4b6bf"), Color("495731"), Color("433c24")])
+        horizon.gradient.offsets = PackedFloat32Array([0., .40, 1.])
+        horizon.fill_to = Vector2.DOWN
+        horizon.use_hdr = false
+        var sheen := ShaderMaterial.new()
+        sheen.shader = preload("res://assets/tiger/cornea.gdshader")
+        sheen.set_shader_parameter("habitat", horizon)
+        sheen.set_shader_parameter("atlas_size", Vector2(2048, 2048))
+        sheen.set_shader_parameter("iris", Vector2(110, 73))
+        sheen.set_shader_parameter("radius", 56.)
+        sheen.set_shader_parameter("forest", true)
+        material.next_pass = sheen
     if "--coat" in OS.get_cmdline_user_args():
         preload("res://assets/tiger/mantle.gd").attach(material, false)
     player = animal.find_children("*", "AnimationPlayer")[0]

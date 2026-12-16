@@ -5,6 +5,7 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform float clearing : hint_range(0.,1.) = 1.;
 uniform float sky_strength : hint_range(0.,1.) = 1.;
 
 void fragment() {
@@ -44,8 +45,28 @@ void fragment() {
 
     float opacity=edge*(.018+window*(forest?.26:.197)+.22*grazing);
     float shine=sky_strength*edge*sky_light;
+    // A break between branches just above the forest horizon. Integrate
+    // small highlights over the reflected pixel footprint as the camera recedes.
+    vec3 tint=mix(vec3(.72,.85,1.),vec3(1.,.98,.91),core);
+    if (forest) {
+        vec3 axis=normalize(vec3(.96,.38,-.22));
+        vec3 across=normalize(cross(axis,vec3(0.,1.,0.)));
+        vec2 st=vec2(dot(ray,across),dot(ray,cross(across,axis)));
+        vec2 footprint=fwidth(st);
+        vec2 size=vec2(.148,.088);
+        vec2 spread=sqrt(size*size+footprint*footprint/6.);
+        vec2 uv=st/spread;
+        float disc=exp(-dot(uv,uv))*size.x*size.y/(spread.x*spread.y);
+        vec2 offset=(st-vec2(.214,.096))/(spread*.50);
+        disc+=.54*exp(-dot(offset,offset))*size.x*size.y/(spread.x*spread.y);
+        float glow=exp(-dot(st,st)*18.);
+        float glint=sky_strength*clearing*edge*smoothstep(.72,.94,dot(ray,axis))
+                    *min(.93,1.15*disc+.15*glow);
+        tint=mix(tint,vec3(1.,.995,.956),glint);
+        shine+=glint*(1.-shine);
+    }
     // Composite in one pass so the highlight does not add another mesh draw.
     float base=opacity*mix(1.,falloff,sky_strength)*(1.-shine);
     ALPHA=base+shine;
-    ALBEDO=(light*base+mix(vec3(.72,.85,1.),vec3(1.,.98,.91),core)*shine)/max(base+shine,.0001);
+    ALBEDO=(light*base+tint*shine)/max(base+shine,.0001);
 }

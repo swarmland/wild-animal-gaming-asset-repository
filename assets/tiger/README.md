@@ -286,6 +286,13 @@ blender --background --factory-startup --python-exit-code 1 --python assets/tige
 
 ## Optional eye reflections in Godot
 
+[Compare the forest catchlight off and on](clearing.mp4). The camera tracks one eye during Stalk, then the other during LookAround. [Compare LOD0, LOD1 and LOD2 from left to right](clearing-levels.mp4). A pair of closely spaced highlights represents light through a gap above the tree line. Their direction stays fixed in world space as the eye turns. The shader widens the highlights and reduces their peak brightness as the projected eye shrinks. Set `clearing` to zero to disable this addition.
+
+The standalone `--field-light` preview now uses the eye shader with a simple sky and foliage gradient. Wildlife Naturalist uses its forest backdrop. Both keep the highlights in the same pass as the reflected horizon. The ordinary preview and GLBs are unchanged.
+
+Run `python3 check_clearing.py` with NumPy and FFmpeg. In the 816 × 510 comparisons the median number of pixels brightening by more than 48 gray levels is 96 during Stalk and 130 during LookAround. Frames 124–127 (counting from zero) have none. This checks the encoded footage and allows for compression noise. It cannot establish physical accuracy.
+
+
 [Compare the earlier sky reflection on the left with the revised one on the right](sky.mp4). Both views follow the same eye through a blink for 72 frames at 30 fps. The camera moves around the head. The brighter patch of sky stays fixed in world space and the reflected horizon fades into the pupil. The habitat image controls how much sky shows through. This approximates distant light and cannot reflect moving objects.
 
 The optional shader defaults to `sky_strength = 1.0`. Set it to zero to reproduce the earlier reflection. The GLB is unchanged. For the visibility check, compare matching 1440 × 900 Godot frames with the two settings at three angles per eye and three detail levels. Count pixels where any RGB channel differs by more than 8 on a 0–255 scale. The test checks fully open and closed poses. It does not measure every intermediate lid position.
