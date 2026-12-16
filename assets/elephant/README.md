@@ -200,13 +200,19 @@ A fifth joint below the tail root lets the brush follow a brief flick during Ear
 
 The tail check above uses the same 120 Hz poses as the ear check. At all 1,728 samples across the three meshes, the nearest surface test placed each strand’s root center inside the shaft. Peak extension between neighboring ring centers fell from 1.85% to 1.31% across the set. This checks attachment and deformation. It does not test collisions between individual hairs.
 
+### Cheek contour
+
+[Compare c031e7a on the left with the current model on the right](cheeks.mp4) or [watch all three detail levels from left to right](cheeks-levels.mp4). The camera follows the right and left sides of the head in Walk and EarFan. The lower cheek extends up to 80 mm farther down and 44 mm farther out over each socket. The socket normals turn towards the cheek near the join. The surfaces still overlap, and the contact line can look angular in profile, particularly at LOD2.
+
+Run `python3 check_cheeks.py` with NumPy and commit c031e7a in the local Git history. The check compares all three meshes, verifies that the original UV seams remain welded and tests that no changed face reversed. The revised triangle areas range from 92% to 130% of the originals after rounding. Only positions and normals changed. The same ear clearance tests below covered 1,728 loop poses and the free trunk check covered 3,072 transition poses.
+
 ### Tusk sockets and wear
 
 [Compare the old sockets on the left with the revised ones on the right](tusks.jpg). [Watch Walk and EarFan](tusks.mp4) or [compare all three levels of detail](tusks-levels.mp4).
 
 The skin rolls inward at the base of each tusk. Both roots extend into the head to conceal the closing faces. The two curves and worn tips differ slightly. These are modeling choices. The tusks are still separate rigid surfaces that overlap the cheek.
 
-The ear and trunk checker above also checks the sockets in 192 Walk and 384 EarFan poses per level. The smallest signed distances from root ring vertices to the nearest head surface were 135.0, 133.3 and 127.7 mm inward. The test uses the nearest triangle normal to identify the inside. Both tusks intersected the head and stayed clear of the free trunk in every sample.
+The ear and trunk checker above also checks the sockets in 192 Walk and 384 EarFan poses per level. The smallest signed distances from root ring vertices to the nearest head surface were 185.7, 184.0 and 179.4 mm inward. The test uses the nearest triangle normal to identify the inside. Both tusks intersected the head and stayed clear of the free trunk in every sample.
 
 The ivory now has a continuous cylindrical texture with a cut on the inner face. For midsection triangles entirely between 2.15 and 2.68 m on the rest X axis, the 95th percentile ratio of greatest to least texture scale changed from 4.15 to 1.70, 4.89 to 1.71 and 4.46 to 1.89 compared with 55e39f6. The triangle sets differ because the profile changed. The checker measures the current export.
 
