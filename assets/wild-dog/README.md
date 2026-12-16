@@ -905,3 +905,11 @@ Run `python3 check_guard_grain.py guard-grain.mp4 guard-grain-low.mp4` from this
 With `--coat`, the Godot preview now blends two three-dimensional patterns anchored in the bind pose. Hair follows the leg downward and turns forward over the toes. Both patterns use a fixed scale so a change in height cannot squeeze the strands into bands. This affects the shader only. The GLBs and ground clearance are unchanged.
 
 Run `python3 check_wrist_flow.py` with NumPy and FFmpeg. The ratio of horizontal to vertical contrast in the front sample rose from 1.21 to 1.71 in Trot and from 1.46 to 3.00 in Listen at LOD0. The rear Listen ratio rose from 1.52 to 2.01. The rear Trot ratio was nearly unchanged (1.58 to 1.55). The leg tilts during that swing, so the test reports its ratio without assuming the hairs point vertically. Hind leg sample centers are manually tracked every six frames. This compares image direction only.
+
+### Savanna ground in the field film
+
+[Ground comparison](ground.mp4) shows the previous ground above the new ground. [Detail levels](ground-levels.mp4) shows LOD0, LOD1 and LOD2 from left to right. The studio preview keeps its plain floor.
+
+Run `python3 savanna_soil.py` here with NumPy and FFmpeg to generate a repeatable 2048 px square tile covering 2.56 metres. In the field scene, bind savanna.png with mipmaps to `dirt` in habitat.gdshader and set `savanna_width` to 2.89 metres. The shader uses the field camera and travel uniforms for perspective and motion.
+
+Run `python3 check_ground.py field.mp4` on the 1440 × 900 film at 24 fps. It tracks foreground detail four frames apart in the moving shot at 1.625 m/s. The predicted position should correlate better than either two-pixel horizontal offset. This measures image alignment, separate from the rig's stance test.
