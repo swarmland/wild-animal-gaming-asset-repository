@@ -19,10 +19,14 @@ def round_hock(mesh):
 
 
 def before_round(path, data):
+    from fit_brush import before_brush
+    data = before_brush(path, data)
     from check_hock import Leg
     old = subprocess.check_output(['git', 'show', '44974ae:assets/wild-dog/'+path.name],
                                   cwd=path.resolve().parent)
     trial = Leg(round_hock(Leg(bytearray(old))))
+    from center_iris import center
+    center(trial.data, 2)
     current = Leg(data)
     assert np.allclose(trial.v, current.v, rtol=0, atol=1.e-7)
     trial.v[:] = current.v

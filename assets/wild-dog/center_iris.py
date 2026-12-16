@@ -39,5 +39,9 @@ if __name__ == "__main__":
         original = subprocess.check_output(["git", "show", "e37cddd:" + str(target)])
         expected = center(bytearray(original), level)
         from groom_chin import groom
-        assert target.read_bytes() == groom(expected, level)
+        from fit_brush import before_brush
+        current = target.read_bytes()
+        if level == 2:
+            current = before_brush(target, current)
+        assert current == groom(expected, level)
         print(level, "verified iris and subsequent chin adjustments")

@@ -1,10 +1,11 @@
 """Check the coarse hind leg against the same Godot poses on the dense mesh."""
 from check_hock import Leg, high, low, measure, poses, rings
 from round_hock import before_round
+from fit_brush import before_brush
 import numpy as np
 
-after = Leg(low.read_bytes())
-before = Leg(before_round(low, after.data))
+after = Leg(before_brush(low, low.read_bytes()))
+before = Leg(before_round(low, low.read_bytes()))
 dense = Leg(high.read_bytes())
 hi, lo = poses(high), poses(low)
 changed = (after.v != before.v).any(1)
