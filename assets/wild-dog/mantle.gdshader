@@ -30,6 +30,7 @@ uniform bool low_brush = true;
 varying float brush;
 varying float coverage;
 varying float facial;
+uniform bool guard_grain = true;
 uniform bool muzzle_coat = true;
 varying float muzzle;
 uniform bool ankle_coat = true;
@@ -259,6 +260,11 @@ void vertex(){
         sweep*=1.+.32*spine;
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
+    if(face_coat && tail_coat && guard_grain){
+        // Coarse cheek triangles can carry a long fringe across the far eye.
+        float stop=smoothstep(.646,.722,root.x)*smoothstep(.702,.748,root.y);
+        reach*=1.-.94*stop;
+    }
     if(filament==0.) VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
 }
 float hash(vec2 p){
@@ -361,6 +367,7 @@ void fragment(){
         tuft=mix(clump,.5,smoothstep(4.,9.,footprint));
     }
     float muzzle_mix=0.;
+    float short_grain=0.;
     if(muzzle>0.){
         // Sample in rest millimeters so steep changes in UV scale near
         // the nose do not stretch the fibers or make them slide.
@@ -370,6 +377,20 @@ void fragment(){
         across+=.41*sin(.22*across+.114*along)+.19*sin(.51*across+.23*along);
         across+=.32*layer*sin(.26*across-.077*along);
         vec2 grain=vec2(across,along);
+        if(guard_grain){
+            // Fan outward from the midline as the nasal bridge widens.
+            // The wider locks remain visible after individual hairs fade.
+            vec3 mm=root*1000.;
+            float s=(mm.y-mm.x)*.7071;
+            float a=mm.z*(1.-.0051*s);
+            a+=.78*sin(.094*s+.16*a)+.29*sin(.28*s-.32*a+layer);
+            float fine=noise2(vec2(1.85*a,.39*s));
+            float locks=noise2(vec2(.62*a,.145*s));
+            float weight=1.-smoothstep(.29,.96,footprint);
+            short_grain=mix(locks,fine,.74*weight)-.5;
+            short_grain*=smoothstep(1415.,1436.,p.y)*(1.-smoothstep(1550.,1640.,p.y))
+                *(1.-smoothstep(65.,143.,abs(p.x-768.)))*(1.-smoothstep(.84,2.1,footprint));
+        }
         float fade=1.-smoothstep(.38,1.64,footprint);
         muzzle_mix=smoothstep(0.,.71,muzzle);
         seed=mix(seed,mix(.5,noise2(grain*vec2(2.8,.34)),fade),muzzle_mix);
@@ -475,6 +496,7 @@ void fragment(){
     }
     if(muzzle>0.){
         vec3 hair=pigment*(.49+.16*layer+.65*seed+.17*tuft);
+        hair*=1.+(tail_coat ? .27 : .67)*short_grain;
         ALBEDO=mix(ALBEDO,hair,muzzle_mix);
         ALPHA=mix(ALPHA*step(.001,facial),opacity*muzzle_mask(p)*(.52+.29*grazing),muzzle_mix);
     }

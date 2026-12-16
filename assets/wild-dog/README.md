@@ -891,3 +891,9 @@ Run `python3 check_flag_light.py` with FFmpeg and NumPy on the LOD0 comparison. 
 The Godot coat shader uses resting positions to fan short hairs from the crown down the neck. The inner layers share a tan base across the triangles that close the top of the head. This hides the radial streaks visible from above. The head and neck still meet along a visible line at close range. The change requires `--coat` and leaves the GLBs unchanged.
 
 Run `python3 check_nape.py` here with NumPy and FFmpeg. The test checks both sides of the texture seams and all 411, 251 and 123 crown vertices at the three levels. No ear joints influence the affected triangles. The film check compares horizontal brightness differences three pixels apart in a fixed central crop across 24 Trot and 96 Listen frames.
+
+### Short muzzle hairs and the upper face outline
+
+[Watch LOD0](guard-grain.mp4) and [inspect the LOD2 outline](guard-grain-low.mp4) during Trot and Listen. The previous coat is on the left. On the right, short hairs fan outward above the nose. On LOD2 the shader also shortens the outer layers over the upper face to prevent a floating patch near the far eye. Enable `--coat` in the Godot preview. The mesh and skeleton are unchanged.
+
+Run `python3 check_guard_grain.py guard-grain.mp4 guard-grain-low.mp4` from this folder with FFmpeg and NumPy. At Trot frame 6, the LOD2 background patch beside the far eye went from 10.78 to 0.31 gray levels of standard deviation. At the start of Listen the mean absolute difference in nose and eye controls stayed below two gray levels on all three meshes. The coarse bridge still has more contrast than LOD0 in this extreme close-up. These are checks of rendered pixels in specific poses.
