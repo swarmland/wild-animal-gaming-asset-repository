@@ -590,3 +590,11 @@ The first check limits changes to the two texture rectangles and verifies that a
 The contact pass now blends in warm reflected light on the underside of each tusk. The shading still follows the moving trunk. Fine lengthwise markings repeat an integer number of times around the circumference to meet across the inner texture cut. The pattern fades toward each worn tip. The socket uses a rougher texture. Its raised lip still shows a hard outline in profile.
 
 Run `python3 assets/elephant/check_wear.py` with NumPy and FFmpeg installed. In each half of the paired video the check samples four narrow strips inside the tusk. It averages the largest five-pixel drop in grayscale brightness in each strip. The drop fell from 47.88 to 20.46 in Walk frame 23 and from 46.71 to 20.00 in video frame 108 during EarFan. These samples measure the abrupt shadow boundary in two close-ups. The lighting remains an approximation.
+
+### Tusk socket profile
+
+[Compare 46356ed on the left with the new profile on the right](sockets.mp4), or [compare LOD0 through LOD2 from left to right](socket-levels.mp4). The back of each socket now sits closer to the cheek. Its rim remains visible at close range, especially on the coarse mesh. Both clips use the same field lighting.
+
+The fit changes positions and normals on 322, 120 and 41 vertices respectively. The textures, UVs, triangle counts, animation keys and skin weights stay unchanged. Run `python3 assets/elephant/seat_tusks.py` with 46356ed available to reconstruct each GLB and check triangle orientation, welded texture seams, unit normals and displacement on the ivory chart beyond column 350. That displacement stays below 2.5 mm.
+
+The ear checks above found socket overlap with the head in 1,728 loop samples. The free trunk cleared the tusks in those samples and 3,072 transition samples. The minimum root depth remained 179.4 mm. These are sampled checks on the model.
