@@ -222,9 +222,11 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-The field demo now anchors the soil to the animal’s travel as the camera turns. Median foreground detail correlation four frames apart rose from 0.007 to 0.905 in the full showcase. The distant scenery remains a flat backdrop. The renderer blends two orientations of the dirt texture at oblique angles. Fine details can soften during the blend.
+The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.546 and 0.539 in 95b8678 to 0.825 and 0.792 here. The new medians are 0.902 and 0.871. The recordings also differ in lighting and model revisions.
 
-The comparison tracks foreground soil through 31 pairs of frames from the 24 fps showcase using the camera path and expected travel. It measures how well the same ground detail persists after reprojection. The separate stance tests cover joint movement. This change affects the external showcase and recordings only.
+Run `python3 assets/wild-dog/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
+
+A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a median change from 0.905 to 0.902 over 31 pairs four frames apart. That check uses a narrower detail filter. Fine textures can still soften at shallow angles. The ground is flat, the distant habitat is a backdrop and the GLBs are unchanged.
 
 ### Ear fringe
 
