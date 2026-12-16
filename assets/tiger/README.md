@@ -258,7 +258,23 @@ At the ring and rear cuts, 148, 102 and 64 pairs of coincident vertices had matc
 
 Use the pose directory from the throat check above and run `python3 assets/tiger/check_forelegs.py -- "$poses"` with NumPy and FFmpeg installed. The check measures the current GLBs and verifies their hashes against the Godot samples.
 
-## Hind-leg markings
+## Hock motion
+
+[Compare d8a2a80 on the left with the revised swing on the right](hock-flex.mp4). [Watch the same poses at LOD0, LOD1 and LOD2](hock-flex-levels.mp4). The first 216 frames show one Stalk cycle at quarter speed. The last 96 frames show LookAround at normal speed.
+
+The upper leg now draws the hock up and back during recovery. On LOD2 the first ring below the thigh used to follow the torso too closely. Reducing its torso weight brought the peak bend in side view to 57.3°, compared with 57.0° on the two finer meshes. This angle uses centers of three mesh rings near heights 107, 286 and 360 mm at rest. It is a silhouette measurement. The bend is an artistic estimate. The change keeps the animation keys, paw load shapes, toe weights and triangle counts intact. The planted soles travelled less than 0.093 mm in the ground frame during Stalk.
+
+| Behavior | Peak sampled LOD2 distance from LOD0 before → after |
+| --- | ---: |
+| Stalk | 19.99 → 7.23 mm |
+| LookAround | 6.41 → 6.33 mm |
+| Direct blends | 19.24 → 7.09 mm |
+
+The test projects front and rear points on each detailed hock onto the nearest segment of the matching coarse outline in side view. It samples 400 poses per loop and 800 direct blend poses per level. The largest change on the coarse upper ring during stance was about 25 mm. LookAround’s worst 95th-percentile outline distance increased slightly from 6.27 to 6.31 mm. These comparisons exclude the runtime step controller.
+
+Run `python3 assets/tiger/check_hock_flex.py "$poses"` with the .paws files from sample_throat.gd, NumPy and d8a2a80 available. The test reconstructs the weight and UV changes and checks local triangle deformation. The two sides of each cut keep their corresponding weights. A vertical shift of at most six texels inside each wrap keeps the 95th percentile of directional stretch below 2.0 at all levels. Stalk measured 1.982, 1.986 and 1.988. LookAround measured 1.918, 1.892 and 1.739.
+
+## Earlier hind-leg markings
 
 [Compare the previous hind legs on the left with this revision on the right](hocks.jpg), [watch the hocks during both behaviors](hocks.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](hocks-levels.mp4).
 
@@ -298,7 +314,7 @@ Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/ch
 
 [Compare the earlier forest floor on the left and the top-down texture on the right](trail.mp4). The old demo stretched a narrow strip of the background under the paws. The new field renderer samples a square forest floor texture at equal scale along both ground axes. Overlapping patches of soil, leaves and mottled light follow the ground through the orbit. The light pattern only affects the trail. The plain standalone preview and GLBs are unchanged.
 
-In the encoded orbit movie, the minimum and median foreground detail correlations were 0.898 and 0.913 for Stalk and 0.886 and 0.906 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
+In the encoded orbit movie, the minimum and median foreground detail correlations were 0.901 and 0.915 for Stalk and 0.888 and 0.908 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
 
 Run `python3 assets/tiger/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
@@ -334,7 +350,7 @@ blender --background --factory-startup --python-exit-code 1 --python assets/tige
 
 Every GLB has a softer curve above the pad, revised shading normals for the relaxed and loaded shapes and darker color between the toes. With `--coat` enabled the preview also sweeps short hair forward over each toe and down the ankle. The hair pattern uses the original mesh positions to stay with the paw through loading. It fades out on the sole. The optional hair uses the existing five coat layers.
 
-Run `python3 assets/tiger/check_digits.py` at the repository root with NumPy and c6f0f46 in the checkout history. It replays `round_digits.py` and compares the complete file, then tests the affected triangles at 21 load values. LOD0, LOD1 and LOD2 moved 704, 496 and 320 vertices respectively. No affected face reversed against its earlier orientation at the same load. The smallest projected area ratio was 0.8685. The triangle counts, UVs, skin weights, animation tracks and underside positions stayed fixed.
+Run `python3 assets/tiger/check_digits.py` at the repository root with NumPy and c6f0f46 in the checkout history. It replays `round_digits.py` and the subsequent hock revision and compares the complete file, then tests the affected triangles at 21 load values. LOD0, LOD1 and LOD2 moved 704, 496 and 320 vertices respectively. No affected face reversed against its earlier orientation at the same load. The smallest projected area ratio was 0.8685. The triangle counts, UVs, skin weights, animation tracks and underside positions stayed fixed.
 
 The paw test above checked all four feet at each detail level. Every toe met its pad at all 21 load settings. Peak planted slide was below 0.093 mm. This verifies contact with the pad and allows neighboring toes to overlap.
 

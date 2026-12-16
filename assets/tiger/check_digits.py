@@ -31,6 +31,10 @@ for lod in range(3):
     new = path.read_bytes()
     replay = bytearray(old)
     shape(replay,lod)
+    from hock_flex import fold
+    assert np.array_equal(arrays(old)[0]("WEIGHTS_0"),arrays(replay)[0]("WEIGHTS_0"))
+    assert np.array_equal(arrays(old)[0]("TEXCOORD_0"),arrays(replay)[0]("TEXCOORD_0"))
+    fold(replay)
     assert replay == new
     before,p = arrays(old)
     after,q = arrays(new)
@@ -39,8 +43,8 @@ for lod in range(3):
     moved = (v!=w).any(1)
     assert moved.any() and v[moved,1].min()>.006 and v[moved,1].max()<.07
     assert np.array_equal(f,before(p['indices']).reshape(-1,3))
-    assert np.array_equal(before('TEXCOORD_0'),after('TEXCOORD_0'))
-    assert np.array_equal(before('WEIGHTS_0'),after('WEIGHTS_0'))
+    assert np.array_equal(before('TEXCOORD_0')[moved],after('TEXCOORD_0')[moved])
+    assert np.array_equal(before('WEIGHTS_0')[v[:,1]<.125],after('WEIGHTS_0')[v[:,1]<.125])
     assert np.allclose(np.linalg.norm(after('NORMAL')[moved],axis=1),1.,atol=1e-5)
     _,ids = np.unique(w,axis=0,return_inverse=True)
     welded = ids.ravel()[f]

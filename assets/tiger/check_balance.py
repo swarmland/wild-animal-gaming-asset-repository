@@ -25,11 +25,16 @@ def prior_verified(path, data, samples_dir=None):
         return np.frombuffer(blob,dtype,a['count']*width,start).reshape(-1,width)
 
     reconstructed = bytearray(baseline)
-    after = read(attrs['TEXCOORD_0'],2,data)
+    after = read(attrs['TEXCOORD_0'],2,data).copy()
+    # Reconstruct the shoulder first, then replay the hock wrap below.
+    hock = (after[:,0]*2048<=700)&(after[:,1]*2048>=560)&(after[:,1]*2048<=860)
+    after[hock] = read(attrs['TEXCOORD_0'],2)[hock]
     before = read(attrs['TEXCOORD_0'],2)
     read(attrs['TEXCOORD_0'],2,reconstructed)[:] = after
     from round_digits import shape
     shape(reconstructed,int(path.stem[-1]))
+    from hock_flex import fold
+    fold(reconstructed)
     assert reconstructed == data
     v = read(attrs['POSITION'],3)
     f = read(p['indices'],1).reshape(-1,3)
