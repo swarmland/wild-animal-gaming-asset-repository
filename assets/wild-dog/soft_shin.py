@@ -21,6 +21,8 @@ def before_shin(path, data):
     if path.name != low.name:
         from groom_tail import before_groom
         return before_groom(path, data)
+    from round_hock import before_round
+    data = before_round(path, data)
     old = subprocess.check_output(['git', 'show', 'e4409db:assets/wild-dog/'+path.name],
                                   cwd=path.resolve().parent)
     from toe_fit import fit

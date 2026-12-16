@@ -1,6 +1,6 @@
 """Measure both hind shins using Godot's skin matrices, in side projection."""
 from check_hock import Leg, low, high, poses, rings
-from soft_shin import before_shin
+from soft_shin import before_shin, smooth
 import numpy as np
 
 
@@ -12,8 +12,9 @@ def gap(ref, profile):
     return 1000*np.linalg.norm(offset-t.clip(0, 1)[..., None]*delta, axis=-1).min(-1)
 
 
-after = Leg(low.read_bytes())
-before = Leg(before_shin(low, after.data))
+# Verify subsequent toe and hock edits, then isolate the original shin change.
+before = Leg(before_shin(low, low.read_bytes()))
+after = Leg(smooth(Leg(bytearray(before.data))))
 dense = Leg(high.read_bytes())
 hi, lo = poses(high), poses(low)
 changed = (before.v != after.v).any(1)

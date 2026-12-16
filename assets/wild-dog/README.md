@@ -745,3 +745,14 @@ With `--field-light`, the preview reads the twelve leg pivots after the foot sol
 [Compare the original lighting on the left and moving shade on the right](leg-depth.mp4) during one Trot cycle and a full turn during Listen. [See the three detail levels from left to right](leg-depth-levels.mp4). Both films run at 30 fps. The knee and hock shapes still look angular at some angles.
 
 Run `python3 check_leg_depth.py` beside the comparison with NumPy and FFmpeg installed. At half resolution, the median share of the lower comparison region darkening by more than 10 grayscale values was 4.78% during Trot and 5.02% during Listen. This checks the location and direction of the change. It does not measure anatomical accuracy.
+
+### Smoother LOD2 hock
+
+[Compare 44974ae on the left and the revised LOD2 on the right](round-hock.mp4), or [see LOD0, LOD1 and LOD2 from left to right](round-levels.mp4). Trot plays at quarter speed and Listen at normal speed. Two rings on each hind leg share the bend more evenly. Only the positions and joint weights of 56 vertices changed. The mesh retains 4,998 triangles.
+
+| Clip | Largest contour turn | Peak gap to LOD0 around the hock | Peak gap below the bend |
+| --- | --- | --- | --- |
+| Trot | 49.44° → 39.76° | 2.88 → 2.82 mm | 6.48 → 5.30 mm |
+| Listen | 41.28° → 34.54° | 2.67 → 2.49 mm | 3.66 → 3.01 mm |
+
+Run `python3 assets/wild-dog/check_round.py "$poses"` after the Godot sampling command above, with 44974ae in Git history. Each value is the maximum across both legs, the front and back contours and 400 poses per clip. The distance checks use LOD0 rows 4–8 around the bend and rows 1–5 below it. No edited triangle flipped relative to the original. The shin and toe checks replay the earlier edits separately. LOD2 sole travel measured 0.171 mm or less. Some corners remain visible up close, and matching the dense model does not establish anatomical accuracy.

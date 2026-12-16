@@ -27,7 +27,8 @@ assert ((a*b).sum(1)>0).all()
 assert len(ids)==160
 assert np.mean(stats,0)[1]<.85
 assert np.array_equal(new.v[old.v[:,1]<.006],old.v[old.v[:,1]<.006])
-current=Leg(low.read_bytes())
+from round_hock import before_round
+current=Leg(before_round(low,low.read_bytes()))
 for out,actual in [(new.v,current.v),(new.n,current.n)]:
     assert np.allclose(out,actual,rtol=0,atol=2e-6)
     out[:]=actual
