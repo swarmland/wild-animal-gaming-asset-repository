@@ -766,3 +766,11 @@ Run `python3 assets/wild-dog/check_round.py "$poses"` after the Godot sampling c
 Add `--dust` to the preview for [a short puff at touchdown](dust.mp4) (off above, on below). [Compare all three detail levels](dust-levels.mp4) from left to right. Each paw must lift before it can trigger again. Specks and haze move with the ground as Trot slows into Listen. The effect assumes flat, dry soil and runs in Godot outside the GLBs.
 
 Run `FAUNA_LOD=0 godot --headless --path . --script res://assets/wild-dog/check_dust.gd -- --dust --perspective --field-light --coat --paw-shade` and repeat with 1 and 2. All three levels recorded four landings per paw over four strides at 24, 30, 60 and 120 fps. The particle pool emptied by the end of the stop test.
+
+### Gaze in Trot and Listen
+
+[Compare the old iris placement above with the revision below](focus.mp4), or [watch LOD0 through LOD2 from top to bottom](focus-levels.mp4). The camera follows the head so the eye movement can be seen separately from the head tilt.
+
+The neutral iris center now sits 0.285 mm outward on each eye, down from 2.375 mm. The horizontal atlas scale changed from 82 to 72 texels per 19 mm. Run `python3 assets/wild-dog/center_iris.py` with NumPy and commit e37cddd available. It reconstructs the expected edit and compares every byte of each GLB. Only the horizontal eye texture coordinates changed.
+
+In a 1440 × 900 Godot Web render, a circular mask of radius 22 texels at the iris center projected to a width/height ratio of 0.897 from the front, previously 0.793 at each level. At ±0.42 radians, the smallest ratio across both eyes and all levels rose from 0.467 to 0.533. The far eye still foreshortens. This measures projection of a texture marker on the model. The proportions are artistic estimates. All 18 blink views hid the central iris at closure.
