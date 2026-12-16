@@ -697,3 +697,9 @@ Run `python3 assets/elephant/check_filter.py` with NumPy and FFmpeg. The test re
 Both faces of each section move by the same amount to preserve the thickness used for light transmission. The maximum displacement at the rolled end is 115.4 mm or less. The vertex normals rotate with the new surface. The UVs, skin weights, joint animation and triangle counts are unchanged.
 
 Run `python3 assets/elephant/ear_rim.py` from the repository root with NumPy and commit bcbd5d7 available to reproduce all three meshes. Run `python3 assets/elephant/check_ear_uv.py` for the thickness lookup. The existing sample_ears.gd and check_ears.py commands above now check both ears during transitions too. Across 1,728 loop poses and 3,072 transition poses, each ear met the skull without crossing the torso or intersecting itself. A contact anywhere on the ear satisfies the attachment test. It does not certify a seamless join along the entire edge.
+
+### Nail bed shading
+
+[Compare the original shading on the left with the new shading on the right](nail-bed.mp4) during Walk and EarFan. A narrow shadow follows the upper rim of each nail as the foot rolls. The field lighting shader computes it in bind space, leaving the worn bottom edge exposed. The GLBs are unchanged.
+
+[Compare LOD0, LOD1 and LOD2 from left to right](nail-bed-levels.mp4). LOD2 still shows angular edges at this magnification. Run `python3 check_nail_bed.py` with NumPy to check how closely the shader arches fit the 14 nail plates at each level.

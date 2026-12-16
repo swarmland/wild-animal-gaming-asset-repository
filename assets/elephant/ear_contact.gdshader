@@ -22,6 +22,7 @@ uniform vec3 far_blade;
 uniform float blade_gain = 1.;
 uniform float contact_gain = 1.;
 uniform sampler2D rest_points : filter_nearest, repeat_disable;
+uniform float nail_bed_gain = 1.;
 uniform float foot_gain = 0.;
 uniform float socket_gain = 1.;
 uniform float rim_gain = 1.;
@@ -34,6 +35,23 @@ void vertex(){
     if(foot_gain>0.){
         rest=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
     }
+}
+
+// Invert the nail loft in bind space. The nail and the adjacent skin
+// occupy separate texture charts but share this curved coordinate system.
+vec2 nail_arch(vec3 point){
+    bool fore=point.x>0.;
+    float origin=(fore ? .97 : -1.21)+.046-.105*point.y;
+    float angle=atan((abs(point.z)-.5)/.95,point.x-origin);
+    float theta=fore ? (abs(angle)<.615 ? .31 : .92) : (abs(angle)<.37 ? 0. : .74);
+    theta*=angle<0. ? -1. : 1.;
+    float outer=abs(theta);
+    float lateral=(angle-theta)/(.252-.026*outer);
+    float y=point.y-.080+.0035*outer;
+    float b=(y-.003*lateral*sin(3.*theta))/(.049-.0035*outer);
+    float a=(lateral-.045*b*theta)/max(.72,1.-.09*b);
+    b=(y-.003*a*sin(3.*theta))/(.049-.0035*outer);
+    return vec2(a,b);
 }
 
 // A short moving capsule approximates the part of the ear facing the cheek.
@@ -246,6 +264,19 @@ void fragment(){
         float dust=exp(-rest.y/.178)*(.17+.24*value);
         float dark=.46*ground+strength*max(0.,.32-value)*.44;
         float glint=strength*light*max(0.,value-.32)*.20;
+        if(nail_bed_gain>0. && rest.y<.156 && rest.y>.012){
+            vec2 arch=nail_arch(rest);
+            float curve=pow(min(2.,abs(arch.x)),2.5)
+                       +pow(min(2.,abs(arch.y)),arch.y>0. ? 2.56 : 3.51);
+            float edge=sqrt(curve)+.08*(value-.4);
+            float crown=smoothstep(-.85,.46,arch.y);
+            float recess=nail ? smoothstep(.71,1.07,edge)
+                              : 1.-smoothstep(.955,1.22,edge);
+            // Preserve the worn lower edge. Soil collects around the crown.
+            float bed=nail_bed_gain*recess*(.23+.77*crown);
+            dark+=bed*(nail ? .157 : .185);
+            dust+=bed*(.034+.075*value);
+        }
         float amount=dark+dust+glint;
         ALBEDO=(vec3(.008,.004,.002)*dark+vec3(.23,.111,.046)*dust+vec3(.82,.70,.59)*glint)/max(.001,amount);
         ALPHA=min(.86,amount)*foot*contact_gain;
