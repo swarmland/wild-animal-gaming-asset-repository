@@ -59,4 +59,28 @@ static func build(material: BaseMaterial3D, sun: DirectionalLight3D) -> ShaderMa
     layer.set_shader_parameter("skin",material.albedo_texture)
     layer.set_shader_parameter("to_sun",sun.global_basis.z.normalized())
     layer.set_shader_parameter("strength",sun.light_energy)
+    var shade := ShaderMaterial.new()
+    shade.shader = preload("ear_contact.gdshader")
+    shade.render_priority = 1
+    layer.next_pass = shade
     return layer
+
+# Express the proxy centers in the mesh's bind coordinates. The two sides
+# have opposite bone suffixes because the source rig is Z-up.
+static func skin_pose(rig: Skeleton3D, joint: String) -> Transform3D:
+    var i := rig.find_bone(joint)
+    return rig.global_transform * rig.get_bone_global_pose(i) * rig.get_bone_global_rest(i).affine_inverse()
+
+static func follow(layer: ShaderMaterial, rig: Skeleton3D):
+    var shade := layer.next_pass as ShaderMaterial
+    var head := skin_pose(rig,"head")
+    shade.set_shader_parameter("skull",head*Vector3(1.53,2.57,0.))
+    for side in [1,-1]:
+        var ear := skin_pose(rig,"ear-1" if side==1 else "ear1")
+        var prefix := "near_" if side==1 else "far_"
+        # The inner ear vertices blend head and ear motion. Keep the same
+        # proxy at every detail level to avoid a jump on a mesh switch.
+        for upper in [false,true]:
+            var center := Vector3(1.31,2.76 if upper else 2.26,.77*side)
+            var p := (ear*center).lerp(head*center,.24 if upper else .28)
+            shade.set_shader_parameter(prefix+("top" if upper else "ear"),p)

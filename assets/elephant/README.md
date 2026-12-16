@@ -289,11 +289,27 @@ Run `blender --background --factory-startup --python-exit-code 1 --python check_
 
 Run `python3 check_tail_skin.py` in this directory with NumPy and FFmpeg. It pairs coincident vertices across both cuts and samples the embedded maps with bilinear filtering. At the shaft cut all sampled values match. At the rump boundary the largest differences in encoded color, roughness and normal channels are 14.34, 19.71 and 41.12 or less on a 0–255 scale. These bounds catch regressions at vertices. They do not guarantee identical shading along entire edges or at lower mip levels.
 
+### Ear and cheek contact shadows
+
+[Compare contact shadows off on the left and on at the right](ear-contact.mp4). [Watch all three levels from left to right](ear-contact-levels.mp4). The first 48 frames show Walk from the near side. The next 96 show EarFan from the opposite side. Backlighting stays enabled in both halves.
+
+The second pass in `--field-light` estimates how much light the head and ears block near the attachment. A sphere follows the head and two short capsules follow the inside of the ears. Their ends blend the head and ear transforms, keeping the same points in bind space when switching detail. The effect is a soft approximation. It does not trace the actual folds or change the standalone GLBs. After animating the rig, call `ear_light.gd`’s `follow(layer, rig)` once per frame.
+
+Run `godot --headless --path . --script res://assets/elephant/check_ear_contact.gd` from the repository root. For each capsule endpoint the test picks the nearest ear vertex at rest. It compares each vertex’s skinned position against moving that same vertex with the ear bone alone or with the blend. Maximum error across the four vertices, in millimetres, follows.
+
+| Detail | Walk rigid → blended | EarFan rigid → blended |
+| --- | ---: | ---: |
+| LOD0 | 11.53 → 5.31 | 38.32 → 17.80 |
+| LOD1 | 14.48 → 4.42 | 48.13 → 14.67 |
+| LOD2 | 13.54 → 1.49 | 44.98 → 4.91 |
+
+The test samples 192 Walk poses and 384 EarFan poses per level. The capsule endpoints can be up to 96.3 mm from the sampled vertices, including the initial offset on the coarser mesh. These measurements check motion and placement. They do not measure illumination accuracy.
+
 ### Ear folds and texture detail
 
 [Compare ear backlighting off and on](backlight.mp4) or [watch all three mesh levels](backlight-levels.mp4). Walk shows the backlit rim. EarFan shows the other side in direct light, where the effect almost disappears.
 
-The Godot preview with `--field-light` adds one material pass. It estimates thickness from 37 cross sections of the LOD0 ear and uses the animated normals and skin color to tint the thinner parts when lit from behind. The GLBs work independently. If you move the sun in another scene, update the shader’s `to_sun` direction and `strength` with the light.
+The first of two extra material passes in the Godot preview with `--field-light` estimates thickness from 37 cross sections of the LOD0 ear and uses the animated normals and skin color to tint the thinner parts when lit from behind. The GLBs work independently. If you move the sun in another scene, update the shader’s `to_sun` direction and `strength` with the light.
 
 Run `python3 check_ear_uv.py` with NumPy to compare the lookup against paired vertices on both ears at rest. Across the three levels, median absolute error stays below 1 mm, but individual errors reach 26.5 mm. These numbers measure agreement with the modeled shell. The tissue color and attenuation are artistic estimates.
 

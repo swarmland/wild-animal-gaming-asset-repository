@@ -9,6 +9,7 @@ var player: AnimationPlayer
 var contact
 var checking := false
 var elapsed := 0.0
+var ear_layer: ShaderMaterial
 
 func _initialize():
     setup.call_deferred()
@@ -67,7 +68,8 @@ func setup():
         world.ambient_light_energy = .34
         world.ambient_light_color = Color("e2eaff")
         root.add_child(daylight)
-        material.next_pass = preload("res://assets/elephant/ear_light.gd").build(material, daylight.sun)
+        ear_layer = preload("res://assets/elephant/ear_light.gd").build(material, daylight.sun)
+        material.next_pass = ear_layer
     else:
         var bounce := DirectionalLight3D.new()
         bounce.rotation_degrees = Vector3(65, 38, 0)
@@ -98,6 +100,8 @@ func show_pose(seconds: float, delta := 0.0):
         contact.advance_step(delta)
     else:
         contact.resolve()
+    if ear_layer:
+        preload("res://assets/elephant/ear_light.gd").follow(ear_layer,contact.rig)
     var angle := TAU * seconds / 8.0
     camera.position = CENTER + Vector3(sin(angle), 0.16, cos(angle)) * WIDTH
     camera.look_at_from_position(camera.position, CENTER)
