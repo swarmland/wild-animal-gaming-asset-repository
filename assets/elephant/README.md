@@ -645,3 +645,9 @@ Run `python3 assets/elephant/check_foreleg_hide.py` with NumPy and FFmpeg. In th
 | EarFan | 0.406 → 0.104 | 12.06 → 14.64 |
 
 The two windows became more alike while retaining fine detail. The windows follow the camera and only approximate the position of the cut.
+
+### Outer hip folds
+
+[Watch the old material on the left and the revision on the right](hip-hide.mp4). [Compare LOD0, LOD1 and LOD2](hip-hide-levels.mp4). Walk follows one hip for 48 frames, then EarFan follows the other for 96 frames. The field lighting pass in foreleg_hide.gdshader projects a continuous patch of the elephant texture over the outer hip in bind coordinates. Set hip_gain to zero for the old material. The GLBs alone retain their original texture borders.
+
+Run `python3 check_hip_hide.py` with NumPy and FFmpeg to measure the LOD0 recording. Within each tracked crop the script finds the column with the largest mean horizontal grayscale step and averages that value across each clip. Walk fell from 8.39 to 4.14, EarFan from 8.45 to 3.70. Separate captures at LOD1 and LOD2 showed the same direction. The metric can also pick up natural folds. The normalized contrast difference between strips on either side increased from 0.019 to 0.184 during EarFan at LOD0. Wrinkles look stronger on the lit side.
