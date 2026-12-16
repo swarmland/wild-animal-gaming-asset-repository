@@ -20,7 +20,7 @@ FAUNA_LOD=0 godot --path . --script res://assets/wild-dog/preview.gd
 
 [Compare the previous lighting on the left and revised daylight on the right](daylight.mp4). The field camera follows the same animation on both sides. The new lighting uses a warm sun and a cooler directional light that casts a soft shadow under the torso. The field scene also projects diffuse shade between the shoulder and hip joints onto the ground. This approximation assumes a flat surface.
 
-To reproduce the lighting in the standalone preview, append `-- --field-light` to the command above. The turntable uses this option. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+To reproduce the lighting in the standalone preview, append `-- --field-light` to the command above. The turntable uses `--field-light --coat --paw-shade`. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
@@ -50,7 +50,7 @@ The preview now imports motion at the source rate of 120 Hz. The --check-stance 
 
 ## Checks and limits
 
-The GLBs now carry a subtle shading tint in COLOR_0. It combines short-range visibility from six poses per clip with shading near the soles. The tint stays fixed as the mesh bends, so transient shadows still need a light source. The Godot preview enables vertex color modulation on import. In the field recording, contact shadows use the lowest skinned sole samples. Across the three LODs, the shadow mask covered all 144 sampled planted positions within two mask pixels per axis.
+The GLBs now carry a subtle shading tint in COLOR_0. It combines short-range visibility from six poses per clip with shading near the soles. The tint stays fixed as the mesh bends, so transient shadows still need a light source. The Godot preview enables vertex color modulation on import. In the field recording, contact shadows track five pad centers per foot. Across the three LODs, the shadow mask covered all 144 sampled planted positions within two mask pixels per axis.
 
 A continuous torso texture carries the coat around the chest. The underside of the jaw uses a separate projection, and shoulder markings follow the adjacent flank. LOD0 and LOD1 add 550 and 150 tapered throat tufts respectively. LOD2 relies on the coat texture. Check the shoulder join during travel and the chin from below.
 
@@ -128,6 +128,12 @@ Listen now turns one ear before the other, holds through the head tilt and adds 
 Run the stance test above to check ear rotation, onset and loop closure. The separate Blender check used 120 samples per second, including 45 poses per switch from eight starting phases in both directions. Neck clearance covers triangles entirely above 0.93 m in the rest pose.
 
 ### Ground contact in the recordings
+
+[Compare the original oval on the left with individual pad shadows on the right](contacts.mp4). [Watch all three levels of detail](contacts-levels.mp4). Trot follows a front paw for 0.8 seconds, then the camera turns around the planted paws during Listen for 3.2 seconds.
+
+The optional `--paw-shade` preview draws a soft patch under each paw and a tighter shadow under each of its five pads. The shadows rotate in the ground plane, widen and fade with lift. LOD2 toe centers come from the average of the five rim vertices. This approximation assumes an orthographic camera, flat ground at Y=0 and the supplied UV layout. It does not model bumps, grass or nearby objects.
+
+Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd` from the repository root. The test orbits the camera for 96 poses per behavior per level. All 9,108 pad samples below 15 mm had a shadow center within 0.001 pixels of the projected ground point. This checks placement before rasterization. The separate directional shadow in the field film uses the skinned silhouette.
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
