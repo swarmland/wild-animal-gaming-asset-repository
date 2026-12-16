@@ -799,3 +799,11 @@ blender --background --factory-startup --python-exit-code 1 --python assets/tige
 ```
 
 The fit test compares four points 20 mm either side of the bind centerline across two belly sections. Peak distance to LOD0 fell from 17.32 to 5.32 mm in Stalk, 14.32 to 2.56 mm in LookAround and 17.19 to 5.18 mm during transitions. The 27 affected faces retained positive projected area relative to their previous orientation. Blender found no overlaps between these faces and nonadjacent rear surfaces in 400 samples of each clip and 800 transition samples. These measurements cover the edited patch only.
+
+### Paw profile under load
+
+[Compare the original on the left with the raised knuckles on the right](knuckles.mp4). The camera follows a front paw for one Stalk cycle, then a hind paw, then circles the front paw during LookAround. [Compare the revised levels from LOD0 to LOD2, top to bottom](knuckle-levels.mp4).
+
+The upper profile rises by up to 13 mm in front and 11 mm behind. These are artistic adjustments. The arch tapers to zero at 6 and 102 mm above ground. Rest and loaded normals follow the local slope. The sole positions and load displacements are unchanged. Some faceting remains at the outside toes in LOD2.
+
+Run knuckles.py with NumPy to replay the edit from 6829e61 and check projected triangle areas across 21 loads. Run check_paw_load.py in background Blender using the sample_throat.gd --paws outputs. Each of the four toe shells still met its pad at every load setting on all three meshes. Planted slide stayed under 0.1 mm. These tests cover flat ground. Validation against live tiger footage remains open.

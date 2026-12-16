@@ -10,7 +10,10 @@ sys.argv = [sys.argv[0],sys.argv[sys.argv.index('--')+1]]
 mesh,poses = load(2)
 old = Leg(subprocess.check_output(['git','show','5e4b4d7:assets/tiger/tiger-lod2.glb'],
                                  cwd=Path(__file__).resolve().parent))
+from knuckles import raise_pad
+old = Leg(raise_pad(bytearray(old.data)))
 moved = (old.v!=mesh.v).any(1)
+assert moved.sum()==8
 # Include complete hind legs, the tail and all torso triangles reaching
 # behind the center plane. Ignore pairs touching at a welded vertex.
 faces = mesh.faces[(mesh.v[mesh.faces,0]<0).any(1)]

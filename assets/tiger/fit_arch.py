@@ -57,7 +57,10 @@ if __name__=='__main__':
     raw = subprocess.check_output(['git','show','5e4b4d7:assets/tiger/tiger-lod2.glb'],
                                   cwd=Path(__file__).resolve().parent)
     old = Leg(raw)
-    assert fit(bytearray(raw))==new.data
+    from knuckles import raise_pad
+    arch = fit(bytearray(raw))
+    assert raise_pad(bytearray(arch))==new.data
+    new = Leg(arch)
     moved = (new.v!=old.v).any(1)
     assert moved.sum()==8
     _,first,inv = np.unique(old.v,axis=0,return_index=True,return_inverse=True)

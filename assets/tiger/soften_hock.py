@@ -4,7 +4,8 @@ from hock_flex import Leg, Path, np, json, subprocess
 
 def soften(data):
     from fit_arch import fit
-    return fit(hock_only(data))
+    from knuckles import raise_pad
+    return raise_pad(fit(hock_only(data)))
 
 
 def hock_only(data):
@@ -57,8 +58,9 @@ def prior(path):
 def subsequent(data,lod):
     from center_iris import center
     from round_tip import round_tip
+    from knuckles import raise_pad
     result=center(bytearray(data),lod)
-    return soften(round_tip(result)) if lod==2 else result
+    return soften(round_tip(result)) if lod==2 else raise_pad(result)
 
 
 if __name__=='__main__':
