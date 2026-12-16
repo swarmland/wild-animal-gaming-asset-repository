@@ -698,7 +698,7 @@ Run `python3 assets/tiger/check_neck.py` with NumPy and FFmpeg installed. The sc
 
 The previous texture offset put each neutral iris center 2.625 mm toward the outside of its corneal shell. Both now sit on the shell centerline. The horizontal texture scale changed from 82 to 70 texels per 21 mm, widening the frontal pupil while preserving some foreshortening at oblique angles. This is an artistic adjustment. The iris still follows the curved eye surface and can appear narrow on the far side of a turn.
 
-Run `python3 assets/tiger/center_iris.py` with NumPy and commit 104df7b available. The script reconstructs all three GLBs and compares the bytes, allowing only the horizontal texture coordinates of the eye shells to change. The gaze morphs, eyelids and animation tracks remain unchanged.
+Run `python3 assets/tiger/center_iris.py` with NumPy and commit 104df7b available. The script reconstructs all three GLBs and compares the bytes, allowing the horizontal eye texture coordinates and the subsequent LOD2 tail adjustment described below. The gaze morphs, eyelids and animation tracks remain unchanged.
 
 ### Tail coat
 
@@ -707,3 +707,11 @@ Run `python3 assets/tiger/center_iris.py` with NumPy and commit 104df7b availabl
 The hairs follow the length of the tail atlas. Their direction changes with the skinned surface. The fiber pattern repeats around the tail, with shorter hairs near the end and reduced opacity at grazing angles. The underlying GLBs are unchanged. The tip is still angular in close views of LOD2.
 
 Run `python3 assets/tiger/check_tail_wrap.py` with NumPy and FFmpeg. The shader mask selects only tail vertices, with positive coverage on 496, 251 and 97 vertices respectively. No adjacent triangle reaches the rump. The repeated texture borders matched in the color, surface and normal maps at all three levels.
+
+### LOD2 tail tip
+
+[Compare 4065b51 on the left and the new tip on the right](round-tip.mp4). [Watch LOD0 through LOD2 together](round-tip-levels.mp4). Both films track the last tail joint for a full Stalk cycle followed by LookAround.
+
+The second-to-last cross-section now sits 9.4 mm closer to the tip. Its radius, tilt, normals and texture coordinates follow the taper more closely. The final ring, joint weights and 4,996-triangle count stay fixed. Run `python3 assets/tiger/round_tip.py` from the repository root with NumPy and commit 4065b51 available to verify the exact edit.
+
+Across 60 poses per loop, the largest sampled difference from the high-detail tip fell from 9.41 to 4.26 mm. At each pose the comparison measured the outermost projection of the last 136 mm of tail along 13 inclinations and 24 azimuths. This checks the outer envelope only. Close views still show the seven-sided cross-section. In 360 samples across the three levels, the tail stayed in contact with the torso and no nonadjacent tail triangles intersected.

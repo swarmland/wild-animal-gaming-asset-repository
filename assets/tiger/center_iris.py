@@ -38,5 +38,8 @@ if __name__ == "__main__":
         target = Path(f"assets/tiger/tiger-lod{level}.glb")
         original = subprocess.check_output(["git", "show", "104df7b:" + str(target)])
         expected = center(bytearray(original), level)
+        if level == 2:
+            from round_tip import round_tip
+            expected = round_tip(expected)
         assert target.read_bytes() == expected
-        print(level, "verified only cornea U coordinates changed")
+        print(level, "verified cornea edit and subsequent LOD2 tip adjustment")
