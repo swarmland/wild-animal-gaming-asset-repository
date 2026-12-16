@@ -25,6 +25,11 @@ func run():
             if not shell or not shell.get_shader_parameter("flank_coat") or shell.get_shader_parameter("rest_points")!=roots or shell.render_priority!=step:
                 quit(1)
                 return
+            shell.set_shader_parameter("chest_coat",false)
+            if shell.get_shader_parameter("chest_coat")!=false:
+                quit(1)
+                return
+            shell.set_shader_parameter("chest_coat",true)
             shell = shell.next_pass as ShaderMaterial
         var arrays := mesh.surface_get_arrays(0)
         var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
@@ -36,6 +41,10 @@ func run():
         var first := {}
         var seams := 0
         var count := 0
+        var throat := 0
+        var shoulders := Vector2i.ZERO
+        var chest_seams := 0
+        var chest_uv := {}
         for i in v.size():
             var c := image.get_pixel(i%256,i>>8)
             var p := Vector3(c.r,c.g,c.b)
@@ -43,6 +52,19 @@ func run():
                 push_error("Rest position mismatch at vertex %d" % i)
                 quit(1)
                 return
+            var neck := smoothstep(.38,.53,p.x)*(1.-smoothstep(.716,.83,p.x))*(1.-smoothstep(.10,.196,absf(p.z)))
+            var arm := smoothstep(.215,.325,p.x)*(1.-smoothstep(.54,.65,p.x))*smoothstep(.125,.185,absf(p.z))
+            var weight := maxf(arm,neck)*smoothstep(.26,.38,p.y)*(1.-smoothstep(.733,.817,p.y))
+            if weight>.5:
+                if neck>arm:
+                    throat+=1
+                elif p.z>0:
+                    shoulders.x+=1
+                else:
+                    shoulders.y+=1
+                if chest_uv.has(p) and chest_uv[p]!=uv[i]:
+                    chest_seams+=1
+                chest_uv[p]=uv[i]
             if p.x<=-.81 or p.x>=.69 or p.y<=.31 or abs(p.z)<=.086:
                 continue
             count+=1
@@ -50,6 +72,10 @@ func run():
                 seams+=1
             first[p]=uv[i]
         print("LOD ",lod," roots ",v.size()," flank vertices ",count," shared across UV cuts ",seams)
+        print("chest LOD ",lod," neck ",throat," shoulders ",shoulders," UV duplicates ",chest_seams)
+        if throat<10 or mini(shoulders.x,shoulders.y)<10:
+            quit(1)
+            return
         if count<250 or seams==0 or shell!=null:
             quit(1)
             return

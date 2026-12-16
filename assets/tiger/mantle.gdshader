@@ -24,6 +24,8 @@ uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
+uniform bool chest_coat = true;
+varying float chest;
 varying float paw;
 varying float coverage;
 varying float facial;
@@ -103,6 +105,7 @@ void vertex(){
     root=vec3(0.);
     flank=0.;
     paw=0.;
+    chest=0.;
     if(tiger_ruff && flank_coat){
         root=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
         float hip=smoothstep(-.81,-.56,root.x)*(1.-smoothstep(.53,.69,root.x));
@@ -120,6 +123,16 @@ void vertex(){
         sweep=mix(sweep,comb,paw);
         reach=mix(reach,.33,paw);
         coverage=max(coverage,paw);
+        if(chest_coat){
+            float neck=smoothstep(.38,.53,root.x)*(1.-smoothstep(.716,.83,root.x))
+                      *(1.-smoothstep(.10,.196,abs(root.z)));
+            float arm=smoothstep(.215,.325,root.x)*(1.-smoothstep(.54,.65,root.x))
+                     *smoothstep(.125,.185,abs(root.z));
+            chest=max(arm,neck)*smoothstep(.26,.38,root.y)*(1.-smoothstep(.733,.817,root.y));
+            sweep=mix(sweep,vec3(-.56,-1.36,.14*root.z),chest);
+            reach=mix(reach,.64+.48*neck,chest);
+            coverage=max(coverage,chest);
+        }
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -202,6 +215,22 @@ void fragment(){
         seed=mix(.5,noise2(fibres*vec2(1.7,.18)),fade);
         tuft=mix(.5,noise2(fibres*vec2(.41,.092)),.4+.6*fade);
     }
+    if(chest>0.){
+        vec3 q=root*1000.;
+        float along=q.y+.28*q.x;
+        float arc=q.z+.24*q.x-.11*q.y;
+        float side=q.x-.39*q.y+.30*abs(q.z);
+        float a=smoothstep(95.,182.,abs(q.z));
+        float wave=1.6*sin(.057*along+.048*q.z)+.53*sin(.21*along+.18*q.x);
+        wave+=layer*1.1*sin(.24*q.z+.19*q.x);
+        vec2 st1=vec2(arc+wave,along);
+        vec2 st2=vec2(side+wave,along);
+        float grain=mix(noise2(st1*vec2(1.35,.076)),noise2(st2*vec2(1.35,.076)),a);
+        float clump=mix(noise2(st1*vec2(.33,.044)),noise2(st2*vec2(.33,.044)),a);
+        float fade=1.-smoothstep(.92,4.4,footprint);
+        seed=mix(seed,mix(.5,grain,fade),chest);
+        tuft=mix(tuft,mix(.5,clump,.44+.56*fade),chest);
+    }
     float bridge_mix=0.;
     if(bridge_fur>0.){
         float y=p.y-1550.;
@@ -258,6 +287,27 @@ void fragment(){
         float strength=opacity*bridge_mask(p)*(.40+.24*grazing);
         ALBEDO=mix(ALBEDO,hair,bridge_mix);
         ALPHA=mix(ALPHA*step(.001,max(brow,facial)),strength,bridge_mix);
+    }
+    if(chest>0.){
+        vec3 q=root*1000.;
+        float width=54.+.22*(q.y-480.)+6.*sin(.036*q.y);
+        float edge=abs(q.z)+19.*(tuft-.5)+9.*(seed-.5);
+        float bib=(1.-smoothstep(width-25.,width+30.,edge))*smoothstep(405.,548.,q.x);
+        vec3 fur=mix(pigment,vec3(.81,.736,.60),.82*bib);
+        // The two sides have different forks. Keep their ragged edges
+        // fixed to the skin through both the reach and weight transfer.
+        float sign_z=sign(q.z);
+        float x=q.x-392.;
+        float y=q.y+sign_z*11.+4.*sin(.066*x+sign_z)+13.*(tuft-.5)+8.*(seed-.5);
+        float bend=y+.43*x-.0028*x*x;
+        float band=1.-smoothstep(5.,17.,abs(bend-425.));
+        float fork=1.-smoothstep(2.,11.,abs(y+.89*x-462.+3.*sin(.13*x)));
+        float upper=1.-smoothstep(4.,20.,abs(y+.85*x-.003*x*x-551.+4.*sin(.091*x)));
+        float stripe=max(max(band,fork*smoothstep(-8.,36.,x)),upper*(1.-smoothstep(28.,97.,x)));
+        stripe*=smoothstep(140.,184.,abs(q.z))*(1.-smoothstep(62.,132.,x))*smoothstep(-144.,-94.,x);
+        fur=mix(fur,vec3(.012,.009,.008),.98*stripe);
+        ALBEDO=mix(ALBEDO,fur*(.26+.27*layer+.89*seed+.23*tuft),smoothstep(.0,.58,chest));
+        ALPHA=mix(ALPHA,opacity*chest*(.63+.29*grazing),smoothstep(.0,.58,chest));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

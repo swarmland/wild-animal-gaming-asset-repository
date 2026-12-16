@@ -236,6 +236,31 @@ The lids carry 376 short hairs at LOD0 and 148 at LOD1. In Blender all 524 stran
 
 Run `blender --background --factory-startup --python-exit-code 1 --python check_lid_fur.py` in this directory. The test checks contact with the lid surface across the Blink shape, welded edge counts and UV areas. It cannot tell whether a hair is visible above the surrounding coat.
 
+### Chest fur and shoulder stripes in Godot
+
+[Compare the previous coat on the left with the new coat on the right](chest.mp4)
+or [compare LOD0, LOD1 and LOD2 in that order](chest-levels.mp4).
+The first 72 frames show Stalk in profile and at an angle. The next 72 frames
+sweep across the chest during LookAround. Watch the fork above the elbow
+as the leg takes weight and the pale hair between the forelegs as the head turns.
+
+Use `--coat` to enable the five fur layers. The neck hairs sweep down and back.
+The pale throat tapers toward the sternum, with the stripe forks offset on
+opposite shoulders. Their placement follows the mesh's rest coordinates across
+UV cuts. These markings are procedural and are absent from the standalone GLB.
+For the earlier appearance set `chest_coat` to false on each fur material.
+
+Run `godot --headless --path . --script res://assets/tiger/check_flank_coat.gd`.
+The check reads back each vertex's stored rest position and counts vertices
+with a chest weight above 0.5. Neck counts include the modeled tufts on the
+two denser meshes, so they measure coverage of vertices, not surface area.
+
+| Level | Neck | Shoulder +Z | Shoulder −Z | Repeated positions with different UVs |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 1102 | 136 | 135 | 68 |
+| 1 | 306 | 66 | 68 | 47 |
+| 2 | 34 | 34 | 34 | 35 |
+
 ### Throat and chest
 
 [Compare the old and new coat](throat.jpg) from left to right. [Watch both loops](throat.mp4) or [compare all three detail levels](throat-levels.mp4). The first 1.8 seconds show Stalk and the next 3.2 seconds show LookAround.
