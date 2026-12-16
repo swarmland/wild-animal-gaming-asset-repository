@@ -1,6 +1,6 @@
 """Compare both directions of each lateral outline using Godot poses."""
 from check_hock_flex import Leg, skin, normals, profile, Path, np, hashlib, sys
-from soften_hock import prior, soften
+from soften_hock import prior, soften, hock_only
 
 
 def load(level):
@@ -28,6 +28,7 @@ high,poses=load(0)
 low,samples=load(2)
 old=Leg(prior(Path(__file__).with_name('tiger-lod2.glb')))
 assert soften(bytearray(old.data))==low.data
+low=Leg(hock_only(bytearray(old.data)))
 assert np.array_equal(old.faces,low.faces) and len(low.faces)==4996
 assert np.allclose(low.w.sum(1),1.,atol=1e-5) and low.w.min()>=0
 moved=(old.v!=low.v).any(1)

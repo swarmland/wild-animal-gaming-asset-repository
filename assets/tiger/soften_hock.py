@@ -3,6 +3,11 @@ from hock_flex import Leg, Path, np, json, subprocess
 
 
 def soften(data):
+    from fit_arch import fit
+    return fit(hock_only(data))
+
+
+def hock_only(data):
     mesh=Leg(data)
     end=20+int.from_bytes(data[12:16],'little')
     doc=json.loads(data[20:end])

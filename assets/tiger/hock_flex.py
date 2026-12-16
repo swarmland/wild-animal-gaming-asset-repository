@@ -21,6 +21,7 @@ class Leg:
             return np.frombuffer(data,kind,offset=start,count=b['byteLength']//np.dtype(kind).itemsize).reshape(a['count'],-1)
 
         self.names = [doc['nodes'][i]['name'] for i in doc['skins'][0]['joints']]
+        self.n = read('NORMAL')
         self.v = read('POSITION')
         self.uv = read('TEXCOORD_0')
         self.j = read('JOINTS_0')

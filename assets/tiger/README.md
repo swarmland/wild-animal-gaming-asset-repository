@@ -786,3 +786,16 @@ Run `python3 check_understory.py` with NumPy and FFmpeg to check the LOD0 compar
 With `--coat`, the five existing layers brush hair down and out from the tail base. The shader samples the two flanks at different heights and blends the stripe ends into a warmer center and pale underside. Set `rear_coat` to false for the earlier appearance. The markings are an artistic choice. The embedded textures and geometry are unchanged. The lowest level still shows a pointed underside from behind.
 
 Run `python3 assets/tiger/check_tail_wrap.py` with NumPy and FFmpeg. The haunch mask covers 515, 286 and 149 vertices respectively. It has equal weights on duplicate positions, covers the entire disk under the tail and excludes all triangles touching a tail joint. The script also checks the embedded tail texture borders.
+
+### Underside between the hind legs
+
+[Compare the earlier low mesh on the left and the adjusted mesh on the right](arch-fit.mp4). [Watch LOD0 through LOD2 from left to right](arch-fit-levels.mp4). The rear camera looks up through one Stalk and one LookAround cycle. Four positions on the inner thighs move closer to the belly centerline, with less pull from the hind legs. Their UV duplicates share the same changes. LOD2 remains at 4,996 triangles. Some angular edges remain where the thigh meets the belly.
+
+After generating fresh sample_throat.gd poses with `--paws`, run the following with 5e4b4d7 in Git history.
+
+```sh
+python3 assets/tiger/fit_arch.py "$poses"
+blender --background --factory-startup --python-exit-code 1 --python assets/tiger/check_arch_contact.py -- "$poses"
+```
+
+The fit test compares four points 20 mm either side of the bind centerline across two belly sections. Peak distance to LOD0 fell from 17.32 to 5.32 mm in Stalk, 14.32 to 2.56 mm in LookAround and 17.19 to 5.18 mm during transitions. The 27 affected faces retained positive projected area relative to their previous orientation. Blender found no overlaps between these faces and nonadjacent rear surfaces in 400 samples of each clip and 800 transition samples. These measurements cover the edited patch only.
