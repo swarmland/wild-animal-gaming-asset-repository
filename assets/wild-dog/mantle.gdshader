@@ -15,6 +15,18 @@ uniform bool tail_coat = false;
 varying float brush;
 varying float coverage;
 varying float facial;
+uniform bool muzzle_coat = true;
+varying float muzzle;
+
+// The short coat starts behind the moving nostril rim, wrapping down
+// the sides before it joins the longer cheek hairs.
+float muzzle_mask(vec2 p){
+    float u=abs(p.x-768.);
+    float start=1415.+17.*smoothstep(22.,60.,u)-89.*smoothstep(104.,153.,u);
+    float w=smoothstep(start,start+31.,p.y)*(1.-smoothstep(1640.,1750.,p.y));
+    float socket=length(vec2((u-144.)/83.,(p.y-1640.)/102.));
+    return w*(1.-smoothstep(137.,209.,u))*smoothstep(1.,1.47,socket);
+}
 
 float face_mask(vec2 p){
     float temple=abs(p.x-768.);
@@ -85,6 +97,15 @@ void vertex(){
             coverage=max(coverage,brush);
         }
         coverage=max(coverage,flank);
+    }
+    muzzle=0.;
+    if(face_coat && flank_coat && muzzle_coat){
+        muzzle=muzzle_mask(atlas);
+        float spread=(atlas.x-768.)*.008;
+        vec3 flow=BINORMAL*.79+TANGENT*spread;
+        sweep=mix(sweep,flow,muzzle);
+        reach=mix(reach,mix(.115,.35,smoothstep(1415.,1640.,atlas.y)),muzzle);
+        coverage=max(coverage,muzzle);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -171,6 +192,21 @@ void fragment(){
         seed=mix(grain,.5,smoothstep(1.35,5.,footprint));
         tuft=mix(clump,.5,smoothstep(4.,9.,footprint));
     }
+    float muzzle_mix=0.;
+    if(muzzle>0.){
+        // Sample in rest millimeters so steep changes in UV scale near
+        // the nose do not stretch the fibers or make them slide.
+        float along=(root.y-root.x)*707.1;
+        float across=root.z*1000.+clamp(root.z*44.,-1.,1.)*max(0.,.784-root.y)*690.;
+        across*=1.-.0031*along;
+        across+=.41*sin(.22*across+.114*along)+.19*sin(.51*across+.23*along);
+        across+=.32*layer*sin(.26*across-.077*along);
+        vec2 grain=vec2(across,along);
+        float fade=1.-smoothstep(.38,1.64,footprint);
+        muzzle_mix=smoothstep(0.,.71,muzzle);
+        seed=mix(seed,mix(.5,noise2(grain*vec2(2.8,.34)),fade),muzzle_mix);
+        tuft=mix(tuft,mix(.5,noise2(grain*vec2(.91,.16)),.32+.68*fade),muzzle_mix);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -178,6 +214,7 @@ void fragment(){
     if(flank>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),smoothstep(.0,.53,flank));
     if(rump>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),rump);
     if(brush>0.) blur=clamp(.12*footprint,.06,.34);
+    if(muzzle>0.) blur=mix(blur,clamp(.23*footprint,.083,.42),muzzle_mix);
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -214,6 +251,11 @@ void fragment(){
         float cover=smoothstep(.19+.46*layer-blur,.19+.46*layer+blur,height);
         float strand=noise2(vec2(root.x*246.,(root.y+.63*root.z)*1312.));
         ALPHA=cover*brush*(.52+.26*grazing)*mix(1.,strand,smoothstep(.2,.78,grazing));
+    }
+    if(muzzle>0.){
+        vec3 hair=pigment*(.49+.16*layer+.65*seed+.17*tuft);
+        ALBEDO=mix(ALBEDO,hair,muzzle_mix);
+        ALPHA=mix(ALPHA*step(.001,facial),opacity*muzzle_mask(p)*(.52+.29*grazing),muzzle_mix);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

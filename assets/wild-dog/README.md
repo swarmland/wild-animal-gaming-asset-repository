@@ -355,6 +355,14 @@ Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.g
 
 Run `python3 assets/wild-dog/check_flank_video.py` with NumPy and FFmpeg. In a central crop of the paired LOD0 recording, mean brightness differences between neighboring pixels rose from 3.35 to 7.71 in Trot and 3.44 to 7.37 in Listen on a 0–255 scale. The largest frame-to-frame step in the mean effect across each half was 0.22. These checks measure contrast and broad brightness changes. Individual hairs can still shimmer.
 
+### Short muzzle coat
+
+[Compare the bridge with the new hair disabled on the left and enabled on the right](snout.mp4). [Watch LOD0 through LOD2 together](snout-levels.mp4). The first 24 frames track the head during Trot. Listen follows for 96 frames from the front and both sides. Playback is 30 fps.
+
+Short hairs now follow the bridge from behind the nose to the lighter forehead and spread toward the cheeks. Sampling positions on the unposed mesh keeps their spacing independent of the stretched texture near the nose. The effect uses the existing five Godot coat passes. Use `--coat` in the draft preview and set `muzzle_coat` to false on those materials for the earlier look. The GLBs are unchanged. The lowest level still shows an angular cheek and less definition around the nostrils.
+
+Run `python3 assets/wild-dog/check_snout.py` from the repository root with NumPy and FFmpeg. The mask covers 351, 134 and 41 vertices. At its front edge, seven, five and three of them respectively have a small blend shape offset. The largest offset is below 0.008 mm. The test also compares the two halves of the encoded recording. The largest step in their mean brightness difference was 0.13 gray levels or less during Trot and 0.21 or less in Listen on a 0–255 scale. This checks broad shifts and can miss individual flickering hairs.
+
 ### Cheeks and brow
 
 [Compare the earlier coat on the left with the new facial hair on the right](face-coat.mp4). [Watch the three detail levels](face-levels.mp4) from left to right. Both clips show 0.8 seconds of Trot and 3.2 seconds of Listen. The camera follows the head. The right side adds short hairs on the cheeks and brow. The mask fades around the eye sockets, nose and central bridge. Hair direction follows the head as it turns.
