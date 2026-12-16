@@ -10,6 +10,7 @@ var contact
 var checking := false
 var elapsed := 0.0
 var ear_layer: ShaderMaterial
+var dust
 var sole_shade
 
 func _initialize():
@@ -108,6 +109,9 @@ func setup():
             push_error("Missing sole ring")
             quit(1)
             return
+    if "--dust" in OS.get_cmdline_user_args():
+        dust = preload("res://assets/elephant/sole_dust.gd").new()
+        root.add_child(dust)
     show_pose(0.0)
 
 func show_pose(seconds: float, delta := 0.0):
@@ -118,10 +122,12 @@ func show_pose(seconds: float, delta := 0.0):
         else:
             contact.begin(player, clip, clip == CLIPS[1])
     player.advance(delta)
+    var travel := delta*1.125 if clip==CLIPS[0] else 0.
     if not contact.tracks.is_empty():
-        contact.advance_step(delta)
+        travel = contact.advance_step(delta)
     else:
         contact.resolve()
+    if dust: dust.advance(contact,delta,travel)
     if ear_layer:
         preload("res://assets/elephant/ear_light.gd").follow(ear_layer,contact.rig)
     var angle := TAU * seconds / 8.0

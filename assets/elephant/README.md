@@ -14,7 +14,7 @@ FAUNA_LOD=0 godot --path . --script res://assets/elephant/preview.gd
 
 [Compare the previous lighting on the left and revised daylight on the right](daylight.mp4). The field camera follows the same animation on both sides. The new lighting uses a warm sun and a cooler directional light that casts a soft shadow under the torso. The field scene also projects diffuse shade between the shoulder and hip joints onto the ground. This approximation assumes a flat surface.
 
-To reproduce the turntable, append `-- --field-light --sole-shade --perspective` to the command above. The camera uses a horizontal field of view of about 22° and a distance of 2.55 frame widths. Omit `--perspective` for the original orthographic framing. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+To reproduce the turntable, append `-- --field-light --sole-shade --perspective --dust` to the command above. The camera uses a horizontal field of view of about 22° and a distance of 2.55 frame widths. Omit `--perspective` for the original orthographic framing. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
 
 [Compare Walk and EarFan at LOD0, LOD1 and LOD2](lens-levels.mp4) from left to right at 30 fps. The field scene uses perspective and narrows the field of view during the portrait. The background remains a panorama. Foot shadows use a local approximation to the ground projection at each contact.
 
@@ -602,3 +602,9 @@ Run `python3 assets/elephant/check_wear.py` with NumPy and FFmpeg installed. In 
 The fit changes positions and normals on 322, 120 and 41 vertices respectively. The textures, UVs, triangle counts, animation keys and skin weights stay unchanged. Run `python3 assets/elephant/seat_tusks.py` with 46356ed available to reconstruct each GLB and check triangle orientation, welded texture seams, unit normals and displacement on the ivory chart beyond column 350. That displacement stays below 2.5 mm.
 
 The ear checks above found socket overlap with the head in 1,728 loop samples. The free trunk cleared the tusks in those samples and 3,072 transition samples. The minimum root depth remained 179.4 mm. These are sampled checks on the model.
+
+### Dry soil at foot contact
+
+[Compare Walk with dust off above and on below](dust.mp4), or [watch all three detail levels from left to right](dust-levels.mp4). The optional `--dust` flag adds a Godot effect outside the GLBs. It assumes dry, flat terrain. At touchdown, the effect samples the edges of the loaded sole in multiple directions, then sends grit and a thin haze outward. The launch points travel with the ground through the transition to EarFan.
+
+Run `FAUNA_LOD=0 godot --headless --path . --script res://assets/elephant/check_dust.gd -- --dust --perspective --field-light --sole-shade` and repeat with 1 and 2. Across all three levels at 24, 30, 60 and 120 fps, the opening two strides gave two landings per foot. The particle count peaked at 76 of 160 and fell to zero during EarFan.
