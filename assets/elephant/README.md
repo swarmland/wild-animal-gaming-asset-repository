@@ -703,3 +703,11 @@ Run `python3 assets/elephant/ear_rim.py` from the repository root with NumPy and
 [Compare the original shading on the left with the new shading on the right](nail-bed.mp4) during Walk and EarFan. A narrow shadow follows the upper rim of each nail as the foot rolls. The field lighting shader computes it in bind space, leaving the worn bottom edge exposed. The GLBs are unchanged.
 
 [Compare LOD0, LOD1 and LOD2 from left to right](nail-bed-levels.mp4). LOD2 still shows angular edges at this magnification. Run `python3 check_nail_bed.py` with NumPy to check how closely the shader arches fit the 14 nail plates at each level.
+
+### Cheek texture across the trunk join
+
+[Compare the original skin on the left with the revised skin on the right](cheek-grain.mp4). The camera tracks one cheek during 48 Walk frames and the other during 96 EarFan frames. [Inspect LOD0, LOD1 and LOD2 from left to right](cheek-grain-levels.mp4).
+
+With `--field-light`, the lit hide pass projects fine wrinkles across the cheek and upper trunk from their resting positions. It blends in the original local color and fades before reaching the eye and the lower shaft. A faint color transition remains visible at close range. The GLBs are unchanged.
+
+Run `python3 check_cheek_grain.py` in this directory with NumPy and FFmpeg. In the central crop it compares mean horizontal and vertical differences five pixels apart. Dividing the smaller by the larger gives a measure of directional balance. The LOD0 median rose from 0.65 to 0.96 in Walk and from 0.69 to 0.97 in EarFan. The crop also darkened by 5 to 7 gray levels. The figures describe the loss of vertical streaking in this view. They do not establish anatomical accuracy.

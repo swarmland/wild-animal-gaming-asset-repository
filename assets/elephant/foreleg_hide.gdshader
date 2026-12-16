@@ -5,6 +5,7 @@ uniform sampler2D skin : source_color, filter_linear_mipmap_anisotropic, repeat_
 uniform sampler2D cells : filter_linear_mipmap, repeat_enable;
 uniform float strength = 1.;
 uniform float trunk_gain = 1.;
+uniform float cheek_gain = 1.;
 uniform float hip_gain = 1.;
 varying vec3 rest;
 
@@ -13,7 +14,40 @@ void vertex(){
 }
 
 void fragment(){
-    if(rest.x>2.02){
+    vec2 chart=UV*vec2(1536.,1024.);
+    bool cheek=(chart.x>715. && chart.x<1114. && chart.y>600.)
+            || (chart.x>244. && chart.x<521. && chart.y>665.);
+    if(cheek && rest.x>1.43 && rest.y>2.008 && rest.y<2.71){
+        // Carry the same folds from below the orbit across the head
+        // and trunk charts. The lateral coordinate turns around the jaw.
+        float z=abs(rest.z);
+        float x=rest.x-1.883;
+        float h=rest.y-2.556;
+        float u=.86*x-.51*(z-.562);
+        float v=h+.24*(z-.562);
+        float radius=length(vec2(.93*u,v));
+        float mask=smoothstep(.105,.196,radius)*smoothstep(.16,.337,z)
+                  *smoothstep(-.316,-.078,x)*(1.-smoothstep(.31,.475,x))
+                  *smoothstep(-.548,-.422,h)*(1.-smoothstep(-.22,.024,h));
+        vec2 plane=vec2(u,v)+sign(rest.z)*vec2(.027,.052);
+        float broad=texture(cells,plane*1.48).r;
+        vec2 grid=plane+vec2(.008*sin(17.*v),.014*sin(12.*u+2.*v));
+        float fine=texture(cells,grid*4.6).r;
+        float row=v+.089*sin(5.*u+1.7*v)+.029*(broad-.30);
+        vec2 lookup=vec2(620.+143.*u+8.*sin(9.*row),625.-179.*row);
+        vec3 pigment=texture(skin,lookup/vec2(1536.,1024.)).rgb;
+        float arc=radius+.024*sin(11.*u+4.*v)+.013*(broad-.30)+.006*(fine-.3);
+        float phase=arc*127.+2.1*sin(14.*u+5.*v)+.59*sin(31.*u-22.*v);
+        float detail=1.-smoothstep(.35,2.5,fwidth(phase));
+        float line=pow(max(.0,.5+.5*cos(phase)),6.);
+        float depth=.34*(fine-.30)+.27*(broad-.30)-.115*line*detail;
+        vec3 local=textureLod(skin,UV,2.4).rgb;
+        if(mask*cheek_gain<.001) discard;
+        ALBEDO=mix(pigment*1.18,local,.38)*COLOR.rgb*(1.06+depth);
+        ROUGHNESS=.86;
+        SPECULAR=.20;
+        ALPHA=mask*.80*cheek_gain;
+    }else if(rest.x>2.02){
         // Both shaft charts meet at y=1.65. Sample one continuous strip
         // of folded hide on a curved surface fixed to the bind pose.
         vec2 atlas=UV*vec2(1536.,1024.);
