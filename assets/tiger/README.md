@@ -815,3 +815,9 @@ Run knuckles.py with NumPy to replay the edit from 6829e61 and check projected t
 Use `--coat` to see the change in the Godot preview. Set `forehead_coat` to false on the five mantle materials to disable it. The GLBs and animation tracks are unchanged.
 
 Run `python3 assets/tiger/check_forehead.py` with NumPy and FFmpeg from the repository root. The test checks the selection on all meshes and compares the two halves of the LOD0 video. It measures two-pixel luminance differences in pale regions identified in the original view, plus a lower control strip and frame-wide changes. These are image texture checks. Direct comparison with tiger footage remains open.
+
+### Nape silhouette
+
+[Compare the previous and revised nape](crest.mp4) during Stalk and LookAround, or [watch LOD0 through LOD2 side by side](crest-levels.mp4). The raised orange ledges between the ears came from long layers of fur seen almost edge-on. The new hairs lie back along the neck. Their density follows the same three-dimensional coordinates on both sides of the texture seam. Use `--coat` in the Godot preview. Toggle `crest_filter` on all five mantle materials to compare. The GLBs are unchanged.
+
+Run `python3 assets/tiger/check_crest.py` with NumPy and FFmpeg. It checks both sides of the seam on all meshes and measures the first Stalk frame of the LOD0 comparison. Over 244 central columns, the mean absolute step in the top orange edge fell from 0.79 to 0.12 pixels. This measures the jagged outline in that view alone. The exposed ridge still looks smooth in close-up.

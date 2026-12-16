@@ -60,6 +60,8 @@ uniform bool flank_coat = false;
 varying vec3 root;
 varying float flank;
 uniform bool chest_coat = true;
+uniform bool crest_filter = true;
+varying float crest;
 uniform bool neck_coat = true;
 varying float collar;
 uniform bool hip_wrap = true;
@@ -252,6 +254,14 @@ void vertex(){
         sweep=mix(sweep,1.16*(BINORMAL+TANGENT*rake),cap);
         reach=mix(reach,.31,cap);
         coverage=max(coverage,cap);
+    }
+    crest=0.;
+    if(crest_filter && tiger_ruff && atlas.x>1542.){
+        // Short reclining hairs over the spine and between the ears.
+        crest=smoothstep(.22,.49,root.x)*smoothstep(.96,1.09,root.y)
+              *(1.-smoothstep(.076,.15,abs(root.z)));
+        reach=mix(reach,.32,crest);
+        sweep=mix(sweep,vec3(-1.48,-.12,.95*root.z),crest);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     if(filament==0.) VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -676,6 +686,17 @@ void fragment(){
         float rim=smoothstep(.49,.97,grazing);
         ALBEDO*=1.-.36*rim;
         ALPHA=ring_fur*cover*(.62-.32*rim);
+    }
+    if(crest>.001){
+        // Break up horizontal shell edges in bind space, across the UV seam.
+        float along=1000.*root.x;
+        float across=1000.*root.z+.48*sin(.142*along+root.z*88.);
+        float clump=noise2(vec2(.076*along,.56*across));
+        float hair=noise2(vec2(.24*along,2.18*across+.64*layer));
+        float density=mix(.5,.68*hair+.32*clump,1.-smoothstep(.69,2.7,footprint));
+        float gate=smoothstep(.04+.64*layer,.39+.64*layer,density);
+        ALPHA=mix(ALPHA,coverage*gate*(.48+.24*grazing),crest);
+        ALBEDO*=1.+crest*(density-.5)*.58;
     }
     if(filament>0.){
         ALBEDO=vec3(.76,.68,.54);
