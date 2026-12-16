@@ -24,6 +24,8 @@ The preview now imports motion at the source rate of 120 Hz. The --check-stance 
 
 [Watch the fixed-ground stride in slow motion](stride.mp4).
 
+In the field recording, watch the shade directly underneath each foot as it lifts. Wildlife Naturalist samples each lower leg at two heights. The shade spreads and fades as the leg rises. This effect belongs to the game renderer and is separate from the standalone preview and GLBs. In Godot Web, the directional shadow overlapped all 168 sampled planted foot positions across both loops and all three detail levels.
+
 [Watch the moving-ground field recording](field.mp4). Five additional tail joints carry the swing into a strand tuft. The ear roots now flex, and the trunk tip and toenails have modeled relief. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 ## Checks and limits
