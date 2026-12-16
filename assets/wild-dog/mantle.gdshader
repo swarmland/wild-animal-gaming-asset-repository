@@ -5,6 +5,7 @@ uniform float layer;
 uniform bool whisker_filter = true;
 varying float filament;
 uniform float length_m;
+uniform bool short_mantle = true;
 uniform bool filter_back = true;
 uniform bool face_coat = false;
 uniform bool ear_coat = true;
@@ -224,6 +225,14 @@ void vertex(){
         filament=smoothstep(.0,.48,grow)*(.52-.34*t)*(1.-smoothstep(.001,.0026,pixel));
         coverage=max(coverage,step(.001,filament));
     }
+    if(face_coat && short_mantle && atlas.x>=1542.){
+        // Reduce the gap between layers at the spine. Keep the lateral
+        // markings and the longer hair over the tail at their full length.
+        float spine=smoothstep(155.,221.,side)*smoothstep(-.55,-.35,root.x)
+                    *(1.-smoothstep(.35,.56,root.x));
+        reach*=1.-.39*spine;
+        sweep*=1.+.32*spine;
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
     if(filament==0.) VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
 }
@@ -383,6 +392,12 @@ void fragment(){
         // Fade the outer shells at the horizon to avoid parallel outlines.
         float edge=smoothstep(.63,.98,grazing)*smoothstep(144.,225.,abs(p.x-1792.));
         ALPHA*=1.-edge*(.18+.72*layer);
+        if(short_mantle){
+            // The inside layers are visible in the shallow dip between
+            // hip and shoulder. Thin them before they cross the horizon.
+            float hollow=smoothstep(-.47,-.24,root.x)*(1.-smoothstep(.19,.41,root.x));
+            ALPHA*=1.-.79*hollow*smoothstep(.56,.96,grazing)*smoothstep(144.,225.,abs(p.x-1792.));
+        }
     }
     if(facial>0.){
         ALBEDO=pigment*(.53+.14*layer+.66*seed+.13*tuft);

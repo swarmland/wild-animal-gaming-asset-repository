@@ -64,6 +64,8 @@ func setup():
     world.adjustment_contrast = 0.956
     world.adjustment_saturation = 1.035
     camera.environment = world
+    if "--coat" in OS.get_cmdline_user_args():
+        preload("res://assets/wild-dog/mantle.gd").filter_skin(material)
     if "--field-light" in OS.get_cmdline_user_args():
         var daylight := preload("res://assets/wild-dog/field_light.gd").new()
         daylight.configure(SPECIES, WIDTH)
