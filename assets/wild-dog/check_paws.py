@@ -26,15 +26,16 @@ for path in sorted(Path(__file__).parent.glob('wild-dog-lod?.glb')):
     toe = (x>1010)&(x<1110)&(y>330)&(y<440)&(v[:,1]<.06)
     toe |= (x<448)&(y>734)&(y<960)&(v[:,1]<.005)
     claw = (x>1135)&(x<1210)&(y>330)&(y<410)&(v[:,1]<.06)
-    shells = f[toe[f].all(1)]
-    main = 16*[76,52,36][lod]
-    digits = shells[:main].reshape(16,-1,3)
-    if lod < 2:
-        # Two new underside faces per digit follow the original index stream.
-        digits=np.concatenate([digits,shells[main:].reshape(2,2,4,2,3)[:,::-1].reshape(16,2,3)],axis=1)
-    else:
-        assert len(shells)==main
-    nails = f[claw[f].all(1)].reshape(16, [32,26,8][lod], 3)
+    # Atlas splits duplicate vertices, and the index buffer interleaves toes.
+    import types
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    from toe_fit import components
+    model=types.SimpleNamespace(v=v,uv=uv,j=j,faces=f)
+    digits=components(model)
+    nails=components(model,True)
+    assert len(digits)==len(nails)==16
+    assert all(len(t)==[78,54,36][lod] for t in digits)
+    assert all(len(t)==[32,26,8][lod] for t in nails)
     palm = f[~(toe|claw)[f].any(1)&(v[f,1].max(1)<.12)]
     def tree(tris):
         return BVHTree.FromPolygons(v.tolist(), tris.tolist(), all_triangles=True)

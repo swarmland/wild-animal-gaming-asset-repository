@@ -22,5 +22,14 @@ def before_shin(path, data):
         return data
     old = subprocess.check_output(['git', 'show', 'e4409db:assets/wild-dog/'+path.name],
                                   cwd=path.resolve().parent)
-    assert smooth(Leg(bytearray(old))) == data
+    from toe_fit import fit
+    from check_hock import high
+    import numpy as np
+    model = Leg(smooth(Leg(bytearray(old))))
+    fit(model, Leg(high.read_bytes()))
+    current = Leg(data)
+    for a,b in [(model.v,current.v),(model.n,current.n)]:
+        assert np.allclose(a,b,rtol=0,atol=2e-6)
+        a[:] = b
+    assert model.data == data
     return old

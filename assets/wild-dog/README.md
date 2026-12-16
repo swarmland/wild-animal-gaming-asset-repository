@@ -157,6 +157,26 @@ Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
+### Coarse toe silhouettes
+
+[Compare the previous LOD2 on the left with the fitted toes on the right](toe-fit.mp4).
+The same Godot camera tracks a forepaw in Trot and moves around the standing
+feet in Listen. Look at the front edge of the lifted toes above the claws.
+The difference is subtle and the bottom edge is still angular at this magnification.
+
+The two middle rings of each digit now follow the detailed mesh more closely.
+The fit adjusts 160 positions and transports the smooth normals through a local
+affine approximation. The sole positions, claws and triangle count are unchanged.
+The attachment test now reconstructs each connected shell across UV seams
+because adjacent digits can share a run of indices in the triangle list.
+
+Run `python3 -B assets/wild-dog/check_toe_fit.py` with NumPy and commit
+`cf081fc` available. For each toe the test compares the furthest projection
+along 4,096 directions with LOD0. Mean absolute error fell from 1.004 to
+0.823 mm across all toes. Each digit improved individually. This measures
+the convex outline and excludes fur, creases between toes and perspective.
+See the toes and claws section below for the separate Blender contact checks.
+
 ### Short coat on the lower legs
 
 [Compare the original on the left with the new coat on the right](ankle.mp4)
@@ -180,7 +200,7 @@ python3 -B assets/wild-dog/check_paw_coat.py "$poses"
 ```
 
 Across 400 samples per behavior, the lower bounds on coated vertex clearance
-were 6.64, 6.56 and 13.56 mm respectively. These include an allowance for
+were 6.64, 6.56 and 12.05 mm respectively. These include an allowance for
 outward and tangential fur displacement. The check covers sampled poses,
 without testing continuous motion between them.
 
