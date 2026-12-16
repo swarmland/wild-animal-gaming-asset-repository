@@ -44,6 +44,8 @@ The preview now imports motion at the source rate of 120 Hz. The --check-stance 
 
 [Watch the fixed-ground stride in slow motion](stride.mp4).
 
+In the field recording, watch the shade directly underneath each paw as it lifts. Wildlife Naturalist samples each lower leg at two heights. The shade spreads and fades as the leg rises. This effect belongs to the game renderer and is separate from the standalone preview and GLBs. In Godot Web, the directional shadow overlapped all 144 sampled planted paw positions across both loops and all three detail levels.
+
 [Watch the moving-ground field recording](field.mp4). Four additional tail joints delay the white tip through each swing. Each paw has four modeled toes, and the shoulders sit closer to the ribcage. The torso shifts during the stride and breathes at rest. The leg chains compensate for the torso offset to preserve the foot trajectories.
 
 [Watch the 3.2 second close-up loop](attention.mp4). Listen now turns quickly, tilts the head, pauses and returns. Peak local head rotation was 19.09 degrees. Peak whisker tip displacement from rest was 2.34 mm in Listen and 5.85 mm in Trot. The --check-stance test samples head rotation and morph weights 241 times per clip per LOD and checks the loop endpoints. At LOD0 and LOD1 a damped response to muzzle motion bends whiskers and fur tips. Across both clips the roots stay fixed and individual segments change length by less than 0.53% at exported keys. LOD2 keeps the head motion and blink without hair animation.
