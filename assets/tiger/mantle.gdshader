@@ -7,6 +7,19 @@ uniform bool tiger_ruff = false;
 uniform bool face_coat = false;
 uniform bool brow_coat = true;
 uniform bool orbital_coat = true;
+uniform bool whisker_pad_coat = true;
+
+// The short hairs on each whisker pad turn down toward the mouth.
+// Preserve the central groove, the lip and the triangular nose leather.
+float pad_mask(vec2 p){
+    float x=abs(p.x-768.);
+    float y=p.y-1190.;
+    float lip=8.+.12*x;
+    float nose=smoothstep(64.,112.,x);
+    float top=mix(64.+1.94*x,329.,nose);
+    return smoothstep(5.,17.,x)*(1.-smoothstep(155.,254.,x))
+        *smoothstep(lip,lip+28.,y)*(1.-smoothstep(top-21.,top,y));
+}
 varying float brow;
 uniform bool bridge_coat = true;
 varying float bridge_fur;
@@ -134,6 +147,13 @@ void vertex(){
             reach=mix(reach,.64+.48*neck,chest);
             coverage=max(coverage,chest);
         }
+    }
+    if(tiger_ruff && whisker_pad_coat){
+        float pad=pad_mask(atlas);
+        float slope=clamp((atlas.y-1350.)*.0024,-.43,.19);
+        sweep=mix(sweep,TANGENT*sign(atlas.x-768.)*1.27+BINORMAL*slope,pad);
+        reach=mix(reach,.15+.16*smoothstep(65.,215.,abs(atlas.x-768.)),pad);
+        coverage=max(coverage,pad);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -265,6 +285,21 @@ void fragment(){
         seed=mix(seed,mix(.5,strand_luma,fade),orbit);
         tuft=mix(tuft,mix(.5,clump_luma,.39+.61*fade),orbit);
     }
+    float pad=0.;
+    if(tiger_ruff && whisker_pad_coat && p.y>1190. && p.y<1520.){
+        pad=pad_mask(p)*smoothstep(.04,.48,coverage);
+        float x=abs(p.x-768.);
+        float y=p.y-1330.;
+        float row=y*(1.-.0016*x)+.00125*x*x;
+        row+=.87*sin(.069*x+.095*y)+.48*sin(.169*x+.053*y);
+        row+=.26*sin(.17*x+.28*y)+.32*layer*sin(.13*x-.075*y);
+        vec2 fiber=vec2(row,x+.19*y);
+        float detail=1.-smoothstep(.29,1.64,length((abs(dx)+abs(dy))*2048.));
+        float fine=noise2(fiber*vec2(2.45,.165));
+        float lock=noise2(fiber*vec2(.57,.068));
+        seed=mix(seed,mix(.5,fine,detail),pad);
+        tuft=mix(tuft,mix(.5,lock,.46+.54*detail),pad);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -344,6 +379,15 @@ void fragment(){
         vec3 hair=fibre*vec3(1.,.976,.934)*(.09+.14*layer+1.04*seed+.29*tuft);
         ALBEDO=mix(ALBEDO,hair,coat_weight);
         ALPHA=max(ALPHA,opacity*coat_weight*(.66+.24*grazing));
+    }
+    if(pad>0.){
+        // Dark follicles stay visible between the pale locks.
+        float offset=2.4*layer+3.8*(tuft-.5)+2.*(seed-.5);
+        vec2 dir=vec2(sign(p.x-768.),.0018*(p.y-1330.)-.002*abs(p.x-768.));
+        vec3 tip=textureGrad(coat,UV-offset*dir/2048.,dx,dy).rgb*COLOR.rgb;
+        vec3 hair=mix(pigment,tip,.62)*(.11+.13*layer+1.05*seed+.32*tuft);
+        ALBEDO=mix(ALBEDO,hair,pad);
+        ALPHA=max(ALPHA,opacity*pad*(.64+.26*grazing));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

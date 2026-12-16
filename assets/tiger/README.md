@@ -645,3 +645,11 @@ The table compares absolute differences averaged over RGB on a 0–255 scale. We
 | LOD2 | 2,432 | 5.46 → 0.99 | 32.04 → 3.16 | 116.50 → 13.01 |
 
 Run `python3 assets/tiger/check_join.py` from the repository root with NumPy, FFmpeg and Git history including f82d21b and 193c07e. This verifies the non-color buffers at 193c07e against f82d21b, checks the current base color against 193c07e and bounds the altered texels to the shoulder region. The earlier outer leg and sole tests exclude that region. The inner shoulder vertex test still covers all 196 border vertices. Its largest difference averaged over RGB was 5.21 or less. All 690 throat tuft centerlines intersected the torso across 60 poses per loop at their respective levels.
+
+### Whisker pads
+
+[Compare the old and new muzzle](whisker-pads.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](whisker-levels.mp4). Stalk lasts 54 frames and LookAround lasts 96 frames at 30 fps. The camera follows the head from opposite sides in the two clips.
+
+With `--coat`, short hairs curve away from the groove below the nose and across the spotted whisker pads. The shader varies the pigment along the hairs and fades fine detail with distance. The long whiskers and GLBs are unchanged. The pale band immediately above the nose is still smooth in close-up.
+
+Run `python3 check_whisker_pads.py` in this folder with NumPy and FFmpeg. It compares the two halves of the LOD0 video. In the 12 frontal Stalk frames, mean absolute vertical contrast over two pixels in the lower muzzle increased from 5.85 to 11.90 gray levels. In 19 frontal LookAround frames it rose from 6.00 to 12.17. The same check on the paired source videos at LOD1 and LOD2 also showed increased contrast. Mean absolute change in a central patch of nose leather stayed below 1.08 gray levels in each sampled frontal frame across the three levels. These measurements test local detail and spill into the nose. They cannot establish realism.
