@@ -723,3 +723,11 @@ Run `python3 check_back_hide.py back-hide.mp4` with NumPy and FFmpeg to inspect 
 [Compare the original on the left with the revised leg on the right](hind-hide.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](hind-hide-levels.mp4). In the Godot preview with `--field-light`, front and side projections blend around each hind leg in the bind pose. The short wrinkles move with the skin. The longer folds remain visible near the ankle and hip. This leaves the underlying GLBs unchanged.
 
 Run `python3 check_hind_hide.py` with NumPy and FFmpeg in this directory. It checks the sampled region on all meshes, then compares the center patch of each view in the LOD0 film. Mean directional anisotropy fell from 0.487 to 0.176 in Walk and from 0.458 to 0.124 in EarFan. This measures how strongly local edges align. Some parallel lines remain where the leg meets the abdomen.
+
+### Savanna ground in the field film
+
+[Ground comparison](ground.mp4) shows the previous ground above the new ground. [Detail levels](ground-levels.mp4) shows LOD0, LOD1 and LOD2 from left to right. The studio preview keeps its plain floor.
+
+Run `python3 savanna_soil.py` here with NumPy and FFmpeg to generate a repeatable 2048 px square tile covering 2.56 metres. In the field scene, bind savanna.png with mipmaps to `dirt` in habitat.gdshader and set `savanna_width` to 8.56 metres. The shader uses the field camera and travel uniforms for perspective and motion.
+
+Run `python3 check_ground.py field.mp4` on the 1440 × 900 film at 24 fps. It tracks foreground detail four frames apart in the moving shot at 1.125 m/s. The predicted position should correlate better than either two-pixel horizontal offset. This measures image alignment, separate from the rig's stance test.
