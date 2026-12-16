@@ -137,9 +137,9 @@ def check(path, directory):
             assert stream.readline().strip().decode() == hashlib.sha256(data).hexdigest()
             samples = np.fromfile(stream, "<f4").reshape(1024, len(primitive["targets"]) + len(names)*12)
         assert np.isfinite(samples).all()
-        # Restrict the collision query to the free shaft, torso and legs.
-        # Head, sockets and ears are tested separately in the loop pass.
-        groups = [polygons[1][free], polygons[0], *polygons[4:]]
+        # Test the moving ear caps against the full skull and torso during
+        # transitions, including blends initiated mid-stride.
+        groups = [polygons[1][free], polygons[0], *polygons[4:], polygons[1], *polygons[2:4]]
         used = np.unique(np.concatenate(groups))
         local = [np.searchsorted(used, f).tolist() for f in groups]
         shapes = np.stack([read(t["POSITION"], 3)[source][vertices][used] for t in primitive["targets"]])
@@ -150,7 +150,15 @@ def check(path, directory):
             floor = min(floor, float(xyz[local[0],1].min()))
             verts = xyz.tolist()
             shaft = BVHTree.FromPolygons(verts,local[0],all_triangles=True)
-            for other in local[1:]:
+            body = BVHTree.FromPolygons(verts,local[1],all_triangles=True)
+            skull = BVHTree.FromPolygons(verts,local[4],all_triangles=True)
+            for faces in local[5:]:
+                blade = BVHTree.FromPolygons(verts,faces,all_triangles=True)
+                if blade.overlap(body) or not blade.overlap(skull):
+                    raise ValueError(f"{path.name} transition {frame} ear attachment")
+                if any(a<b and not set(faces[a]).intersection(faces[b]) for a,b in blade.overlap(blade)):
+                    raise ValueError(f"{path.name} transition {frame} ear self-intersection")
+            for other in local[1:4]:
                 if shaft.overlap(BVHTree.FromPolygons(verts,other,all_triangles=True)):
                     raise ValueError(f"{path.name} transition sample {frame} shaft collision")
         print(path.name, "1024 transition poses, minimum free shaft height (m)", floor)

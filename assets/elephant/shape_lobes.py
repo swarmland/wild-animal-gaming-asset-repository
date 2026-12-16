@@ -48,7 +48,9 @@ def sculpt(data):
         mask = dn[ids].any(1)
         dn[ids[mask]] = (transform(rest+dn[ids])-n[ids])[mask]
     assert np.allclose(np.linalg.norm(n[ids],axis=1),1.,atol=.0001)
-    return bytes(out)
+    # Replay the subsequent ear edit for the cumulative GLB checks.
+    from ear_rim import roll
+    return roll(out)
 
 
 if __name__=='__main__':
