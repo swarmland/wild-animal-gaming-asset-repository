@@ -1,9 +1,12 @@
 extends RefCounted
 
-static func build() -> ShaderMaterial:
+static func build(sun: DirectionalLight3D, coat: Texture2D) -> ShaderMaterial:
     var layer := ShaderMaterial.new()
     layer.shader = preload("leg_depth.gdshader")
     layer.render_priority = 6
+    layer.set_shader_parameter("to_sun", sun.global_basis.z)
+    layer.set_shader_parameter("ear_energy", sun.light_energy)
+    layer.set_shader_parameter("pigment", coat)
     return layer
 
 static func follow(layer: ShaderMaterial, rig: Skeleton3D):

@@ -85,7 +85,7 @@ func setup():
         sheen.set_shader_parameter("radius", 53.)
         sheen.set_shader_parameter("habitat", plains)
         sheen.set_shader_parameter("plains_sun", daylight.sun.global_basis.z)
-        depth_layer = preload("res://assets/wild-dog/leg_depth.gd").build()
+        depth_layer = preload("res://assets/wild-dog/leg_depth.gd").build(daylight.sun, material.albedo_texture)
         sheen.next_pass = depth_layer
         material.next_pass = sheen
     else:

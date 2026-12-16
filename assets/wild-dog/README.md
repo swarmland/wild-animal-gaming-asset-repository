@@ -837,3 +837,11 @@ After running sample_tail.gd as above, run `python3 assets/wild-dog/fit_brush.py
 At each detail level, vertical travel of the two eye landmarks fell from 32.735 to 18.588 mm over 400 Godot samples. The remaining motion keeps the head moving with the stride. The stance test measured 0.17 mm of planted sole slide. The throat attachment test found no detached tufts at LOD0 or LOD1. LOD2 omits those tufts.
 
 To reproduce the comparison, run sample_throat.gd with an existing output directory followed by --paws on revision 1209597 and again on this revision in a separate directory. Pass those two directories in order to steady_head.py. It verifies the GLB edits, checks every sampled Listen transform and checks that Trot changes only the head and its two child ears.
+
+### Light through the ear margins
+
+[Compare field light without transmission on the left and with it on the right](ear-light.mp4). [Watch the three revised levels from LOD0 to LOD2](ear-light-levels.mp4). Trot is slowed to 1.8 seconds for inspection. Listen runs at normal speed.
+
+With `--field-light`, the shader estimates thickness from the position around each ear ring and distance from the root. The moving surface normal controls how much light passes through. Coat color modulates the warm tint, which fades toward the thick attachment. This shares the leg shading pass and works with or without `--coat`. It is an artistic approximation that omits shadows cast by the opposite ear. The GLBs and studio lighting are unchanged.
+
+Run `python3 assets/wild-dog/check_ear_light.py` to compare the two halves of the LOD0 recording. At each level we measured the share of pixels where the red minus blue difference increased by more than 12 out of 255. The peak was 4.6–5.0% during Trot and 2.8–3.3% during Listen. The frame-wide mean changed by less than 0.5 units between adjacent samples within each clip. This measures broad flashes and can miss local flicker. The ear mask uses the same columns tested by check_ear_coat.py. The light direction, energy and texture bindings are checked by check_plains.gd.
