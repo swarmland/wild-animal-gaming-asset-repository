@@ -63,7 +63,33 @@ static func cells() -> ImageTexture:
         hide_cells = ImageTexture.create_from_image(img)
     return hide_cells
 
+# Runtime GLB imports can request mip filtering without supplying the
+# smaller images. At grazing angles the missing levels alias into stripes.
+static func filtered(texture: Texture2D, normals := false) -> Texture2D:
+    if texture == null:
+        return null
+    var image := texture.get_image()
+    if image == null or image.is_empty() or image.has_mipmaps():
+        return texture
+    if image.is_compressed() and image.decompress()!=OK:
+        return texture
+    if image.generate_mipmaps(normals)!=OK:
+        return texture
+    return ImageTexture.create_from_image(image)
+
+static func filter_skin(material: BaseMaterial3D):
+    material.albedo_texture = filtered(material.albedo_texture)
+    material.normal_texture = filtered(material.normal_texture,true)
+    var packed := material.roughness_texture
+    if packed:
+        var levels := filtered(packed)
+        if material.metallic_texture == packed:
+            material.metallic_texture = levels
+        material.roughness_texture = levels
+    material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+
 static func build(material: BaseMaterial3D, sun: DirectionalLight3D, mesh: Mesh = null) -> ShaderMaterial:
+    filter_skin(material)
     var layer := ShaderMaterial.new()
     layer.shader = preload("ear_light.gdshader")
     var image := Image.create(1, 332, false, Image.FORMAT_RGBA8)
