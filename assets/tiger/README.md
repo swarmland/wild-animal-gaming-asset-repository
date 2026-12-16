@@ -303,7 +303,28 @@ At the ring and rear cuts, 148, 102 and 64 pairs of coincident vertices had matc
 
 Use the pose directory from the throat check above and run `python3 assets/tiger/check_forelegs.py -- "$poses"` with NumPy and FFmpeg installed. The check measures the current GLBs and verifies their hashes against the Godot samples.
 
-## Hock motion
+## Hock outline at low detail
+
+[Compare ff75f93 on the left with the updated LOD2 on the right](bend.mp4). [Watch LOD0 through LOD2 from left to right](bend-levels.mp4). Look at the inside corner of the rear leg as the paw swings forward. The three existing rings now share more of the bend. Both sides of each texture cut moved together. The model retains 4,996 triangles and its original animation tracks, toe geometry and sole weights.
+
+The test follows the front and back edges of both hocks from the side. It samples 400 poses per clip and 800 direct transitions. The turn is the largest change of direction between consecutive outline segments, measured in the image plane. It does not measure skeletal joint rotation. The gap is the largest distance from an interior sample on one outline to the nearest segment of the other, testing both directions.
+
+| Sequence | Sharpest turn | Peak gap between LOD0 and LOD2 |
+| --- | ---: | ---: |
+| Stalk | 53.4° → 38.7° | 7.23 → 6.92 mm |
+| LookAround | 46.6° → 36.4° | 6.33 → 4.64 mm |
+| Direct transitions | 52.9° → 38.7° | 7.09 → 6.75 mm |
+
+The coarse outline still has visible corners. Some coarse vertices now sit farther from the detailed outline. The reverse peak for Stalk rose from 4.61 to 5.51 mm. All 224 affected triangles retained at least 72% of their projected area relative to the corresponding previous pose. The 95th percentile of texture stretch was 1.982 in Stalk and 1.755 in LookAround at LOD2.
+
+After producing the .paws and .pose samples above, run these commands with ff75f93 available.
+
+```sh
+python3 assets/tiger/check_hock_shape.py "$poses"
+python3 assets/tiger/check_forelegs.py -- "$poses" --hind
+```
+
+## Earlier hock motion study
 
 [Compare d8a2a80 on the left with the revised swing on the right](hock-flex.mp4). [Watch the same poses at LOD0, LOD1 and LOD2](hock-flex-levels.mp4). The first 216 frames show one Stalk cycle at quarter speed. The last 96 frames show LookAround at normal speed.
 

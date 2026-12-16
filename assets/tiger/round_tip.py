@@ -41,5 +41,6 @@ def round_tip(data):
 if __name__ == "__main__":
     path = Path("assets/tiger/tiger-lod2.glb")
     raw = subprocess.check_output(["git", "show", "4065b51:" + str(path)])
-    assert round_tip(bytearray(raw)) == path.read_bytes()
-    print("Verified LOD2 penultimate ring. No other data changed.")
+    from soften_hock import soften
+    assert soften(round_tip(bytearray(raw))) == path.read_bytes()
+    print("Verified LOD2 penultimate ring. Verified subsequent hock adjustment.")

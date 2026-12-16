@@ -20,8 +20,10 @@ def normals(points, faces):
 
 def check(path, data):
     before = Leg(original(path))
-    assert fold(bytearray(before.data))==data
-    after = Leg(data)
+    from soften_hock import subsequent
+    folded=fold(bytearray(before.data))
+    assert subsequent(folded,int(path.stem[-1]))==data
+    after = Leg(folded)  # isolate the earlier flexion revision
     with (Path(sys.argv[1])/(path.stem+'.paws')).open('rb') as stream:
         assert stream.readline().strip().decode()==hashlib.sha256(data).hexdigest()
         samples = np.fromfile(stream,'<f4').reshape(1600,len(after.shapes)+12*len(after.names))
@@ -89,7 +91,7 @@ def profile(mesh,samples,levels,side):
     x,y,z = mesh.v.T
     out = []
     for level,eps in levels:
-        ids = np.flatnonzero((x<-.28)&(z*side>0)&(abs(y-level)<eps))
+        ids = np.flatnonzero((x>-.82)&(x<-.28)&(z*side>0)&(abs(y-level)<eps))
         pair = ids[[x[ids].argmin(),x[ids].argmax()]]
         out.append(skin(mesh,pair,samples)[:,:,:2])
     return np.stack(out,2)

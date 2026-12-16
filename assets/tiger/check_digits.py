@@ -35,7 +35,9 @@ for lod in range(3):
     assert np.array_equal(arrays(old)[0]("WEIGHTS_0"),arrays(replay)[0]("WEIGHTS_0"))
     assert np.array_equal(arrays(old)[0]("TEXCOORD_0"),arrays(replay)[0]("TEXCOORD_0"))
     fold(replay)
-    assert replay == new
+    from soften_hock import subsequent
+    assert subsequent(replay,lod)==new
+    new = replay  # isolate the toe edit for the area test
     before,p = arrays(old)
     after,q = arrays(new)
     f = after(q['indices']).reshape(-1,3)

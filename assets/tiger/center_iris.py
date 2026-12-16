@@ -40,6 +40,7 @@ if __name__ == "__main__":
         expected = center(bytearray(original), level)
         if level == 2:
             from round_tip import round_tip
-            expected = round_tip(expected)
+            from soften_hock import soften
+            expected = soften(round_tip(expected))
         assert target.read_bytes() == expected
         print(level, "verified cornea edit and subsequent LOD2 tip adjustment")
