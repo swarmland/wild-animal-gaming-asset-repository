@@ -897,3 +897,11 @@ Run `python3 check_nape.py` here with NumPy and FFmpeg. The test checks both sid
 [Watch LOD0](guard-grain.mp4) and [inspect the LOD2 outline](guard-grain-low.mp4) during Trot and Listen. The previous coat is on the left. On the right, short hairs fan outward above the nose. On LOD2 the shader also shortens the outer layers over the upper face to prevent a floating patch near the far eye. Enable `--coat` in the Godot preview. The mesh and skeleton are unchanged.
 
 Run `python3 check_guard_grain.py guard-grain.mp4 guard-grain-low.mp4` from this folder with FFmpeg and NumPy. At Trot frame 6, the LOD2 background patch beside the far eye went from 10.78 to 0.31 gray levels of standard deviation. At the start of Listen the mean absolute difference in nose and eye controls stayed below two gray levels on all three meshes. The coarse bridge still has more contrast than LOD0 in this extreme close-up. These are checks of rendered pixels in specific poses.
+
+### Hair direction above the paws
+
+[Compare the earlier fur on the left with the revised coat on the right](wrist-flow.mp4) or [see LOD0 through LOD2 from left to right](wrist-flow-levels.mp4). The camera follows a front paw and a hind paw through Trot, then moves around both legs during Listen. The ground is heavily stretched at this magnification.
+
+With `--coat`, the Godot preview now blends two three-dimensional patterns anchored in the bind pose. Hair follows the leg downward and turns forward over the toes. Both patterns use a fixed scale so a change in height cannot squeeze the strands into bands. This affects the shader only. The GLBs and ground clearance are unchanged.
+
+Run `python3 check_wrist_flow.py` with NumPy and FFmpeg. The ratio of horizontal to vertical contrast in the front sample rose from 1.21 to 1.71 in Trot and from 1.46 to 3.00 in Listen at LOD0. The rear Listen ratio rose from 1.52 to 2.01. The rear Trot ratio was nearly unchanged (1.58 to 1.55). The leg tilts during that swing, so the test reports its ratio without assuming the hairs point vertically. Hind leg sample centers are manually tracked every six frames. This compares image direction only.

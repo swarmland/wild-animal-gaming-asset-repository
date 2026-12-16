@@ -33,6 +33,7 @@ varying float facial;
 uniform bool guard_grain = true;
 uniform bool muzzle_coat = true;
 varying float muzzle;
+uniform bool wrist_flow = true;
 uniform bool ankle_coat = true;
 uniform bool join_coat = true;
 varying float ankle;
@@ -278,6 +279,14 @@ float noise2(vec2 p){
     return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
         mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);
 }
+// Interpolate adjacent noise slices to keep both sides of the rounded
+// limb in focus, including places where a planar projection goes edge-on.
+float fiber_volume(vec3 p){
+    float slice=floor(p.z);
+    vec2 offset=vec2(17.,43.);
+    return .5+1.19*(mix(noise2(p.xy+offset*slice),noise2(p.xy+offset*(slice+1.)),
+                    smoothstep(0.,1.,fract(p.z)))-.5);
+}
 void fragment(){
     vec2 dx=dFdx(UV),dy=dFdy(UV);
     float footprint=length(fwidth(root))*1000.;
@@ -416,6 +425,26 @@ void fragment(){
         float fade=1.-smoothstep(.4,1.9,footprint);
         float hair=noise2(vec2(across*2.12,along*mix(.32,.135,wrist)));
         float clump_value=noise2(vec2(across*.57,along*.077));
+        if(wrist_flow){
+            // Crossfade two fields with constant strand lengths. Scaling
+            // the whole coordinate by height compresses the rear wrist.
+            float z=abs(mm.z)-94.;
+            float x=mm.x-(mm.x>0. ? 388. : -395.);
+            float t=x-.54*mm.y;
+            float arc=z+.071*mm.y+.25*sin(.18*t+.21*z)+.19*layer*sin(.24*t);
+            float shaft=x+.09*mm.y+.39*sin(.13*mm.y+.11*z);
+            float transverse=z+.31*sin(.21*mm.y+.12*x+layer);
+            vec3 toes=vec3(arc,t,.54*x+mm.y);
+            vec3 shin_coord=vec3(transverse,mm.y,shaft);
+            float foot_hair=fiber_volume(toes*vec3(2.13,.31,1.64));
+            float shin_hair=fiber_volume(shin_coord*vec3(1.88,.203,1.89));
+            float foot_lock=fiber_volume(toes*vec3(.65,.109,.52));
+            float shin_lock=fiber_volume(shin_coord*vec3(.51,.071,.53));
+            float blend=smoothstep(34.,86.,mm.y+4.*(foot_lock-.5));
+            float retain=inversesqrt(blend*blend+(1.-blend)*(1.-blend));
+            hair=.5+retain*(mix(foot_hair,shin_hair,blend)-.5);
+            clump_value=mix(foot_lock,shin_lock,blend);
+        }
         seed=mix(seed,mix(.5,hair,fade),ankle);
         tuft=mix(tuft,mix(.5,clump_value,.4+.6*fade),ankle);
     }
