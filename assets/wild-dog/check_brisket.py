@@ -90,20 +90,20 @@ def check(lod):
             assert (np.diff(z)>0).all() and z[0] <= -.011 and z[-1] >= .011
             profile.append(np.interp(np.linspace(-.011,.011,23),z,points[row,1]))
         heights.append(profile)
-        if lod != 2:
-            continue
         tree = BVHTree.FromPolygons(points.tolist(),triangles,all_triangles=True)
         collisions.append(sum(1 for i,j in tree.overlap(tree)
                               if i<j and sets[i].isdisjoint(sets[j])))
+        if lod != 2:
+            continue
         # Turn between adjacent segments in a frontal projection.
         segments = np.diff(points[rows][:,:,1:],axis=1)
         segments /= np.linalg.norm(segments,axis=2,keepdims=True)
         cosines = (segments[:,0]*segments[:,1]).sum(1)
         angles.append(np.degrees(np.arccos(np.clip(cosines,-1,1))))
-    if lod != 2:
-        return np.array(heights)
     print(len(tris),'body triangles, total nonadjacent intersections',sum(collisions))
     assert not any(collisions)
+    if lod != 2:
+        return np.array(heights)
     for clip, values in [('Trot',angles[:60]),('Listen',angles[60:])]:
         print(clip,'median turn at each station in degrees',np.median(values,axis=0).round(2),
               'max',np.max(values,axis=0).round(2))

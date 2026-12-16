@@ -66,6 +66,10 @@ def revised():
 
 
 def before_thigh(path, data):
+    from flex_hock import original, flex
+    pre_flex = original(path)
+    assert flex(Leg(bytearray(pre_flex))) == data
+    data = pre_flex
     baseline = subprocess.check_output(['git','show','f8080fa:assets/wild-dog/'+path.name],cwd=root)
     before = Leg(bytearray(baseline))
     after = Leg(data)

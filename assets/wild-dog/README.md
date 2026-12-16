@@ -258,7 +258,7 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.546 and 0.539 in 95b8678 to 0.839 and 0.811 here. The new medians are 0.909 and 0.877. The recordings also differ in lighting and model revisions.
+The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.546 and 0.539 in 95b8678 to 0.840 and 0.806 here. The new medians are 0.908 and 0.872. The recordings also differ in lighting and model revisions.
 
 Run `python3 assets/wild-dog/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
@@ -266,7 +266,7 @@ Run `python3 assets/wild-dog/check_orbit.py` from the repository root with NumPy
 
 [Watch the corrected orbit](orbit.mp4). The distant landscape used to slide in the opposite direction from the far ground. The field camera now samples the backdrop at a horizontal offset of −1.8 times yaw in turns. Each texture period spans 0.9 UV units, so the landscape repeats twice in a full turn. The backdrop is flat. Nearby branches and distant hills still move together. This change affects the field recordings and Wildlife Naturalist. The standalone turntable has a plain background and the GLBs are unchanged.
 
-Run `python3 assets/wild-dog/check_horizon.py` from the repository root with NumPy and FFmpeg. It tracks horizontal image detail in two strips outside the animal, comparing frames two apart and excluding slow turns below 0.024 radians per pair. In the earlier full showcase orbit, 3 of 50 pairs moved in the expected direction. In this asset’s encoded orbit all 50 did. The larger of the two 95th-percentile position errors was 1.15 pixels. This measures backdrop motion separately from the soil test.
+Run `python3 assets/wild-dog/check_horizon.py` from the repository root with NumPy and FFmpeg. It tracks horizontal image detail in two strips outside the animal, comparing frames two apart and excluding slow turns below 0.024 radians per pair. In the earlier full showcase orbit, 3 of 50 pairs moved in the expected direction. In this asset’s encoded orbit all 50 did. The larger of the two 95th-percentile position errors was 1.16 pixels. This measures backdrop motion separately from the soil test.
 
 A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a median change from 0.905 to 0.915 over 31 pairs four frames apart. That check uses a narrower detail filter. Fine textures can still soften at shallow angles. The ground is flat, the distant habitat is a backdrop and the GLBs are unchanged.
 
@@ -543,7 +543,22 @@ blender --background --factory-startup --python-exit-code 1 --python assets/wild
 
 The new check also compares the animation tracks and verifies that the changed vertex data stays within the lid and hair regions. The historical cheek and sole comparisons exclude these regions. All 524 lid hairs intersected the moving lid at 21 blink weights, and no eye triangle centers were visible at full closure in the 18 sampled views.
 
-## Hind leg profile at LOD2
+## Hind-leg flexion in Trot
+
+[Compare ebad3bc on the left and the current leg on the right](flex.mp4). [Watch all three levels](flex-levels.mp4). Trot runs at quarter speed for the first 96 frames. Listen follows at normal speed.
+
+The hock now draws up and back during recovery. A smooth change in joint weights lets the upper leg influence the bend while the foot stays on its original track. This affects 640, 264 and 84 vertices at LOD0 through LOD2. The updated GLBs keep the same geometry, textures, skeleton and animation keys. The bend is an artistic estimate.
+
+| Godot measurement | LOD0 | LOD1 | LOD2 |
+| --- | ---: | ---: | ---: |
+| Peak shift in swing compared with ebad3bc | 15.24 mm | 15.16 mm | 16.52 mm |
+| Peak additional bend between three ring centers | 6.49° | 10.23° | 13.91° |
+
+The ring centers are near heights 80, 205 and 280 mm at rest. Their spacing varies with the mesh. The largest measured change in stance was below 0.008 mm and in Listen below 0.001 mm. These are changes relative to the earlier mesh. The separate ground test measured up to 0.171 mm of planted sole travel. During Trot the maximum sampled LOD2 contour error relative to LOD0 rose from 2.68 to 2.88 mm. The largest segment turn increased from 42.90° to 49.44°, visible as a sharper bend on the coarsest model. Listen stayed within 2.68 mm.
+
+From the repository root, use the pose commands below with ebad3bc also available. Run `python3 assets/wild-dog/check_flex.py "$poses"` to reconstruct the weights, verify the GLBs and compare both legs across 400 samples per clip per level. The revised brisket test checks the connected torso and limbs at all three levels. It found no nonadjacent triangle intersections in 360 sampled poses. This excludes separate parts and transitions.
+
+## Earlier hind leg profile at LOD2
 
 [Compare fd68456 on the left with the revised hocks on the right](hocks.mp4). [Watch LOD0 through LOD2 from left to right](hocks-levels.mp4). Each video follows the same hind leg through Trot and Listen at 30 fps. Two rings on each side now follow the bend more closely. The change affects positions, normals and UVs for 56 vertices. Triangle count, joint weights, animations and texture images are unchanged. The coarsest mesh still shows corners up close.
 
