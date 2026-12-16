@@ -273,7 +273,7 @@ two denser meshes, so they measure coverage of vertices, not surface area.
 
 The throat tufts now take their skin weights and color from triangles on the finished torso. The undercoat fades into the shoulder fur, keeping whisker markings from the side projection off the chest. A shadow remains where the jaw overlaps the neck. LOD2 uses the texture alone.
 
-All 550 throat tufts at LOD0 and 140 at LOD1 intersect the animated torso in 60 samples of each loop. Mean absolute RGB difference across the lower chest seam fell from 37.64 to 4.28 at LOD0, 40.98 to 3.42 at LOD1 and 23.46 to 4.29 at LOD2 on a 0–255 scale. The triangle counts are unchanged.
+All 550 throat tufts at LOD0 and 140 at LOD1 intersect the animated torso in 60 samples of each loop. Mean absolute RGB difference across the lower chest seam fell from 37.64 to 4.61 at LOD0, 40.98 to 4.07 at LOD1 and 23.46 to 4.42 at LOD2 on a 0–255 scale. The triangle counts are unchanged.
 
 The color check compares nearest texels at 24, 15 and 8 shared positions with separate torso and foreleg UVs. It measures the base color map before lighting. The attachment test casts a ray from each tuft base to its tip against the moving torso and forelegs. In 3ea362c, 182–237 centerlines missed per LOD0 pose and 56–71 per LOD1 pose. A miss can indicate a buried tuft or a detached one.
 
@@ -881,3 +881,18 @@ The edited triangles follow the head joint without shape displacements. The Blen
 Hairs fan out from the midline below the jaw. Their direction comes from the skin in the bind pose so the grain follows the neck turn. This changes the preview shader only. LOD2 still has no individual throat tufts in the GLB.
 
 Run `python3 check_bib.py bib-flow.mp4` in this folder with NumPy and FFmpeg. At frames 72 and 108 the camera faces the chest. The test compares mean absolute grayscale differences three pixels across and along the hairs in a 160 × 60 patch below the jaw. The ratio rose from 1.39 to 2.35 at LOD0, 1.15 to 2.34 at LOD1 and 1.29 to 2.36 at LOD2. This measures directional texture in the film. Individual long tufts remain visible in profile at the two higher settings.
+
+### Throat silhouette on the animated meshes
+
+[Watch both loops at LOD0 and LOD1](tuft-length.mp4). The top row shows LOD0 and the lower row shows LOD1. Each row pairs e8ebc75 on the left with the revised mesh on the right. Both use the same directional undercoat. The first 72 frames sample Stalk and the next 72 sample LookAround.
+
+The longest tufts used to stand out individually against the foliage. Each tip now moves toward the center of its own base triangle, with a gradual reduction for longer tufts. The same interpolation applies to joint weights and morph displacements. Roots, triangle counts, textures and the LOD2 file are unchanged.
+
+Run the throat check above to measure exposed lengths along each tuft centerline from its first intersection with the animated skin to the tip. Results in millimeters over 60 poses per loop follow.
+
+| Level | Tufts | Previous maximum | Revised median | Revised 95th percentile | Revised maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LOD0 | 550 | 62.81 | 25.01 | 28.85 | 30.06 |
+| LOD1 | 140 | 56.59 | 22.67 | 26.16 | 26.86 |
+
+All 82,800 sampled centerlines crossed the torso surface. The 33 mm limit checks this particular groom for regressions. Short individual tips remain visible at grazing angles.

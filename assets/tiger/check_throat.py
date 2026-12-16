@@ -87,6 +87,7 @@ for lod, count in enumerate([550, 140, 0]):
     tri=np.searchsorted(vertices,torso).tolist()
     indices=np.searchsorted(vertices,locks)
     misses=[]
+    exposed=[]
     for sample in samples:
         pose=sample[len(targets):].reshape(-1,4,3)
         points=v[vertices]+np.einsum('i,ijk->jk',sample[:len(targets)],targets)
@@ -95,7 +96,14 @@ for lod, count in enumerate([550, 140, 0]):
         tree=BVHTree.FromPolygons(points.tolist(),tri,all_triangles=True)
         root=points[indices[:,:3]].mean(1)
         direction=points[indices[:,3]]-root
-        misses.append(sum(tree.ray_cast(a,d,float(r))[0] is None
-            for a,d,r in zip(root.tolist(),direction.tolist(),np.linalg.norm(direction,axis=1))))
+        lengths=np.linalg.norm(direction,axis=1)
+        hits=[tree.ray_cast(a,d,float(r))[3]
+              for a,d,r in zip(root.tolist(),direction.tolist(),lengths)]
+        misses.append(hits.count(None))
+        if not misses[-1]:
+            exposed.extend(lengths-np.asarray(hits))
     print(count,'tufts, misses per pose min/max',min(misses),max(misses),'total',sum(misses))
     assert not any(misses)
+    mm=np.array(exposed)*1000.
+    print('Tip beyond skin in mm, min/median/p95/max',np.round(np.percentile(mm,[0,50,95,100]),2))
+    assert len(mm)==120*count and mm.min()>0 and mm.max()<33
