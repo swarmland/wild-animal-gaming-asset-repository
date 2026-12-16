@@ -16,6 +16,9 @@ uniform vec3 near_ear;
 uniform vec3 far_ear;
 uniform vec3 near_top;
 uniform vec3 far_top;
+uniform vec3 near_blade;
+uniform vec3 far_blade;
+uniform float blade_gain = 1.;
 uniform float contact_gain = 1.;
 uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform float foot_gain = 0.;
@@ -67,6 +70,18 @@ void fragment(){
     }else{
         float dist=min(cup(p,near_ear,near_top),cup(p,far_ear,far_top));
         shade=.32*(1.-smoothstep(.11,.55,dist));
+        // Integrate a broad patch of shade between the root and the
+        // moving outer blade. Suppress it on surfaces facing away.
+        vec3 blade=p.z>0. ? near_blade : far_blade;
+        vec3 root=p.z>0. ? near_ear : far_ear;
+        vec3 span=blade-root;
+        float t=clamp(dot(p-root,span)/max(.001,dot(span,span)),0.,1.);
+        vec3 toward=root+t*span-p;
+        float gap=length(toward);
+        vec3 normal=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+        float facing=smoothstep(-.25,.68,dot(normal,toward)/max(.001,gap));
+        float cover=(1.-smoothstep(.13,.89,gap))*facing;
+        shade+=(1.-shade)*blade_gain*.29*cover;
     }
     if(uv.x>260. && uv.x<630. && uv.y>12. && uv.y<116.){
         vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);

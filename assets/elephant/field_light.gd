@@ -41,5 +41,9 @@ func configure(species: String, width: float):
     sun.rotation_degrees = Vector3(-48 if species=="tiger" else -26,137,0)
     sun.light_color = Color("fff0bd" if species=="tiger" else "ffd198")
     sun.light_energy = {"tiger":.76,"wild-dog":.85,"elephant":1.04}[species]
+    # Reduce the hard shadow component under the elephant's broad ears.
+    # Set both values on every switch, including returns to the carnivores.
+    sun.shadow_opacity = .62 if species=="elephant" else 1.
+    sky.shadow_opacity = .58 if species=="elephant" else .74
     for light in [sun,sky]:
         light.directional_shadow_max_distance = width*1.9

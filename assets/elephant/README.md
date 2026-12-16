@@ -608,3 +608,11 @@ The ear checks above found socket overlap with the head in 1,728 loop samples. T
 [Compare Walk with dust off above and on below](dust.mp4), or [watch all three detail levels from left to right](dust-levels.mp4). The optional `--dust` flag adds a Godot effect outside the GLBs. It assumes dry, flat terrain. At touchdown, the effect samples the edges of the loaded sole in multiple directions, then sends grit and a thin haze outward. The launch points travel with the ground through the transition to EarFan.
 
 Run `FAUNA_LOD=0 godot --headless --path . --script res://assets/elephant/check_dust.gd -- --dust --perspective --field-light --sole-shade` and repeat with 1 and 2. Across all three levels at 24, 30, 60 and 120 fps, the opening two strides gave two landings per foot. The particle count peaked at 76 of 160 and fell to zero during EarFan.
+
+### Moving shade beneath the ear
+
+[Compare the previous lighting on the left with the revision on the right](shoulder-light.mp4), or [watch all three detail levels from left to right](shoulder-light-levels.mp4). With `--field-light`, directional shadows lose some contrast across the elephant. The shoulder also receives a softer patch of shade between the inner ear and the moving outer blade. The outer sample follows the pinna joint with 90% weight and the ear base with 10%. This approximates occlusion by the ear and leaves the GLBs untouched.
+
+Run `godot --headless --path . --script res://assets/elephant/check_ear_contact.gd`. Across 1,728 poses of Walk and EarFan, the largest distance between the outer sample and its tracked vertex was 44.5 mm or less. Switching to the tiger or wild dog restored the previous light settings.
+
+In the opening Walk view, a patch beneath the ear was 59–61% darker than a nearby lit patch across the three levels. With the change it was 31–34% darker. This comparison uses mean grayscale values in two fixed regions of the rendered frame. It measures local contrast in this view only.

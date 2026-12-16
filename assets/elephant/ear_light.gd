@@ -120,6 +120,10 @@ static func follow(layer: ShaderMaterial, rig: Skeleton3D):
     for side in [1,-1]:
         var ear := skin_pose(rig,"ear-1" if side==1 else "ear1")
         var prefix := "near_" if side==1 else "far_"
+        # At the lower outer blade the pinna carries about 90% of the weight.
+        var pinna := skin_pose(rig,"pinna-1" if side==1 else "pinna1")
+        var blade := Vector3(.68,2.335,1.19*side)
+        shade.set_shader_parameter(prefix+"blade",(ear*blade).lerp(pinna*blade,.90))
         # The inner ear vertices blend head and ear motion. Keep the same
         # proxy at every detail level to avoid a jump on a mesh switch.
         for upper in [false,true]:

@@ -5,6 +5,16 @@ func _initialize():
     sample.call_deferred()
 
 func sample():
+    var lights := preload("res://assets/elephant/field_light.gd").new()
+    for species in ["elephant","tiger","elephant","wild-dog"]:
+        lights.configure(species,7.1)
+        var solar := .62 if species=="elephant" else 1.
+        var sky := .58 if species=="elephant" else .74
+        if not is_equal_approx(lights.sun.shadow_opacity,solar) or not is_equal_approx(lights.sky.shadow_opacity,sky):
+            push_error("Shadow strength failed to reset for "+species)
+            quit(1)
+            return
+    lights.free()
     var previous: Texture2D
     for lod in 3:
         var doc := GLTFDocument.new()
@@ -49,7 +59,7 @@ func sample():
             return
         var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
         var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
-        var anchors := ["near_ear","near_top","far_ear","far_top"]
+        var anchors := ["near_ear","near_top","far_ear","far_top","near_blade","far_blade"]
         var ids := []
         var joints := []
         for i in mesh.skin.get_bind_count():
@@ -136,6 +146,7 @@ func sample():
             var relative := 0.
             var initial := Vector3.ZERO
             player.play(clip,0.)
+            var blade_peak := 0.
             var peak := 0.
             var drift := 0.
             var blended := 0.
@@ -167,6 +178,12 @@ func sample():
                         var bind := bones[4*idx+j]
                         var xf := rig.global_transform*rig.get_bone_global_pose(joints[bind])*mesh.skin.get_bind_pose(bind)
                         point += (xf*verts[idx])*weights[4*idx+j]
+                    if k>=4:
+                        if not center.is_finite() or not point.is_finite() or signf(center.z)!=signf(verts[idx].z):
+                            quit(1)
+                            return
+                        blade_peak=maxf(blade_peak,center.distance_to(point))
+                        continue
                     peak=maxf(peak,center.distance_to(point))
                     var bone := rig.find_bone("ear-1" if k<2 else "ear1")
                     var local := rig.global_transform*rig.get_bone_global_pose(bone)*rig.get_bone_global_rest(bone).affine_inverse()
@@ -182,7 +199,8 @@ func sample():
             if not is_finite(shaft_peak) or relative<.01 or shaft_peak>.005:
                 quit(1)
                 return
-            if peak>.11 or blended>.025 or blended>=drift:
+            print("Blade gap mm ",blade_peak*1000)
+            if blade_peak>.10 or peak>.11 or blended>.025 or blended>=drift:
                 quit(1)
                 return
         animal.free()
