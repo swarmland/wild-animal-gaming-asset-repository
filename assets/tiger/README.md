@@ -298,11 +298,17 @@ Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/ch
 
 [Compare the earlier forest floor on the left and the top-down texture on the right](trail.mp4). The old demo stretched a narrow strip of the background under the paws. The new field renderer samples a square forest floor texture at equal scale along both ground axes. Overlapping patches of soil, leaves and mottled light follow the ground through the orbit. The light pattern only affects the trail. The plain standalone preview and GLBs are unchanged.
 
-In the encoded orbit movie, the minimum and median foreground detail correlations were 0.900 and 0.917 for Stalk and 0.891 and 0.910 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
+In the encoded orbit movie, the minimum and median foreground detail correlations were 0.898 and 0.913 for Stalk and 0.886 and 0.906 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
 
 Run `python3 assets/tiger/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
-A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.828, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
+### Distant landscape during camera turns
+
+[Watch the corrected orbit](orbit.mp4). The distant landscape used to slide in the opposite direction from the far ground. The field camera now samples the backdrop at a horizontal offset of −1.8 times yaw in turns. Each texture period spans 0.9 UV units, so the landscape repeats twice in a full turn. The backdrop is flat. Nearby branches and distant hills still move together. This change affects the field recordings and Wildlife Naturalist. The standalone turntable has a plain background and the GLBs are unchanged.
+
+Run `python3 assets/tiger/check_horizon.py` from the repository root with NumPy and FFmpeg. It tracks horizontal image detail in two strips outside the animal, comparing frames two apart and excluding slow turns below 0.024 radians per pair. In the earlier full showcase orbit, 0 of 50 pairs moved in the expected direction. In this asset’s encoded orbit all 50 did. The larger of the two 95th-percentile position errors was 0.47 pixels. This measures backdrop motion separately from the soil test.
+
+A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.826, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
 
 ### Paw loading
 
