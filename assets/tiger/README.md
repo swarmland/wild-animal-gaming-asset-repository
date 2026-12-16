@@ -612,8 +612,8 @@ Run `blender --background --factory-startup --python-exit-code 1 --python assets
 
 | Detail | Previous depth at 30 mm, both sides | Revised depth at 30 mm, both sides |
 | --- | --- | --- |
-| LOD0 | 0.00 / 0.05 mm | 11.60 / 11.59 mm |
-| LOD1 | 0.00 / 0.00 mm | 9.39 / 8.29 mm |
+| LOD0 | 0.00 / 0.05 mm | 11.34 / 10.74 mm |
+| LOD1 | 0.00 / 0.00 mm | 10.44 / 8.32 mm |
 | LOD2 | 0.20 / 0.00 mm | 6.34 / 6.71 mm |
 
 Depth here describes the mesh profile. It has not been calibrated against a live tiger.
@@ -864,4 +864,12 @@ Run `godot --headless --script res://assets/tiger/check_canopy.gd -- --field-lig
 
 With `--field-light`, the Godot preview uses the nose normal map to break up reflections of two openings in the canopy. The existing pink pigment separates the nose from the nostril wells. At a distance the shader softens and broadens the highlights. The GLBs are unchanged.
 
-Run `python3 check_nose_light.py` with NumPy and FFmpeg. The script checks the nasal chart on all three meshes and compares paired LOD0 frames. Within the muzzle crop, the mean increase for the 200 pixels that brightened most varied from 21 to 36 gray levels during Stalk and 24 to 41 during LookAround. Dark pixels gained less than 0.2 levels on average in every LOD0 frame. A small angular step remains visible on the bridge in extreme profile.
+Run `python3 check_nose_light.py` with NumPy and FFmpeg. The script checks the nasal chart on all three meshes and compares paired LOD0 frames. Within the muzzle crop, the mean increase for the 200 pixels that brightened most varied from 21 to 36 gray levels during Stalk and 24 to 41 during LookAround. Dark pixels gained less than 0.2 levels on average in every LOD0 frame. This recording predates the profile adjustment below.
+
+### Upper nostril profile
+
+[Compare the previous shape on the left with the fitted rim on the right](wing-fit.mp4) or [watch all levels from LOD0 to LOD2](wing-fit-levels.mp4). Watch the outer edge of the pink nose where it meets the fur as the head turns. Ten LOD0 vertices and eight LOD1 vertices moved along the forward axis. The coarse mesh already spans this area with one edge and remains unchanged. Its profile still looks angular up close.
+
+Run `python3 round_naris.py` and `python3 check_wing_fit.py` from this folder in a checkout with commit `15b4c25` available. The first reproduces the binary changes in memory. The second projects the upper rim from eight angles per side, with half-millimeter scan lines in the head frame. The largest inward step in that interval dropped from 0.98 to 0.01 mm on LOD0 and from 1.55 to 0.34 mm on LOD1. These are mesh measurements. The Godot clips also include the coat layers.
+
+The edited triangles follow the head joint without shape displacements. The Blender profile test above checked six cross-sections per mesh, welded edges, UV area, head intersections and whisker attachment. All recesses measured between 4.45 and 11.58 mm.

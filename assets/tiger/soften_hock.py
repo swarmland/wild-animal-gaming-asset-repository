@@ -60,7 +60,8 @@ def subsequent(data,lod):
     from round_tip import round_tip
     from knuckles import raise_pad
     result=center(bytearray(data),lod)
-    return soften(round_tip(result)) if lod==2 else raise_pad(result)
+    from round_naris import round_wing
+    return soften(round_tip(result)) if lod==2 else round_wing(raise_pad(result),lod)
 
 
 if __name__=='__main__':

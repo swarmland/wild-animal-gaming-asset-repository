@@ -39,7 +39,8 @@ if __name__=='__main__':
         p = Path(__file__).with_name(f'tiger-lod{level}.glb')
         old = subprocess.check_output(['git','show','6829e61:assets/tiger/'+p.name],cwd=p.resolve().parent)
         a,b = Leg(old),Leg(p.read_bytes())
-        assert raise_pad(bytearray(old))==b.data
+        from round_naris import round_wing
+        assert round_wing(raise_pad(bytearray(old)),level)==b.data
         f = a.faces[(a.v[a.faces,1]<.102).any(1)]
         def areas(v):
             q,r,s = v[f].transpose(1,0,2)

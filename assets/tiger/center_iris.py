@@ -44,6 +44,7 @@ if __name__ == "__main__":
             expected = soften(round_tip(expected))
         else:
             from knuckles import raise_pad
-            expected = raise_pad(expected)
+            from round_naris import round_wing
+            expected = round_wing(raise_pad(expected),level)
         assert target.read_bytes() == expected
         print(level, "verified cornea edit and subsequent LOD2 tip adjustment")
