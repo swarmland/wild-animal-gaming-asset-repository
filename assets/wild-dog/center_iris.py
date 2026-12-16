@@ -38,5 +38,6 @@ if __name__ == "__main__":
         target = Path(f"assets/wild-dog/wild-dog-lod{level}.glb")
         original = subprocess.check_output(["git", "show", "e37cddd:" + str(target)])
         expected = center(bytearray(original), level)
-        assert target.read_bytes() == expected
-        print(level, "verified only cornea U coordinates changed")
+        from groom_chin import groom
+        assert target.read_bytes() == groom(expected, level)
+        print(level, "verified iris and subsequent chin adjustments")

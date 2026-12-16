@@ -31,6 +31,7 @@ varying float ankle;
 uniform bool cheek_fringe = false;
 varying float fringe;
 uniform bool chin_coat = false;
+uniform bool jaw_underfur = true;
 varying float chin;
 
 // The short coat starts behind the moving nostril rim, wrapping down
@@ -156,15 +157,22 @@ void vertex(){
         coverage=max(coverage,fringe);
     }
     chin=0.;
-    if(face_coat && chin_coat && flank_coat){
+    if(face_coat && (chin_coat || (jaw_underfur && !tail_coat)) && flank_coat){
         // Taper below the mouth, stopping before the cheek locks.
         float col=abs(atlas.x-768.)/46.3125;
         float skin=1.-step(.004,abs(col-round(col)));
+        // Only lift the regular head grid. The finer meshes use 104
+        // and 64 columns and have separate, off-grid tapered tufts.
+        if(!chin_coat){
+            vec2 grids=col*vec2(3.25,2.);
+            vec2 error=abs(grids-round(grids));
+            skin=1.-step(.00005,min(error.x,error.y));
+        }
         chin=skin*smoothstep(1056.,1072.,atlas.y)*(1.-smoothstep(1142.,1167.,atlas.y))
             *(1.-smoothstep(4.2,8.2,col));
         vec3 flow=-BINORMAL*.97+TANGENT*clamp((atlas.x-768.)*.005,-.94,.94);
         sweep=mix(sweep,flow,chin);
-        reach=mix(reach,.35,chin);
+        reach=mix(reach,chin_coat ? .35 : .26,chin);
         coverage=max(coverage,chin);
     }
     ankle=0.;

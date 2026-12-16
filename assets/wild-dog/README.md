@@ -771,7 +771,7 @@ Run `FAUNA_LOD=0 godot --headless --path . --script res://assets/wild-dog/check_
 
 [Compare the old iris placement above with the revision below](focus.mp4), or [watch LOD0 through LOD2 from top to bottom](focus-levels.mp4). The camera follows the head so the eye movement can be seen separately from the head tilt.
 
-The neutral iris center now sits 0.285 mm outward on each eye, down from 2.375 mm. The horizontal atlas scale changed from 82 to 72 texels per 19 mm. Run `python3 assets/wild-dog/center_iris.py` with NumPy and commit e37cddd available. It reconstructs the expected edit and compares every byte of each GLB. Only the horizontal eye texture coordinates changed.
+The neutral iris center now sits 0.285 mm outward on each eye, down from 2.375 mm. The horizontal atlas scale changed from 82 to 72 texels per 19 mm. Run `python3 assets/wild-dog/center_iris.py` with NumPy and commit e37cddd available. It reconstructs the expected edit and compares every byte of each GLB. The check includes the subsequent chin grooming pass.
 
 In a 1440 × 900 Godot Web render, a circular mask of radius 22 texels at the iris center projected to a width/height ratio of 0.897 from the front, previously 0.793 at each level. At ±0.42 radians, the smallest ratio across both eyes and all levels rose from 0.467 to 0.533. The far eye still foreshortens. This measures projection of a texture marker on the model. The proportions are artistic estimates. All 18 blink views hid the central iris at closure.
 
@@ -780,3 +780,11 @@ In a 1440 × 900 Godot Web render, a circular mask of radius 22 texels at the ir
 [Compare the earlier nose on the left with the added reflections on the right](nose-sheen.mp4), or [watch Trot and Listen at all three detail levels](nose-sheen-levels.mp4). With `--field-light`, the eye reflection shader also samples the nose. An irregular pattern in texture space moves with the Sniff shape. Reflections follow the viewing direction and the lighting, with less fine detail at a distance. This is a Godot material effect. The GLBs retain their baked nose texture.
 
 Set `nose_sheen` to zero on the reflection material to isolate the change. Two 18 × 20 pixel samples inside the nostrils in the frontal Listen view differed by at most one grayscale level between passes at 720 × 450 across all three mesh levels. This test covers the central recesses in one view. The openings remain modeled depressions and the apparent moisture is an artistic estimate.
+
+### Short chin fringe
+
+[Compare the previous chin on the left with the shorter fringe on the right](jaw-trim.mp4). [Watch all three levels from left to right](jaw-trim-levels.mp4). The camera follows the head through Trot and Listen.
+
+At LOD0 and LOD1 the 348 and 88 chin tufts have narrower bases and shorter tips. Median lengths including the embedded roots fell from 6.25 to 4.51 mm and from 6.39 to 4.63 mm. Their sway scales with their length. In Godot, `--coat` adds short underfur beneath the tufts. Set `jaw_underfur` to false to isolate this layer. LOD2 keeps its previous shader fringe.
+
+Run `python3 assets/wild-dog/groom_chin.py` with NumPy and commit 6be0893 available. It verifies the edit and unchanged LOD2 file. Run `blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_chin_roots.py` from the repository root. The shader mask and adjacent triangles stay on the head. Each tuft centerline crossed the head and retained positive signed volume for five sniff weights combined with neutral sway and four extreme sway combinations. The test excludes contact between neighboring hairs.
