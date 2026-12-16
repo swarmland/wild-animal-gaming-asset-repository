@@ -6,6 +6,10 @@ uniform float length_m;
 uniform bool face_coat = false;
 uniform bool ear_coat = true;
 varying float pinna;
+uniform sampler2D rest_points : filter_nearest, repeat_disable;
+uniform bool flank_coat = false;
+varying vec3 root;
+varying float flank;
 varying float coverage;
 varying float facial;
 
@@ -48,8 +52,22 @@ void vertex(){
             sweep=smoothstep(1.,23.,row)*(-BINORMAL*.91+TANGENT*.25*sin((atlas.x-1384.)*.046199892));
         }
     }
+    float reach=1.-.48*facial;
+    root=vec3(0.);
+    flank=0.;
+    if(face_coat && flank_coat){
+        root=texelFetch(rest_points,ivec2(VERTEX_ID%256,VERTEX_ID/256),0).xyz;
+        float length_mask=smoothstep(-.56,-.43,root.x)*(1.-smoothstep(.39,.51,root.x));
+        float limb=smoothstep(.27,.475,root.y);
+        flank=length_mask*limb*smoothstep(.054,.109,abs(root.z));
+        float leg=smoothstep(.13,.35,abs(root.x))*(1.-smoothstep(.40,.72,root.y));
+        vec3 flow=mix(vec3(-1.34,-.58,0.),vec3(-.46,-1.29,0.),leg);
+        sweep=mix(sweep,flow,flank);
+        reach=mix(reach,.72-.21*leg,flank);
+        coverage=max(coverage,flank);
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
-    VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*(1.-.48*facial)*(NORMAL+sweep*(.62+.44*layer));
+    VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
 }
 float hash(vec2 p){
     vec3 h=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -64,6 +82,7 @@ float noise2(vec2 p){
 }
 void fragment(){
     vec2 dx=dFdx(UV),dy=dFdy(UV);
+    float footprint=length(fwidth(root))*1000.;
     if(coverage<.04) discard;
     vec2 p=UV*2048.;
     // Phase is continuous across the two borders of the dorsal UV island.
@@ -86,10 +105,28 @@ void fragment(){
     }
     float seed=noise2(cell);
     float tuft=noise2(st*vec2(.31,.046));
+    if(face_coat && flank>0.){
+        // Turn the grain down the upper limbs and vary the clumps on each side.
+        float x=root.x*1000.;
+        float y=(root.y-.42*abs(root.z))*1000.;
+        float limb=smoothstep(126.,342.,abs(x))*(1.-smoothstep(357.,680.,y));
+        float side=sign(root.z)*37.;
+        float arc=y-.44*x+1.66*sin(.057*x+.04*y+side)+.39*sin(.26*x+.31*y);
+        float fall=x-.34*y+1.23*sin(.05*y+.071*x+side)+.41*sin(.36*y-.28*x);
+        vec2 across=vec2(arc+layer*.94*sin(.24*x+.14*y),x+side);
+        vec2 down=vec2(fall+layer*.76*cos(.18*y-.11*x),y+side);
+        float hair=mix(noise2(across*vec2(1.53,.137)),noise2(down*vec2(1.68,.175)),limb);
+        float clump=mix(noise2(across*vec2(.26,.065)),noise2(down*vec2(.31,.071)),limb);
+        float visible=1.-smoothstep(.86,3.35,footprint);
+        float m=smoothstep(.0,.51,flank);
+        seed=mix(seed,mix(.5,hair,visible),m);
+        tuft=mix(tuft,mix(.5,clump,.35+.65*visible),m);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
     if(pinna>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*vec2(4403.,492.)),.075,.39);
+    if(flank>0.) blur=mix(blur,clamp(.16*footprint,.06,.46),smoothstep(.0,.53,flank));
     float cut=.11+.65*layer+.24*(1.-coverage);
     float opacity=smoothstep(cut-blur,cut+blur,height);
     vec3 pigment=textureGrad(coat,UV,dx,dy).rgb*COLOR.rgb;
@@ -103,6 +140,11 @@ void fragment(){
     if(pinna>0.){
         ALBEDO=pigment*(.70+.30*layer+.38*seed+.12*tuft);
         ALPHA=opacity*pinna*(.36+.53*grazing);
+    }
+    if(face_coat && flank>0.){
+        float m=smoothstep(.0,.70,flank);
+        ALBEDO=mix(ALBEDO,pigment*(.24+.26*layer+.98*seed+.25*tuft),m);
+        ALPHA=mix(ALPHA,opacity*flank*(.53+.38*grazing),m);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

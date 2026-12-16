@@ -292,6 +292,16 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 ## Optional short coat in Godot
 
+[Compare the original coat on the left with the new flank hairs on the right](flank-coat.mp4). [Compare all three levels from left to right](flank-coat-levels.mp4). The camera follows the near side for 24 frames of Trot and the far side for 96 frames of Listen at 30 fps. The hairs run back along the ribs and turn down the upper legs. A sharp patch boundary remains on the rear thigh.
+
+The `--coat` option uses one shared texture of vertex positions at rest. This keeps the hair pattern aligned across UV cuts. The five existing layers reduce strand contrast at a distance. The standalone GLBs are unchanged. To isolate the change, set `flank_coat` to false on each layer.
+
+Run `godot --headless --path . --script res://assets/wild-dog/check_flank_coat.gd` at the repository root. The test compares every stored position with the mesh. The flank bounds cover 1,862, 838 and 291 vertices. Of these, 84, 47 and 34 share a position with another vertex at a different UV.
+
+Run `python3 assets/wild-dog/check_flank_video.py` with NumPy and FFmpeg. In a central crop of the paired LOD0 recording, mean brightness differences between neighboring pixels rose from 3.35 to 7.71 in Trot and 3.44 to 7.37 in Listen on a 0–255 scale. The largest frame-to-frame step in the mean effect across each half was 0.22. These checks measure contrast and broad brightness changes. Individual hairs can still shimmer.
+
+### Cheeks and brow
+
 [Compare the earlier coat on the left with the new facial hair on the right](face-coat.mp4). [Watch the three detail levels](face-levels.mp4) from left to right. Both clips show 0.8 seconds of Trot and 3.2 seconds of Listen. The camera follows the head. The right side adds short hairs on the cheeks and brow. The mask fades around the eye sockets, nose and central bridge. Hair direction follows the head as it turns.
 
 Run the preview from the repository root with the optional coat enabled.
