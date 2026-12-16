@@ -38,6 +38,7 @@ static func attach(hide: BaseMaterial3D, dog: bool, mesh: Mesh = null) -> void:
         if dog:
             fur.set_shader_parameter("tail_coat",tail_vertices==79)
             fur.set_shader_parameter("cheek_fringe",tail_vertices==79)
+            fur.set_shader_parameter("chin_coat",tail_vertices==79)
         if roots:
             fur.set_shader_parameter("rest_points",roots)
             fur.set_shader_parameter("flank_coat",true)

@@ -19,6 +19,8 @@ uniform bool muzzle_coat = true;
 varying float muzzle;
 uniform bool cheek_fringe = false;
 varying float fringe;
+uniform bool chin_coat = false;
+varying float chin;
 
 // The short coat starts behind the moving nostril rim, wrapping down
 // the sides before it joins the longer cheek hairs.
@@ -123,6 +125,18 @@ void vertex(){
         sweep=mix(sweep,flow,fringe);
         reach=mix(reach,1.63,fringe);
         coverage=max(coverage,fringe);
+    }
+    chin=0.;
+    if(face_coat && chin_coat && flank_coat){
+        // Taper below the mouth, stopping before the cheek locks.
+        float col=abs(atlas.x-768.)/46.3125;
+        float skin=1.-step(.004,abs(col-round(col)));
+        chin=skin*smoothstep(1056.,1072.,atlas.y)*(1.-smoothstep(1142.,1167.,atlas.y))
+            *(1.-smoothstep(4.2,8.2,col));
+        vec3 flow=-BINORMAL*.97+TANGENT*clamp((atlas.x-768.)*.005,-.94,.94);
+        sweep=mix(sweep,flow,chin);
+        reach=mix(reach,.35,chin);
+        coverage=max(coverage,chin);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -289,6 +303,19 @@ void fragment(){
         float alpha=tips*(.095+.88*grazing*grazing);
         ALPHA=mix(ALPHA,alpha,fringe);
         ALBEDO=mix(ALBEDO,pigment*(.39+.25*layer+.75*seed+.21*tuft),fringe);
+    }
+    if(chin>0.){
+        // Curve the grain down the sides of the chin in rest space.
+        vec3 mm=root*1000.;
+        float along=mm.x+.53*mm.y;
+        float crosswise=mm.z+.13*sin(.27*along+.15*mm.z)+.12*sin(.71*mm.z);
+        float grain=noise2(vec2(1.55*crosswise,1.73*along+.57*crosswise));
+        float locks=noise2(vec2(.28*crosswise,.73*along));
+        float fade=1.-smoothstep(.34,1.45,footprint);
+        float growth=.78*grain+.22*locks;
+        float alpha=mix(.22*(1.-layer),smoothstep(.43+.19*layer,.74+.19*layer,growth),fade);
+        ALPHA=mix(ALPHA,alpha*(.18+.64*grazing),chin);
+        ALBEDO=mix(ALBEDO,pigment*(.32+.19*layer+.84*growth),chin);
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

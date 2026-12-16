@@ -157,6 +157,16 @@ Run `godot --headless --path . --script res://assets/wild-dog/check_paw_shade.gd
 
 The wild dog’s raised paws cast softer shadows as they leave the ground. In the field and stride videos, the renderer varies shadow softness with height. Across both loops at all three detail levels, the sharp portion of the shadow covered all 144 sampled planted foot positions within two mask pixels per axis. This update changes the demo renderer and footage only. The GLBs are unchanged.
 
+### Chin on the coarse mesh
+
+[Compare LOD2 without and with the chin coat](chin.mp4) and [watch all three levels](chin-levels.mp4). Trot occupies the first 24 frames. Listen runs for 96 frames as the camera moves from one profile to the other and back. The clips run at 30 fps.
+
+With `--coat`, LOD2 uses the existing five layers for short hair under the mouth. The fringe tapers into the cheeks and stops below the lip. The GLBs are unchanged. The lower jaw still has a sharper corner than LOD0, and individual hairs are less distinct. The other two levels retain their modeled chin tufts.
+
+Run `python3 assets/wild-dog/check_chin.py` with NumPy and FFmpeg. The [coverage recording](chin-outline.mp4) stacks the detailed model above the coarse model without and with the chin layer. Each band contains rows 360–739 from a 1,440 × 900 head-tracked render spanning 206 mm. The test estimates foreground coverage from excess green. It mirrors the left-facing views and sums coverage vertically in columns 400–1099.
+
+Across 24 Listen views, the mean absolute difference in covered height from LOD0 fell from 0.43 to 0.30 mm. In the two profile views it fell from 0.44 to 0.22 mm. This measures the rendered silhouette within the crop, including any neck visible behind the chin. The layer selection check below also covers the chin.
+
 ### Cheek fringe on the coarse mesh
 
 [Compare LOD2 with the fringe off and on](fringe.mp4) or [watch LOD0 through LOD2 together](fringe-levels.mp4). The first 24 frames show Trot and the following 96 show Listen. Use `--coat` in the draft preview. The five Godot coat passes extend farther around the lower cheeks of LOD2 and keep most of the added opacity at grazing angles. This avoids adding triangles to the 4,998-triangle GLB. The other meshes retain their modeled tufts. The lower jaw still looks angular in profile.
