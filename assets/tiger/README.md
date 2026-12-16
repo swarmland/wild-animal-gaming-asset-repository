@@ -106,7 +106,7 @@ done
 
 ## Sources
 
-Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
+Original meshes, skeleton, weights, animations and procedural surface maps by myxoh with Codex. The embedded color sheet, the overhead soil texture and the layered habitat backdrop in the field recording were generated with OpenAI image generation for this project. The linked species page is an anatomy reference. All submitted assets are offered under the repository MIT license.
 
 The lower jaw now tapers beneath the whisker pads. Cheek fur continues under the jaw to replace a gray texture band. LOD0 has 350 tapered tufts per cheek and LOD1 has 100, drawn from the existing throat geometry budget. LOD2 uses the reshaped silhouette and texture alone. Inspect the cheek-to-neck join and the moving tips in extreme close-up.
 
@@ -296,11 +296,13 @@ Generate fresh pose files with sample_throat.gd and run `python3 assets/tiger/ch
 
 [Watch the orbit test](orbit.mp4) or [see the wider field shot](field.mp4). The orbit cuts directly to the second behavior at three seconds.
 
-The field demo keeps overlapping patches of soil fixed in ground coordinates. The earlier camera blended between two perpendicular textures, causing stones to fade or shift during a turn. In the orbit movie the minimum foreground detail correlations for travel and rest changed from 0.567 and 0.573 in 68419c6 to 0.909 and 0.893 here. The new medians are 0.933 and 0.933. The recordings also differ in lighting and model revisions.
+[Compare the earlier forest floor on the left and the top-down texture on the right](trail.mp4). The old demo stretched a narrow strip of the background under the paws. The new field renderer samples a square forest floor texture at equal scale along both ground axes. Overlapping patches of soil, leaves and mottled light follow the ground through the orbit. The light pattern only affects the trail. The plain standalone preview and GLBs are unchanged.
+
+In the encoded orbit movie, the minimum and median foreground detail correlations were 0.902 and 0.915 for Stalk and 0.889 and 0.906 for LookAround. The previous recording at b07ce5c scored 0.909 and 0.933 for Stalk and 0.893 and 0.933 for LookAround. The texture and encoding both changed. The camera test measures motion consistency, while the close-ups show the change in leaf shape and scale.
 
 Run `python3 assets/tiger/check_orbit.py` from the repository root with NumPy and FFmpeg. It compares 43 frame pairs per behavior, five frames apart at 30 fps, using the known camera path and travel speed. It tracks luminance detail in a foreground strip after projecting the same ground points into the later frame. Higher correlation means closer agreement. The test requires every sampled pair to exceed 0.75. It does not measure joint motion.
 
-A separate side-view check on the 24 fps Wildlife Naturalist showcase gave a median change from 0.968 to 0.951 over 31 pairs four frames apart. That check uses a narrower detail filter. Fine textures can still soften at shallow angles. The ground is flat, the distant habitat is a backdrop and the GLBs are unchanged.
+A separate check of the 24 fps Wildlife Naturalist side view measured a median correlation of 0.829, down from 0.954, over 31 frame pairs four frames apart. That check uses a narrower detail filter. Fine detail still softens at low angles. The ground is flat and the distant habitat is a backdrop.
 
 ### Paw loading
 
