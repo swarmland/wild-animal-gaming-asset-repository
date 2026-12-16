@@ -851,3 +851,9 @@ Run `python3 assets/tiger/check_blade.py` from the repository root with NumPy an
 With `--coat` enabled, short hairs turn over the ear edge. The pattern uses the original vertex positions so that the hairs move with the ears. LOD2 tapers the fur earlier at the top to keep it clear of the white spots. The GLBs are unchanged.
 
 Run `python3 check_lining.py` here with NumPy to check the triangles touched by both the lining and the new rim. Across LOD0, LOD1 and LOD2, the rim covers 898, 470 and 180 vertices respectively. Only the head and ear bones influence the affected triangles. None of those triangles include the test vertices in the center of either rear spot.
+
+### Light between moving legs
+
+[Compare the original above and the new shading below](limb-light.mp4) or [watch LOD0, LOD1 and LOD2 from left to right](limb-light-levels.mp4). The camera follows one stride and the transition into LookAround. With `--field-light` the Godot preview estimates how much sky each patch of fur can see past the belly and opposite legs. The approximation uses twelve joint positions and tapered segments. It leaves the GLBs unchanged.
+
+Run `godot --headless --script res://assets/tiger/check_canopy.gd -- --field-light` from the repository root with FAUNA_LOD set to 0, 1 and 2. It checks all twelve positions over 600 poses per level. Run `python3 check_limb_light.py` here with NumPy and FFmpeg for a fixed crossing pose and a soil control across the clip. In frame 8 (zero based), mean gray in the far hind leg patch changed from 187 to 136. On the exposed near leg it changed from 107 to 105. Compression affects individual pixels. The largest shift in average brightness across the soil patch was below 0.1 on a 0–255 scale in the LOD0 clip.

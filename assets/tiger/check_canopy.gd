@@ -14,6 +14,20 @@ func _process(_delta):
     for frame in range(1,601):
         var seconds := frame/60.
         show_pose(seconds,1./60.)
+        var joints: PackedVector3Array = canopy.get_shader_parameter("joints")
+        if joints.size()!=12:
+            quit(1)
+            return false
+        for i in 4:
+            var foot: String = ["fore1foot","fore-1foot","hind1foot","hind-1foot"][i]
+            var bone: int = contact.rig.find_bone(foot)
+            for j in 3:
+                var point: Vector3 = contact.rig.global_transform * contact.rig.get_bone_global_pose(bone).origin
+                if not point.is_finite() or point.distance_to(joints[3*i+j])>.00001:
+                    push_error("Limb lighting detached at frame %d" % frame)
+                    quit(1)
+                    return false
+                bone=contact.rig.get_bone_parent(bone)
         var along := float(canopy.get_shader_parameter("trail_offset"))*3.76
         var delta := along-last
         var expected := .96/1.8/60.

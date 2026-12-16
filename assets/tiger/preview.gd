@@ -196,6 +196,15 @@ func check_floor(shade: Node2D) -> int:
     print("Floor failures ",failures)
     return failures
 
+static func follow_limbs(layer: ShaderMaterial, rig: Skeleton3D):
+    var points := PackedVector3Array()
+    for name in ["fore1","fore-1","hind1","hind-1"]:
+        var bone := rig.find_bone(name+"foot")
+        for i in 3:
+            points.append(rig.global_transform * rig.get_bone_global_pose(bone).origin)
+            bone = rig.get_bone_parent(bone)
+    layer.set_shader_parameter("joints", points)
+
 func show_pose(seconds: float, delta := 0.0):
     var clip: String = CLIPS[int(seconds / 4.0) % 2]
     if player.current_animation != clip:
@@ -211,6 +220,7 @@ func show_pose(seconds: float, delta := 0.0):
         if clip == CLIPS[0]:
             walked += delta*.96/1.8
     if canopy:
+        follow_limbs(canopy,contact.rig)
         canopy.set_shader_parameter("trail_offset",walked/3.76)
     var angle := TAU * seconds / 8.0
     var view := Vector3(sin(angle), 0.16, cos(angle)).normalized()
