@@ -35,7 +35,8 @@ for level in range(3):
     path = root/f'elephant-lod{level}.glb'
     baseline = subprocess.check_output(['git','show','c031e7a:assets/elephant/'+path.name],cwd=root)
     old, v, previous, uv, faces = unpack(baseline)
-    new, pos, normals, _, _ = unpack(path.read_bytes())
+    from check_flank import prior_verified
+    new, pos, normals, _, _ = unpack(prior_verified(path,path.read_bytes()))
     assert old == new  # Includes UVs, skin weights, morph targets and all animations.
     assert np.isfinite(normals).all() and np.allclose(np.linalg.norm(normals,axis=1),1,atol=.0001)
     mask = (v!=pos).any(1)

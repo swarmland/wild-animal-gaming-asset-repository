@@ -18,7 +18,18 @@ for lod in range(3):
         return unpack(subprocess.check_output(['git','show',rev+':'+str(path)]))
     hide,a=prior('545ec76')
     old,b=prior('afb0ae9')
-    doc,c=unpack(path.read_bytes())
+    # The later cheek and flank changes are tested by check_cheeks.py.
+    # Keep comparing the actual Walk buffers with the live export.
+    doc,c=prior('6d0f0a7')
+    current,latest=unpack(path.read_bytes())
+    assert doc['animations']==current['animations']
+    for animation in doc['animations']:
+        for sampler in animation['samplers']:
+            for role in ('input','output'):
+                idx=sampler[role]
+                assert doc['accessors'][idx]==current['accessors'][idx]
+                k=doc['accessors'][idx]['bufferView']
+                assert latest[k]==c[k]
     assert old==doc
     p=doc['meshes'][0]['primitives'][0]
     def view(k):return doc['accessors'][k]['bufferView']

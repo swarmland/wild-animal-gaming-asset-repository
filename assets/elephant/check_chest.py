@@ -16,7 +16,9 @@ def rump(x,y):
 
 for lod in range(3):
     path = Path(__file__).parent / f'elephant-lod{lod}.glb'
-    data = path.read_bytes()
+    from check_flank import prior_verified
+    current = path.read_bytes()
+    data = prior_verified(path,current)
     end = 20 + int.from_bytes(data[12:16], 'little')
     gltf = json.loads(data[20:end])
     prim = gltf['meshes'][0]['primitives'][0]
@@ -87,7 +89,8 @@ for lod in range(3):
     for side in (-1,1):
         patch=pix[faces[sleeve & (v[faces,2].mean(1)*side>0)]]
         assert np.all(np.linalg.det(patch[:,1:]-patch[:,:1])>0)
-    assert np.array_equal(old['animations'],gltf['animations'])
+    assert np.array_equal(old['animations'],pigment['animations'])
+    assert gltf['animations']==pigment['animations']
     rgb=subprocess.check_output(['ffmpeg','-v','error','-i','pipe:0','-f','rawvideo','-pix_fmt','rgb24','pipe:1'],input=previous(old['images'][0]['bufferView']))
     y,x=np.where((np.frombuffer(rgb,'u1').reshape(image.shape)!=image).any(2))
     assert np.all(rump(x,y) | rear(x,y) | ((not hind) & (((x>=1136)&(x<1228)|(x>=1265)&(x<1357))&(y>=844)&(y<1016))))
@@ -151,7 +154,7 @@ for lod in range(3):
     targets=np.array([read(t['POSITION'],3)[vertices] for t in prim['targets']])
     filename=Path(sys.argv[sys.argv.index('--')+1])/(path.stem+'.chestposes')
     with filename.open('rb') as file:
-        assert file.readline().strip().decode()==hashlib.sha256(data).hexdigest()
+        assert file.readline().strip().decode()==hashlib.sha256(current).hexdigest()
         samples=np.fromfile(file,'<f4').reshape(576,len(targets)+12*len(names))
     assert np.isfinite(samples).all()
     for st in (base,pix[faces[sleeve]]):

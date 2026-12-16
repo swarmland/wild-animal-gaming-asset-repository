@@ -1,0 +1,84 @@
+"""Validate the flank edit before replaying earlier asset checks."""
+from pathlib import Path
+import hashlib
+import json
+import subprocess
+import sys
+
+import numpy as np
+
+
+def prior_verified(path, data, samples_dir=None):
+    path = Path(path).resolve()
+    baseline = subprocess.check_output(
+        ['git','show','8c3fe12:assets/elephant/'+path.name],cwd=path.parent)
+    end = 20 + int.from_bytes(baseline[12:16],'little')
+    doc = json.loads(baseline[20:end])
+    p = doc['meshes'][0]['primitives'][0]
+    attrs = p['attributes']
+
+    def read(index, width, blob=baseline):
+        a = doc['accessors'][index]
+        b = doc['bufferViews'][a['bufferView']]
+        start = end+8+b.get('byteOffset',0)+a.get('byteOffset',0)
+        dtype = {5121:'u1',5123:'<u2',5126:'<f4'}[a['componentType']]
+        return np.frombuffer(blob,dtype,a['count']*width,start).reshape(-1,width)
+
+    reconstructed = bytearray(baseline)
+    after = read(attrs['TEXCOORD_0'],2,data)
+    before = read(attrs['TEXCOORD_0'],2)
+    read(attrs['TEXCOORD_0'],2,reconstructed)[:] = after
+    assert reconstructed == data
+    v = read(attrs['POSITION'],3)
+    f = read(p['indices'],1).reshape(-1,3)
+    changed = (before!=after).any(1)
+    x,y,z = v.T
+    u,w = (before*[1536,1024]).T
+    region = (x>-1.68)&(x<1.26)&(y>.76)&(y<3.12)&(abs(z)>.30)&(u>150)&(u<643)&(w>166)&(w<693)
+    assert region[f[changed[f].any(1)]].all()
+    _,ids,n = np.unique(v,axis=0,return_inverse=True,return_counts=True)
+    assert (n[ids.ravel()[changed]]==1).all()
+    assert np.isfinite(after).all() and np.all((after>=0)&(after<=1))
+    shifts = np.linalg.norm((after-before)*[1536,1024],axis=1)
+    assert shifts.max()<36 and shifts.max()>10
+    def orientation(st):
+        uv = st[f].astype(float)
+        return np.sign(np.linalg.det(uv[:,1:]-uv[:,:1]))
+    assert np.array_equal(orientation(before),orientation(after))
+    print(path.name,'UVs changed',changed.sum(),'peak shift in texels',shifts.max())
+    if samples_dir is not None:
+        # Include all triangles within the original fixed perimeter,
+        # including any with three immovable vertices.
+        selected = region[f].all(1)
+        verts,local = np.unique(f[selected],return_inverse=True)
+        tri = local.reshape(-1,3)
+        skin = read(attrs['JOINTS_0'],4)[verts]
+        weights = read(attrs['WEIGHTS_0'],4)[verts]
+        targets = np.array([read(t['POSITION'],3)[verts] for t in p['targets']])
+        with (samples_dir/(path.stem+'.chestposes')).open('rb') as stream:
+            assert stream.readline().strip().decode()==hashlib.sha256(data).hexdigest()
+            samples=np.fromfile(stream,'<f4').reshape(576,len(targets)+12*len(doc['skins'][0]['joints']))
+        maps = np.stack([uv[f[selected]] for uv in (before,after)]).astype(float)*[1536,1024]
+        values = []
+        for sample in samples:
+            pose=sample[len(targets):].reshape(-1,4,3)
+            points=v[verts]+np.einsum('i,ijk->jk',sample[:len(targets)],targets)
+            mat=(pose[skin]*weights[:,:,None,None]).sum(1)
+            points=np.einsum('ij,ijk->ik',points,mat[:,:3])+mat[:,3]
+            a,b,c=points[tri].astype(float).transpose(1,0,2)
+            e,g=b-a,c-a
+            d=np.linalg.norm(e,axis=1)
+            plane=np.stack([d,d*0,(e*g).sum(1)/d,np.linalg.norm(np.cross(e,g),axis=1)/d],1).reshape(-1,2,2)
+            scale=np.linalg.svd(np.linalg.solve(plane,maps[:,:,1:]-maps[:,:,:1]),compute_uv=False)
+            values.append(scale[:,:,0]/scale[:,:,1])
+        scores=np.array([np.percentile(part,95,axis=(0,2)) for part in (values[:192],values[192:])])
+        print(len(tri),'triangles, Walk and EarFan P95 before and after',scores)
+        assert np.all(scores[:,1]<scores[:,0])
+    return baseline
+
+
+if __name__ == '__main__':
+    for lod in range(3):
+        path = Path(__file__).with_name(f'elephant-lod{lod}.glb')
+        data = path.read_bytes()
+        prior_verified(path,data,Path(sys.argv[1]))

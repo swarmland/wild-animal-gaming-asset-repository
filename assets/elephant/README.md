@@ -394,6 +394,20 @@ python3 assets/elephant/check_chest.py --hind -- "$poses"
 
 Across all three levels the closest matching color differed by less than one step averaged over RGB at each of 212 border vertices. The 1,484 samples between vertices gave mean differences of 2.41, 1.89 and 1.26 by level, with a peak of 25.26 on a 0–255 scale.
 
+### Flank and outer leg folds
+
+[Compare 8c3fe12 on the left with the revised mapping on the right](flanks.mp4). [Watch all three levels from left to right](flanks-levels.mp4). The camera follows the shoulder through Walk and the opposite hip through EarFan. The lower belly stays close to its earlier mapping to keep dark marks from spreading beneath the hip. Some lines still kink and stretch at the inside of the upper leg, particularly at LOD2.
+
+The changes affect 518, 211 and 47 interior texture coordinates. All shared seam vertices stay fixed. Images, normals, joint weights and animation data are unchanged. The table gives the 95th percentile ratio of greatest to least texture scale in the flank region, measured in base color texels per metre. This region is separate from the dedicated leg patches above.
+
+| Level | Triangles | Walk before → after | EarFan before → after |
+| --- | ---: | ---: | ---: |
+| LOD0 | 1,333 | 16.71 → 6.62 | 15.97 → 5.92 |
+| LOD1 | 609 | 20.16 → 8.46 | 20.11 → 8.09 |
+| LOD2 | 206 | 24.92 → 13.90 | 24.41 → 11.74 |
+
+Run `python3 assets/elephant/check_flank.py "$poses"` with NumPy, commit 8c3fe12 and fresh sample_chest.gd output. The test checks UV winding and the fixed boundary, verifies all other bytes against the baseline and measures 192 Walk and 384 EarFan poses per level. The earlier chest and cheek checks verify the UV edit before comparing their historical versions. The trunk check uses 6d0f0a7 to isolate the Walk edit and checks the current animation buffers against it.
+
 ### Rump folds and flank transition
 
 [Compare LOD2 before and after](rump.mp4). [Inspect the three current levels from highest to lowest](rump-levels.mp4). The Godot camera travels behind the elephant through Walk and EarFan at 30 fps. EarFan starts at 1.6 seconds. The prior hind leg clips above show the surface before this pass.
