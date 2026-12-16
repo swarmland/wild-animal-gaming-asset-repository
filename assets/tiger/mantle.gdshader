@@ -5,6 +5,8 @@ uniform float layer;
 uniform float length_m;
 uniform bool tiger_ruff = false;
 uniform bool face_coat = false;
+uniform bool brow_coat = true;
+varying float brow;
 varying float coverage;
 varying float facial;
 
@@ -22,6 +24,14 @@ float face_mask(vec2 p){
     float leather=max(smoothstep(138.,250.,temple),smoothstep(1465.,1550.,p.y));
     float bridge=smoothstep(58.,145.,length(p-vec2(768.,1600.)));
     return cheek*leather*bridge*smoothstep(1.,1.64,socket);
+}
+
+// Short guard hairs on the cheek around the lid. Keep the eye opening clear.
+float brow_mask(vec2 p){
+    vec2 q=vec2(abs(p.x-768.)-92.,p.y-1687.);
+    q.y-=.31*q.x;
+    float r=length(q/vec2(30.,33.));
+    return smoothstep(.72,1.16,r)*(1.-smoothstep(1.95,3.6,r))*smoothstep(12.,44.,q.x+92.);
 }
 
 void vertex(){
@@ -43,6 +53,15 @@ void vertex(){
         // Sweep along the unwrapped cheek, rotating with the skinned head.
         vec2 flow=normalize(vec2((atlas.x-768.)*.83,atlas.y-1600.+.01));
         sweep=(TANGENT*flow.x+BINORMAL*flow.y)*.78;
+    }
+    brow=0.;
+    if(tiger_ruff && brow_coat){
+        brow=brow_mask(atlas);
+        float lift=smoothstep(1650.,1730.,atlas.y);
+        vec3 direction=TANGENT*sign(atlas.x-768.)*(.53+.24*lift)+BINORMAL*mix(-.40,.32,lift);
+        sweep=mix(sweep,direction,brow);
+        reach=mix(reach,.19+.089*smoothstep(55.,120.,abs(atlas.x-768.)),brow);
+        coverage=max(coverage,brow);
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
     VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
@@ -80,7 +99,16 @@ void fragment(){
         st=vec2(arc,r);
         cell=st*vec2(.61,.066);
     }
-    float seed=noise2(cell);
+    float blend=smoothstep(.0,.62,brow)*brow/max(.001,brow+facial);
+    float strand=0.;
+    if(brow>0.){
+        float x=abs(p.x-768.)-92.;
+        float y=p.y-1687.;
+        float arc=y-mix(-.49,.33,smoothstep(-43.,43.,y))*x;
+        arc+=.71*sin(.29*x+.11*y)+.34*sin(.86*x+.67*y);
+        strand=noise2(vec2(arc,x)*vec2(1.58,.32));
+    }
+    float seed=mix(noise2(cell),strand,blend);
     float tuft=noise2(st*vec2(.31,.046));
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
@@ -94,6 +122,10 @@ void fragment(){
     if(facial>0.){
         ALBEDO=pigment*(.53+.14*layer+.66*seed+.13*tuft);
         ALPHA*=face_mask(p)*.84;
+    }
+    if(brow>0.){
+        ALBEDO=mix(ALBEDO,pigment*(.52+.18*layer+.68*seed+.12*tuft),blend);
+        ALPHA=max(ALPHA*step(.001,facial),opacity*brow*brow_mask(p)*(.42+.50*grazing));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

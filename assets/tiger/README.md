@@ -315,6 +315,11 @@ func add_eye_reflection(material: BaseMaterial3D, landscape: Texture2D):
 
 ## Optional short coat in Godot
 
+[Compare the brow fur off and on](brow.mp4) or [compare the three levels of detail](brow-levels.mp4). The camera tracks one eye in Stalk and the other through LookAround. Short strands follow the tilt of the socket and sweep away from the nose. The effect shares the existing five coat passes. Set `brow_coat` to false on the coat materials to disable it. The turntable uses `--coat --field-light`. The GLBs and blink curves are unchanged. The outer corner of the upper lid still looks angular in some close views.
+
+Run `python3 check_brow.py` with NumPy and FFmpeg. The test compares the 816 × 510 halves of each encoded frame. Within 35 pixels of the center, mean absolute brightness change stays below 3 gray levels. Beyond 215 pixels it exceeds 4 levels. The largest step in the average difference between frames was 0.34 in Stalk and 0.12 in LookAround. These measurements describe the film and can miss individual flickering hairs.
+
+
 Pass `--coat` after the preview's `--` separator. In Wildlife Naturalist the coat starts enabled and G toggles it. The same five passes now sweep fur over the cheeks toward the neck, tapering around the eyes and nose. The GLBs are unchanged.
 
 [Compare the previous coat on the left with the cheek fur on the right](face-coat.mp4). This earlier 30 fps shader comparison predates the geometry change and shows 54 frames of Stalk followed by 96 of LookAround. The camera follows the head. Some lower cheek bristles still look dark in profile and stripe edges soften in front view.
