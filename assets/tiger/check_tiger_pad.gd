@@ -8,6 +8,12 @@ func verify():
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.keep_aspect = Camera3D.KEEP_WIDTH
     camera.size = .68
+    var perspective := "--perspective" in OS.get_cmdline_user_args()
+    var distance_to_subject := 9.0
+    if perspective:
+        distance_to_subject = 3.28 * 2.55
+        camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+        camera.fov = rad_to_deg(2.0 * atan(0.5 / 2.55))
     root.add_child(camera)
     for lod in 3:
         var state := GLTFState.new()
@@ -58,7 +64,7 @@ func verify():
                 var t := float(i)/count
                 player.seek(player.current_animation_length*t,true)
                 rig.force_update_all_bone_transforms()
-                camera.look_at_from_position(Vector3(sin(t*TAU),.09+.26*t,cos(t*TAU))*9.,Vector3.ZERO)
+                camera.look_at_from_position(Vector3(sin(t*TAU),.09+.26*t,cos(t*TAU)).normalized()*distance_to_subject,Vector3.ZERO)
                 shade.project(rig,camera)
                 for bone in ring:
                     var patch: Polygon2D = shade.patches[bone]
@@ -78,7 +84,7 @@ func verify():
                         error_y=maxf(error_y,absf(world.y-h.x-unit.dot(Vector2(h.y,h.z))))
                         tested+=1
             print(lod," ",clip," samples ",tested," peak pixels ",peak," height error mm ",error_y*1000," span mm ",span*1000)
-            if peak>.05 or error_y>.0001 or (clip=="Stalk" and span<.001):
+            if peak>(.25 if perspective else .05) or error_y>.0001 or (clip=="Stalk" and span<.001):
                 quit(1)
                 return
         shade.free()

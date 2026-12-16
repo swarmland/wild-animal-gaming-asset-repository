@@ -40,7 +40,11 @@ FAUNA_LOD=0 godot --path . --script res://assets/tiger/preview.gd
 
 [Compare the previous lighting on the left and revised daylight on the right](daylight.mp4). The field camera follows the same animation on both sides. The new lighting uses a warm sun and a cooler directional light that casts a soft shadow under the torso. The field scene also projects diffuse shade between the shoulder and hip joints onto the ground. This approximation assumes a flat surface.
 
-To reproduce the lighting in the standalone preview, append `-- --field-light --coat --paw-shade` to the command above. The turntable uses these options. The plain backdrop shows the optional pad shadows without the field scene’s directional ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+To reproduce the turntable, append `-- --field-light --coat --paw-shade --perspective` to the command above. The camera uses a horizontal field of view of about 22° and a distance of 2.55 frame widths. Omit `--perspective` for the original orthographic framing. The plain backdrop shows the optional pad shadows without the field scene’s directional ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+
+[Compare Stalk and LookAround at LOD0, LOD1 and LOD2](lens-levels.mp4) from left to right at 30 fps. The field scene uses perspective and narrows the field of view during the portrait. The background remains a panorama. Foot shadows use a local approximation to the ground projection at each contact.
+
+Run `godot --headless --path . --script res://assets/tiger/check_tiger_pad.gd -- --perspective` to check the preview at all three levels. The peak sampled error was below 0.122 px at the pad rims at the project viewport size. The field renderer separately checked 168 planted contacts against its projected shadow mask with zero misses. The median correlation of foreground ground detail across 31 frame pairs was 0.868 in the full showcase.
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
@@ -177,7 +181,7 @@ The tiger’s shadow now follows the shoulder motion and stays sharp under plant
 
 [Compare the old oval on the left and the new pad shadows on the right](paw-shade.mp4). [Compare LOD 0, 1 and 2 from left to right](paw-shade-levels.mp4). The camera follows a front paw through Stalk for 1.8 seconds and circles a hind paw during LookAround for 3.2 seconds.
 
-The optional `--paw-shade` pass tracks the underside of the large pad and four toe pads on each paw. The script finds their rim vertices using this tiger’s UV layout. Each triangle fan projects onto Y = 0 with an orthographic camera. The shader uses height across each pad to soften the raised edge during lift. Remapping the underside UVs requires updating the lookup. Slopes and perspective cameras are unsupported.
+The optional `--paw-shade` pass tracks the underside of the large pad and four toe pads on each paw. The script finds their rim vertices using this tiger’s UV layout. Each triangle fan projects onto Y = 0 in either camera mode. The shader uses height across each pad to soften the raised edge during lift. Remapping the underside UVs requires updating the lookup. Slopes are unsupported.
 
 From the project root run `godot --headless --path . --script res://assets/tiger/check_tiger_pad.gd`. At 120 Hz the test compared 393,600 projected rim samples against the animated sole vertices in both clips across all three levels. Peak position error was below 0.003 pixel before rasterization at a camera width of 0.68 m. This checks alignment, leaving shadow density and softness to visual review.
 
