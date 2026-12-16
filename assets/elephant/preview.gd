@@ -60,18 +60,25 @@ func setup():
     world.adjustment_enabled = true
     world.adjustment_contrast = 0.956
     world.adjustment_saturation = 1.035
-    var bounce := DirectionalLight3D.new()
-    bounce.rotation_degrees = Vector3(65, 38, 0)
-    bounce.light_energy = 0.095
-    bounce.light_color = Color("ffd2af")
-    bounce.light_specular = 0.0
-    root.add_child(bounce)
     camera.environment = world
-    for angle in [35, -130]:
-        var light := DirectionalLight3D.new()
-        light.rotation_degrees = Vector3(-37, angle, 0)
-        light.light_energy = 1.36 if angle == 35 else 0.64
-        root.add_child(light)
+    if "--field-light" in OS.get_cmdline_user_args():
+        var daylight := preload("res://assets/elephant/field_light.gd").new()
+        daylight.configure(SPECIES, WIDTH)
+        world.ambient_light_energy = .34
+        world.ambient_light_color = Color("e2eaff")
+        root.add_child(daylight)
+    else:
+        var bounce := DirectionalLight3D.new()
+        bounce.rotation_degrees = Vector3(65, 38, 0)
+        bounce.light_energy = 0.095
+        bounce.light_color = Color("ffd2af")
+        bounce.light_specular = 0.0
+        root.add_child(bounce)
+        for angle in [35, -130]:
+            var light := DirectionalLight3D.new()
+            light.rotation_degrees = Vector3(-37, angle, 0)
+            light.light_energy = 1.36 if angle == 35 else 0.64
+            root.add_child(light)
     if "--check-blink" in OS.get_cmdline_user_args():
         checking = true
         await check_blink(animal)
