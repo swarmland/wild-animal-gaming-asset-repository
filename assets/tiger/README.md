@@ -764,3 +764,11 @@ The visibility test uses eight poses per clip and setting at 1440 × 900 in Godo
 | LOD2 | 32 → 32 | 89 → 89 |
 
 LOD2 has no whisker geometry. Its paired grayscale frames matched exactly. Use `python3 assets/tiger/check_whisker_filter.py "$lod0" "$lod1" "$lod2"` with NumPy and FFmpeg. Each directory contains PNG captures 0000 through 0031. Capture Stalk then LookAround with the filter off, then repeat with the filter on.
+
+## Forest light at the paws
+
+[Watch the same steps with the original lighting above and revised lighting below](understory.mp4). The camera follows one Stalk cycle and switches to LookAround at 1.8 seconds with the gameplay blend. [Field view](field.mp4) shows the result at normal distance.
+
+The Wildlife Naturalist ground shader in [habitat.gdshader](habitat.gdshader) uses the projected silhouette to remove direct sun from gaps in the canopy. Where foliage already screens the sun, only 22% of the old shadow multiplier remains. Diffuse body and toe shading still follow the rig. This shader needs the field scene's terrain texture, projection and caster viewport. The standalone model preview has its own floor.
+
+Run `python3 check_understory.py` with NumPy and FFmpeg to check the LOD0 comparison. It measures how much of a lower strip gets brighter or darker and monitors a strip above the trail for unintended changes. Across separate captures at all three levels, the median fraction changing by more than ten gray levels above the trail stayed below 0.06% in both behaviors. Compression contributes small differences.
