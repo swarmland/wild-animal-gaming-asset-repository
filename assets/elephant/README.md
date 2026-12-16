@@ -14,7 +14,11 @@ FAUNA_LOD=0 godot --path . --script res://assets/elephant/preview.gd
 
 [Compare the previous lighting on the left and revised daylight on the right](daylight.mp4). The field camera follows the same animation on both sides. The new lighting uses a warm sun and a cooler directional light that casts a soft shadow under the torso. The field scene also projects diffuse shade between the shoulder and hip joints onto the ground. This approximation assumes a flat surface.
 
-To reproduce the lighting in the standalone preview, append `-- --field-light` to the command above. The turntable uses this option. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+To reproduce the turntable, append `-- --field-light --sole-shade --perspective` to the command above. The camera uses a horizontal field of view of about 22° and a distance of 2.55 frame widths. Omit `--perspective` for the original orthographic framing. The preview keeps its plain background and does not include the ground projection. The default studio lights are unchanged. The optional setup uses two shadow maps and has not been benchmarked on mobile hardware.
+
+[Compare Walk and EarFan at LOD0, LOD1 and LOD2](lens-levels.mp4) from left to right at 30 fps. The field scene uses perspective and narrows the field of view during the portrait. The background remains a panorama. Foot shadows use a local approximation to the ground projection at each contact.
+
+Run `godot --headless --path . --script res://assets/elephant/check_sole_shade.gd -- --perspective` to check the preview at all three levels. The peak sampled error was below 0.224 px at the sole rims at the project viewport size. The field renderer separately checked 168 planted contacts against its projected shadow mask with zero misses. The median correlation of foreground ground detail across 31 frame pairs was 0.961 in the full showcase.
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
@@ -202,7 +206,7 @@ It checks the visible change in shading, not physical light intensity.
 
 ### Projected sole shadows
 
-Run the preview with `--field-light --sole-shade` after the Godot argument separator `--`. This optional contact pass fits an ellipse to each sole's lowest ring and projects it onto flat ground at Y = 0 under an orthographic camera. As a foot rolls, the shader fades the raised side while keeping the planted edge dark. The field renderer also casts a separate directional shadow. The GLBs are unchanged.
+Run the preview with `--field-light --sole-shade` after the Godot argument separator `--`. This optional contact pass fits an ellipse to each sole's lowest ring and projects it onto flat ground at Y = 0 in either camera mode. As a foot rolls, the shader fades the raised side while keeping the planted edge dark. The field renderer also casts a separate directional shadow. The GLBs are unchanged.
 
 [Compare the old shadow on the left with the new one on the right](sole-shade.mp4) during Walk and EarFan. [Compare LOD 0, 1 and 2 from left to right](sole-shade-levels.mp4).
 

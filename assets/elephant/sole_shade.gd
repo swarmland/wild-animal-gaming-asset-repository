@@ -1,6 +1,6 @@
 extends Node2D
 
-# Orthographic view, world Y=0. Fit the ring of lowest vertices in bind space.
+# Flat ground, world Y=0. Fit the ring of lowest vertices in bind space.
 var frames := {}
 var patches := {}
 
@@ -38,17 +38,22 @@ func bind(contact) -> bool:
     return frames.size()==4
 
 func project(rig: Skeleton3D,camera: Camera3D):
-    var origin := camera.unproject_position(Vector3.ZERO)
-    var x := camera.unproject_position(Vector3.RIGHT)-origin
-    var z := camera.unproject_position(Vector3.BACK)-origin
     for bone in frames:
         var frame: Transform3D = rig.global_transform*rig.get_bone_global_pose(bone)*frames[bone]
         var p := frame.origin
         var a := frame.basis.x
         var b := frame.basis.z
         var patch: Polygon2D = patches[bone]
-        var plane := Transform2D(x*a.x+z*a.z,x*b.x+z*b.z,origin+x*p.x+z*p.z)
+        var ground := ground_basis(camera,p)
+        var plane := ground*Transform2D(Vector2(a.x,a.z),Vector2(b.x,b.z),Vector2.ZERO)
         patch.visible=absf(plane.determinant())>.0001
         if patch.visible:
             patch.transform=plane
             patch.material.set_shader_parameter("heights",Vector3(p.y,a.y,b.y))
+
+# Local screen derivatives of the floor projection, centered on this pad.
+func ground_basis(camera: Camera3D, point: Vector3) -> Transform2D:
+    var at := Vector3(point.x,0.,point.z)
+    var x := camera.unproject_position(at+Vector3.RIGHT*.025)-camera.unproject_position(at-Vector3.RIGHT*.025)
+    var z := camera.unproject_position(at+Vector3.BACK*.025)-camera.unproject_position(at-Vector3.BACK*.025)
+    return Transform2D(x*20.,z*20.,camera.unproject_position(at))
