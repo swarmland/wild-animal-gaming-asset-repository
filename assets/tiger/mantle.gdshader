@@ -6,6 +6,7 @@ uniform float length_m;
 uniform bool tiger_ruff = false;
 uniform bool face_coat = false;
 uniform bool brow_coat = true;
+uniform bool orbital_coat = true;
 varying float brow;
 uniform bool bridge_coat = true;
 varying float bridge_fur;
@@ -244,6 +245,26 @@ void fragment(){
         seed=mix(seed,mix(.5,strand_value,fade),bridge_mix);
         tuft=mix(tuft,mix(.5,clump,.3+.7*fade),bridge_mix);
     }
+    // Curve the white guard hairs around the socket. Only use existing
+    // fur geometry, keeping the moving rim and cornea free of new layers.
+    float orbit=0.;
+    if(tiger_ruff && orbital_coat && p.y>1490. && p.y<1970.){
+        float x=abs(p.x-768.)-92.;
+        float y=p.y-1687.;
+        float r=length(vec2(x*1.31,y-.31*x));
+        orbit=smoothstep(32.,47.,r)*(1.-smoothstep(113.,168.,r));
+        orbit*=smoothstep(24.,56.,x+92.)*smoothstep(.04,.52,coverage);
+        float under=1.-smoothstep(-24.,26.,y);
+        float angle=mix(.39,1.03,under);
+        float arc=y-angle*x+.0032*x*x+1.17*sin(.13*x+.028*y)+.62*sin(.28*x+.041*y);
+        arc+=.32*sin(.43*x+.34*y)+.24*layer*sin(.34*x+.13*y);
+        vec2 uv_hair=vec2(arc,x+.36*y);
+        float fade=1.-smoothstep(.34,1.4,length((abs(dx)+abs(dy))*2048.));
+        float strand_luma=noise2(uv_hair*vec2(2.38,.23));
+        float clump_luma=noise2(uv_hair*vec2(.58,.087));
+        seed=mix(seed,mix(.5,strand_luma,fade),orbit);
+        tuft=mix(tuft,mix(.5,clump_luma,.39+.61*fade),orbit);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -308,6 +329,21 @@ void fragment(){
         fur=mix(fur,vec3(.012,.009,.008),.98*stripe);
         ALBEDO=mix(ALBEDO,fur*(.26+.27*layer+.89*seed+.23*tuft),smoothstep(.0,.58,chest));
         ALPHA=mix(ALPHA,opacity*chest*(.63+.29*grazing),smoothstep(.0,.58,chest));
+    }
+    if(orbit>0.){
+        float pale=smoothstep(.22,.54,min(pigment.g,pigment.b));
+        float coat_weight=orbit*mix(.32,1.,pale);
+        // Pick up pigment from the root of each tilted lock to break up
+        // hard edges where the pale cheek meets the dark tear stripe.
+        float depth=2.+3.6*layer+4.*(tuft-.5)+2.*(seed-.5);
+        vec2 rake=vec2(sign(p.x-768.),mix(1.03,.39,smoothstep(1663.,1713.,p.y)));
+        vec3 base=textureGrad(coat,UV-depth*rake/2048.,dx,dy).rgb*COLOR.rgb;
+        float edge=abs(base.g-pigment.g);
+        coat_weight=max(coat_weight,orbit*smoothstep(.06,.24,edge));
+        vec3 fibre=mix(pigment,base,.26+.56*smoothstep(.06,.25,edge));
+        vec3 hair=fibre*vec3(1.,.976,.934)*(.09+.14*layer+1.04*seed+.29*tuft);
+        ALBEDO=mix(ALBEDO,hair,coat_weight);
+        ALPHA=max(ALPHA,opacity*coat_weight*(.66+.24*grazing));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

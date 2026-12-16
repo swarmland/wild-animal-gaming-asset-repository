@@ -438,6 +438,36 @@ Use `--coat` in the preview. Set `bridge_coat` to false on the five coat materia
 
 Run `python3 check_bridge.py` with NumPy and FFmpeg in this folder. The mask reaches 642, 238 and 47 vertices at LOD0 through LOD2. None has a blend shape offset. The test checks the location of those vertices and measures the encoded comparison. The mean absolute brightness difference in the central 200 × 220 pixels was 8.13 gray levels in Stalk and 7.87 in LookAround. The largest frame-to-frame step in the average difference across each view was below 0.18 on a 0–255 scale. This measures broad brightness changes and can miss individual flickering strands.
 
+#### Pale markings around the eyes
+
+[Compare the earlier coat on the left with the revised coat on the right](orbital.mp4)
+or [watch LOD0, LOD1 and LOD2 together](orbital-levels.mp4).
+The first 54 frames track one eye during Stalk. The remaining 96 track
+the opposite eye through LookAround. Watch the edges of the pale strip
+under the lower lid and the marks above the brow as the head turns.
+
+With `--coat`, the shader samples color from the roots of short curved hairs.
+This softens the boundary between the dark stripe and pale fur. It uses
+the existing five layers and leaves the eyelid geometry and the GLBs
+unchanged. Set `orbital_coat` to false on the fur materials for the earlier
+appearance.
+
+Run `python3 check_orbital.py` in this directory with NumPy and FFmpeg.
+The test samples bright pixels in two rectangles above and below the
+center of the tracked eye. Local contrast is the mean absolute brightness
+difference over two pixels along the horizontal and vertical axes.
+The last column measures the largest frame-average absolute change within
+35 pixels of the center. All values use a 0–255 grayscale range.
+
+| LOD0 clip | Lower contrast before → after | Upper contrast before → after | Peak center change |
+| --- | ---: | ---: | ---: |
+| Stalk | 2.12 → 7.37 | 2.31 → 5.50 | 1.56 |
+| LookAround | 4.61 → 8.81 | 4.05 → 7.08 | 1.59 |
+
+These measurements include compression noise. The center region is fixed
+in the frame and does not cover the whole moving iris. The separate blink
+check tests whether the lid hides the iris at closure.
+
 [Compare the brow fur off and on](brow.mp4) or [compare the three levels of detail](brow-levels.mp4). The camera tracks one eye in Stalk and the other through LookAround. Short strands follow the tilt of the socket and sweep away from the nose. The effect shares the existing five coat passes. Set `brow_coat` to false on the coat materials to disable it. The turntable uses `--coat --field-light`. The GLBs and blink curves are unchanged. The outer corner of the upper lid still looks angular in some close views.
 
 Run `python3 check_brow.py` with NumPy and FFmpeg. The test compares the 816 × 510 halves of each encoded frame. Within 35 pixels of the center, mean absolute brightness change stays below 3 gray levels. Beyond 215 pixels it exceeds 4 levels. The largest step in the average difference between frames was 0.34 in Stalk and 0.12 in LookAround. These measurements describe the film and can miss individual flickering hairs.
