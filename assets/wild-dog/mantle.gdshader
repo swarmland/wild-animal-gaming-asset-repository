@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_back, depth_draw_never, blend_mix, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D coat : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float layer;
+uniform bool whisker_filter = true;
+varying float filament;
 uniform float length_m;
 uniform bool face_coat = false;
 uniform bool ear_coat = true;
@@ -206,8 +208,23 @@ void vertex(){
             coverage=max(coverage,socket_fur);
         }
     }
+    // The wild dog GLBs have four-sided whiskers on a separate UV strip.
+    // The innermost coat layer carries a faint edge when a shaft is
+    // narrower than one pixel. Use the animated normal and camera depth.
+    filament=0.;
+    if(whisker_filter && face_coat && layer<.25 && root.x>.72 &&
+       abs(atlas.x-236.)<4.1 && abs(atlas.y-69.)<23.1){
+        float t=clamp((atlas.y-49.)/40.,0.,1.);
+        float depth=(PROJECTION_MATRIX*MODELVIEW_MATRIX*vec4(VERTEX,1.)).w;
+        float pixel=2.*depth/(VIEWPORT_SIZE.x*PROJECTION_MATRIX[0][0]);
+        float width=.00036*pow(1.-.92*t,1.16)/max(pixel,.000001);
+        float grow=max(.0,.92-width);
+        VERTEX+=NORMAL*min(.0012,pixel*grow);
+        filament=smoothstep(.0,.48,grow)*(.52-.34*t)*(1.-smoothstep(.001,.0026,pixel));
+        coverage=max(coverage,step(.001,filament));
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
-    VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
+    if(filament==0.) VERTEX+=coverage*layer*length_m*(1.-.48*pinna)*reach*(NORMAL+sweep*(.62+.44*layer));
 }
 float hash(vec2 p){
     vec3 h=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -449,6 +466,10 @@ void fragment(){
         float visible=smoothstep(.04+.69*layer,.22+.69*layer,fiber);
         ALBEDO=mix(ALBEDO,hair,amount);
         ALPHA=max(ALPHA,visible*amount*(.68+.23*grazing));
+    }
+    if(filament>0.){
+        ALBEDO=vec3(.039,.028,.022);
+        ALPHA=filament;
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

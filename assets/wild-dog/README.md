@@ -788,3 +788,17 @@ Set `nose_sheen` to zero on the reflection material to isolate the change. Two 1
 At LOD0 and LOD1 the 348 and 88 chin tufts have narrower bases and shorter tips. Median lengths including the embedded roots fell from 6.25 to 4.51 mm and from 6.39 to 4.63 mm. Their sway scales with their length. In Godot, `--coat` adds short underfur beneath the tufts. Set `jaw_underfur` to false to isolate this layer. LOD2 keeps its previous shader fringe.
 
 Run `python3 assets/wild-dog/groom_chin.py` with NumPy and commit 6be0893 available. It verifies the edit and unchanged LOD2 file. Run `blender --background --factory-startup --python-exit-code 1 --python assets/wild-dog/check_chin_roots.py` from the repository root. The shader mask and adjacent triangles stay on the head. Each tuft centerline crossed the head and retained positive signed volume for five sniff weights combined with neutral sway and four extreme sway combinations. The test excludes contact between neighboring hairs.
+
+### Whiskers at portrait distance
+
+[Compare the original whiskers on the left with the filtered version on the right](whisker-filter.mp4) or [watch LOD0 through LOD2 from left to right](whisker-filter-levels.mp4). Watch the thin tips against the grass as the muzzle turns. The GLBs are unchanged. With `--coat`, the innermost coat layer adds a translucent edge to narrow whiskers. Its width depends on camera depth and projection and is capped at 1.2 mm. Set `whisker_filter` to false on the coat materials to disable it.
+
+The visibility test uses eight evenly spaced poses per loop in Godot Web at 1440 × 900. The camera follows the head, centered on (0.87, 0.718, 0) in bind space, with orthographic widths of 0.68 m for Trot and 0.46 m for Listen. Against a plain background, the test counts dark pixels with no dark neighbor in the eight adjacent positions, excluding dense areas. Fewer isolated pixels suggest fewer broken lines. This measurement includes stray fur and does not establish that all flicker is gone.
+
+| Detail | Trot off → on | Listen off → on |
+| --- | ---: | ---: |
+| LOD0 | 226 → 143 | 271 → 214 |
+| LOD1 | 90 → 54 | 96 → 59 |
+| LOD2 | 8 → 8 | 2 → 2 |
+
+LOD2 has no whisker geometry and all sampled grayscale frames were identical between settings. To repeat the measurement on matching PNG captures, run `python3 assets/wild-dog/check_whisker_filter.py "$lod0" "$lod1" "$lod2"`. Each folder holds frames 0000.png through 0031.png. Use Trot then Listen with filtering off for the first sixteen and repeat with filtering on for the rest.
