@@ -5,6 +5,14 @@ uniform float layer;
 uniform float length_m;
 uniform bool face_coat = false;
 uniform bool ear_coat = true;
+uniform bool lid_coat = true;
+varying float socket_fur;
+
+// Map the folding lid and adjacent cheek onto the same resting surface.
+vec2 socket_mm(vec3 point){
+    float lateral=abs(point.z)*1000.-77.8;
+    return vec2(lateral,point.y*1000.-837.-.135*lateral);
+}
 varying float pinna;
 uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform bool flank_coat = false;
@@ -169,6 +177,25 @@ void vertex(){
             sweep=mix(sweep,flow,ankle);
             reach=mix(reach,.18+.23*wrist,ankle);
             coverage=max(coverage,ankle);
+        }
+    }
+    socket_fur=0.;
+    if(face_coat && flank_coat && lid_coat && root.x>.68){
+        vec2 mm=socket_mm(root);
+        float extent=length(mm*vec2(.87,1.));
+        float zone=smoothstep(8.,14.,extent)*(1.-smoothstep(23.,39.,extent));
+        // Only front rows of the fold. Corner details and guard hairs
+        // also use this atlas patch but have different row coordinates.
+        vec3 rows=abs(vec3(atlas.y)-vec3(139.,146.29,154.39));
+        bool fold=atlas.x>24. && atlas.x<196. && min(min(rows.x,rows.y),rows.z)<.0002;
+        // LOD1 has four nearby neck vertices on a separate UV island.
+        bool cheek=atlas.y>1400. && atlas.y<1800. && abs(atlas.x-768.)<255.;
+        if(fold || cheek){
+            socket_fur=zone;
+            if(fold) socket_fur*=1.-smoothstep(151.,161.,atlas.y);
+            reach=mix(reach,.15,socket_fur);
+            sweep=mix(sweep,vec3(0.),socket_fur);
+            coverage=max(coverage,socket_fur);
         }
     }
     sweep-=NORMAL*dot(sweep,NORMAL);
@@ -389,6 +416,31 @@ void fragment(){
         }else{
             ALPHA=mix(ALPHA,lower,smoothstep(.0,.5,ankle));
         }
+    }
+    if(socket_fur>.001){
+        vec2 mm=socket_mm(root);
+        float x=mm.x,y=mm.y;
+        float arc=y-.27*x+.007*x*x+.21*sin(.38*x+.15*y)+.11*sin(.88*x+.61*y);
+        arc+=.33*(noise2(mm*.38)-.5)+.16*(noise2(mm*.83)-.5);
+        arc+=.115*layer*sin(.61*x+.38*y);
+        float fade=1.-smoothstep(.12,.72,footprint);
+        float guard=mix(.5,noise2(vec2(4.84*arc,1.14*x+.28*y)),fade);
+        float clump=noise2(vec2(1.61*arc,.54*x+.29*y));
+        float fiber=.68*guard+.32*clump;
+        // Quadratic fit to the head UVs within 32 mm of the socket.
+        float u=129.78+1.925*x-.123*y+.00537*x*x-.00122*x*y+.0101*y*y;
+        vec2 uv_skin=vec2(768.+sign(root.z)*u,1637.32+.451*x+3.342*y)/2048.;
+        vec3 skin=textureGrad(coat,uv_skin,dFdx(uv_skin),dFdy(uv_skin)).rgb;
+        float amount=socket_fur;
+        if(p.y<168.){
+            float taper=1.-smoothstep(151.,160.,p.y);
+            amount*=taper;
+            ALPHA*=taper;
+        }
+        vec3 hair=skin*(.47+.115*layer+.67*guard+.19*clump);
+        float visible=smoothstep(.04+.69*layer,.22+.69*layer,fiber);
+        ALBEDO=mix(ALBEDO,hair,amount);
+        ALPHA=max(ALPHA,visible*amount*(.68+.23*grazing));
     }
     ROUGHNESS=.86;
     SPECULAR=.15;

@@ -432,7 +432,15 @@ With `--field-light`, fine radial markings follow the iris texture as the gaze c
 
 Run `python3 check_iris.py` in this folder with NumPy and FFmpeg installed. It samples amber pixels in the earlier view, measures horizontal contrast at the same locations in both views and checks the difference during eyelid closure. The comparison uses compressed video. The separate Godot blink test measures iris visibility directly.
 
-At LOD0 the median three-pixel contrast across the amber texture softened from 9.53 to 7.35 gray levels during Trot and from 9.25 to 7.45 during Listen. Across all three paired captures the mean absolute difference on closed frames 101 and 102 stayed below 0.93 gray levels. The outer edge of the upper eyelid still looks jagged at high magnification.
+At LOD0 the median three-pixel contrast across the amber texture softened from 9.53 to 7.35 gray levels during Trot and from 9.25 to 7.45 during Listen. Across all three paired captures the mean absolute difference on closed frames 101 and 102 stayed below 0.93 gray levels. The outer edge of the upper eyelid looks jagged in that capture. The comparison below shows the next revision.
+
+### Outer eyelid and cheek
+
+[Compare the earlier fold on the left with the revised one on the right](lid-join.mp4) or [watch all three levels of detail from left to right](lid-levels.mp4). The comparison follows one eye through Trot and the other through Listen, including a blink. The iris shader stays on in both views.
+
+With `--coat`, short hairs cross the seam between the outer fold and cheek. A shared projection samples the cheek texture on both surfaces. The effect fades before the wet rim. Set `lid_coat` to false on the five coat materials for the previous view. The underlying GLBs, eyelid motion and collision geometry are unchanged. A fine line remains along part of the upper fold at oblique angles.
+
+Run `python3 check_lid_join.py` in this folder with NumPy and FFmpeg. The script counts the selected vertices and checks the exclusion of four nearby neck vertices at LOD1. It then measures the strongest 3% of vertical brightness differences in the original brow area at the same locations in the revised frame. At LOD0 those differences averaged 29.27 and 11.62 gray levels in Trot, then 21.65 and 9.74 in Listen. This test includes hairs and measures how much of the original edge remains. It cannot detect every new edge. The central 32-pixel-radius eye patch changed by less than 1.12 gray levels on average in every tested frame across all three levels.
 
 ### Earlier sun and horizon
 
