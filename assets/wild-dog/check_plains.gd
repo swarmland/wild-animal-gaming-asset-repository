@@ -16,7 +16,7 @@ func show_pose(seconds: float, delta := 0.0):
     var ok := fur == (5 if "--coat" in args else 0)
     if "--field-light" in args:
         ok = ok and layer != null and layer.shader == preload("res://assets/wild-dog/cornea.gdshader")
-        ok = ok and layer.next_pass == null and layer.get_shader_parameter("habitat") is GradientTexture2D
+        ok = ok and layer.next_pass == depth_layer and depth_layer != null and depth_layer.get_shader_parameter("joints").size() == 12 and layer.get_shader_parameter("habitat") is GradientTexture2D
         if ok:
             var actual: Vector3 = layer.get_shader_parameter("plains_sun")
             var expected := Basis.from_euler(Vector3(-26,137,0) * PI / 180.).z

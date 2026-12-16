@@ -7,6 +7,7 @@ const CENTER = Vector3(0, 0.51, 0)
 var camera: Camera3D
 var player: AnimationPlayer
 var contact
+var depth_layer: ShaderMaterial
 var pads
 var checking := false
 var elapsed := 0.0
@@ -80,6 +81,8 @@ func setup():
         sheen.set_shader_parameter("radius", 53.)
         sheen.set_shader_parameter("habitat", plains)
         sheen.set_shader_parameter("plains_sun", daylight.sun.global_basis.z)
+        depth_layer = preload("res://assets/wild-dog/leg_depth.gd").build()
+        sheen.next_pass = depth_layer
         material.next_pass = sheen
     else:
         var bounce := DirectionalLight3D.new()
@@ -126,6 +129,8 @@ func show_pose(seconds: float, delta := 0.0):
     var angle := TAU * seconds / 8.0
     camera.position = CENTER + Vector3(sin(angle), 0.16, cos(angle)) * WIDTH
     camera.look_at_from_position(camera.position, CENTER)
+    if depth_layer:
+        preload("res://assets/wild-dog/leg_depth.gd").follow(depth_layer,contact.rig)
     if pads: pads.project(contact.rig,camera)
 
 func _process(delta):

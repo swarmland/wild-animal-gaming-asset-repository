@@ -737,3 +737,11 @@ python3 assets/wild-dog/check_hock.py "$poses"
 ```
 
 The older muzzle, eyelid, cheek and sole comparisons verify the hock changes before replaying their original checks. The brisket check now recognizes the seven-point chest sections on the 4,998-triangle model. Blender found no intersections between nonadjacent faces of the connected body and legs in 60 poses per clip.
+
+### Shading between the legs
+
+With `--field-light`, the preview reads the twelve leg pivots after the foot solver runs. The shader estimates how much diffuse light the torso and opposite legs block at each surface point. It uses the surface normal and tapered segments in world space, so a camera orbit never swaps which leg receives shade. This approximation assumes the unrotated, centered preview rig. The standalone GLBs are unchanged.
+
+[Compare the original lighting on the left and moving shade on the right](leg-depth.mp4) during one Trot cycle and a full turn during Listen. [See the three detail levels from left to right](leg-depth-levels.mp4). Both films run at 30 fps. The knee and hock shapes still look angular at some angles.
+
+Run `python3 check_leg_depth.py` beside the comparison with NumPy and FFmpeg installed. At half resolution, the median share of the lower comparison region darkening by more than 10 grayscale values was 4.78% during Trot and 5.02% during Listen. This checks the location and direction of the change. It does not measure anatomical accuracy.
