@@ -5,6 +5,7 @@ uniform vec2 iris;
 uniform float radius;
 uniform sampler2D habitat : source_color, filter_linear_mipmap, repeat_disable;
 uniform bool forest;
+uniform bool forest_gaps = true;
 uniform float iris_light : hint_range(0.,1.) = 1.;
 uniform float clearing : hint_range(0.,1.) = 1.;
 uniform float sky_strength : hint_range(0.,1.) = 1.;
@@ -79,6 +80,20 @@ void fragment() {
         float clouds=smoothstep(.07,.54,luminance);
         float cover=.46+.54*clouds;
         float reflection=(strip*.22+.135*exp(-h*h*16.))*cover;
+        if(forest_gaps){
+            // The reflected tree line breaks up the patch of open sky.
+            // Keep the direction in world space and integrate fine foliage
+            // as the eye shrinks in the image. The two glints stay separate.
+            float span=length(fwidth(ray));
+            float level=clamp(log2(max(1.,span*310.)),1.9,6.);
+            vec2 leaf_uv=vec2(.5+.46*ray.z,.46-.36*ray.y+.07*ray.x);
+            vec3 leaves=textureLod(habitat,leaf_uv,level).rgb;
+            float opening_mask=smoothstep(.055,.47,dot(leaves,vec3(.21,.72,.07)));
+            float gap_height=ray.y-.47+.076*ray.x-.093*ray.z;
+            float variance=.039+min(.16,span*span*.0833);
+            float patch=exp(-gap_height*gap_height/variance)*sqrt(.039/variance);
+            reflection=patch*(.055+.14*opening_mask+.077*clouds);
+        }
         // Approximate light returning through the lower iris. Keep the
         // center clear so only the reflected sky reaches the dark pupil.
         float annulus=smoothstep(.39,.49,r)*(1.-smoothstep(.68,.94,r));
