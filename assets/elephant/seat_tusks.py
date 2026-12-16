@@ -54,7 +54,8 @@ if __name__ == '__main__':
     import sys
     for path in sorted(Path(__file__).parent.glob('elephant-lod?.glb')):
         old = previous_socket(path)
-        new = seat(old)
+        from tail_swing import swing
+        new = swing(seat(old))
         a,uv,f = read(old)
         b,_,_ = read(new)
         changed = (a!=b).any(1)

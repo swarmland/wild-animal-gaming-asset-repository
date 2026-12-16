@@ -47,7 +47,8 @@ if __name__=='__main__':
     for i in range(3):
         path=Path(__file__).with_name(f'elephant-lod{i}.glb')
         from seat_tusks import seat
-        updated=seat(curl(previous(path)))
+        from tail_swing import swing
+        updated=swing(seat(curl(previous(path))))
         if sys.argv[1:]==['--write']:
             assert path.read_bytes() in (previous(path),updated)
             path.write_bytes(updated)

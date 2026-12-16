@@ -6,7 +6,7 @@ func _initialize():
 
 func sample():
     var args := OS.get_cmdline_user_args()
-    if (args.size() != 1 and not (args.size()==2 and args[1]=="--switches")) or not DirAccess.dir_exists_absolute(args[0]):
+    if (args.size() != 1 and not (args.size()==2 and args[1] in ["--switches","--tail"])) or not DirAccess.dir_exists_absolute(args[0]):
         push_error("Pass an existing temporary directory after --")
         quit(1)
         return
@@ -24,7 +24,7 @@ func sample():
         var mesh: MeshInstance3D = animal.find_children("*", "MeshInstance3D")[0]
         var player: AnimationPlayer = animal.find_children("*", "AnimationPlayer")[0]
         player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
-        var file := FileAccess.open(args[0].path_join("elephant-lod%d" % lod + (".switches" if args.has("--switches") else ".earposes")), FileAccess.WRITE)
+        var file := FileAccess.open(args[0].path_join("elephant-lod%d" % lod + (".switches" if args.has("--switches") else (".tailposes" if args.has("--tail") else ".earposes"))), FileAccess.WRITE)
         if file == null:
             push_error("Could not open pose output")
             quit(1)
@@ -54,7 +54,7 @@ func sample():
                 player.play(clip, 0.0)
                 for phase in roundi(player.current_animation_length * 120.0):
                     player.seek(phase / 120.0, true)
-                    record(file, rig, mesh, probe)
+                    record(file, rig, mesh, -1 if args.has("--tail") else probe)
         file.close()
         animal.free()
     quit()

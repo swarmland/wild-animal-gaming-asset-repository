@@ -292,9 +292,21 @@ Run `blender --background --factory-startup --python-exit-code 1 --python assets
 
 ### Tail motion
 
+[Compare a1def85 on the left with the delayed bend on the right](swing.mp4) or [watch all three levels from highest to lowest detail](swing-levels.mp4). Watch the brush trail the shaft during Walk and swing back after the lift in EarFan. At LOD0, fore-and-aft travel of the mean strand tip relative to the upper ring increased from 11.2 to 15.7 cm during Walk and from 24.6 to 29.4 cm during EarFan. These are animation measurements. Comparison with wildlife footage remains outstanding.
+
+To reproduce the additional checks from the repository root, run the regular ear sampling first and use the same pose directory. The second pass records all blend weights. In 1,728 samples the free tail triangles below 1.89 m in bind space, including the tuft, did not intersect the rear body or legs. The intentionally embedded root and transitions between clips are outside this test.
+
+```sh
+python3 assets/elephant/tail_swing.py
+godot --headless --path . --script assets/elephant/sample_ears.gd -- "$poses" --tail
+blender --background --factory-startup --python-exit-code 1 --python assets/elephant/check_tail.py -- --tail "$poses"
+```
+
+#### Earlier tail studies
+
 [Compare the earlier tail on the left with the revision on the right](tail.jpg), [watch the tail through Walk and EarFan](tail.mp4) or [compare LOD0 through LOD2 from left to right](tail-levels.mp4).
 
-A fifth joint below the tail root lets the brush follow a brief flick during EarFan. Individual strands start at different heights and vary in curvature. At LOD0 the mean strand tip moved laterally through 21.5 cm in Walk and 25.4 cm in EarFan relative to the upper ring, previously 17.2 cm and 18.0 cm.
+A fifth joint below the tail root lets the brush follow a brief flick during EarFan. Individual strands start at different heights and vary in curvature. At LOD0 the mean strand tip moved laterally through 20.7 cm in Walk and 25.3 cm in EarFan relative to the upper ring, previously 17.2 cm and 18.0 cm.
 
 The tail check above uses the same 120 Hz poses as the ear check. At all 1,728 samples across the three meshes, the nearest surface test placed each strand’s root center inside the shaft. Peak extension between neighboring ring centers fell from 1.85% to 1.31% across the set. This checks attachment and deformation. It does not test collisions between individual hairs.
 
