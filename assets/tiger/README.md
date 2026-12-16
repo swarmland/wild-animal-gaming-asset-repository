@@ -750,3 +750,17 @@ Run `godot --headless --path . --script res://assets/tiger/check_flank_coat.gd` 
 | LOD0 | 509 | 264 | 172 |
 | LOD1 | 258 | 121 | 124 |
 | LOD2 | 104 | 42 | 84 |
+
+### Whisker visibility
+
+[Inspect a matched crop on dark green](whisker-filter.png) or [watch the previous rendering on the left and the filtered whiskers on the right](whisker-filter.mp4). [Compare all three levels from left to right](whisker-filter-levels.mp4). The 34 high-detail and 16 medium-detail whiskers retain their original geometry and motion. With `--coat`, the innermost coat layer adds a pale, translucent edge when the projected radius drops below 0.92 pixels. The extra radius is capped at 1.8 mm. Set `whisker_filter` to false on the coat layers to disable it.
+
+The visibility test uses eight poses per clip and setting at 1440 × 900 in Godot Web. A head-relative camera looks at (1.115, 0.922, 0) in bind space with an orthographic width of 1.10 m for Stalk and 0.72 m for LookAround. The test counts pixels more than 12 gray levels above the plain background, with no bright neighbor among the eight surrounding pixels. It excludes dense patches within a 7 × 7 window. Lower counts indicate fewer disconnected dots. The count also includes stray hairs and does not measure flicker between frames.
+
+| Detail | Stalk off → on | LookAround off → on |
+| --- | ---: | ---: |
+| LOD0 | 205 → 54 | 269 → 123 |
+| LOD1 | 146 → 48 | 178 → 90 |
+| LOD2 | 32 → 32 | 89 → 89 |
+
+LOD2 has no whisker geometry. Its paired grayscale frames matched exactly. Use `python3 assets/tiger/check_whisker_filter.py "$lod0" "$lod1" "$lod2"` with NumPy and FFmpeg. Each directory contains PNG captures 0000 through 0031. Capture Stalk then LookAround with the filter off, then repeat with the filter on.

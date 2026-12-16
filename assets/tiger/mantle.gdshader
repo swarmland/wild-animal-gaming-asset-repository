@@ -2,6 +2,8 @@ shader_type spatial;
 render_mode cull_back, depth_draw_never, blend_mix, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D coat : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float layer;
+uniform bool whisker_filter = true;
+varying float filament;
 uniform float length_m;
 uniform bool ring_coat = true;
 varying float ring_fur;
@@ -209,8 +211,25 @@ void vertex(){
         reach=.59-.31*tip;
         coverage=max(coverage,ring_fur);
     }
+    // The tiger GLBs have four-sided whiskers on a separate UV strip.
+    // The innermost coat layer carries a faint edge when a shaft is
+    // narrower than one pixel. Use the animated normal and camera depth.
+    filament=0.;
+    if(whisker_filter && tiger_ruff && layer<.25 && root.x>.90 &&
+       abs(atlas.x-236.)<4.1 && abs(atlas.y-69.)<23.1){
+        float t=clamp((atlas.y-49.)/40.,0.,1.);
+        float depth=(PROJECTION_MATRIX*MODELVIEW_MATRIX*vec4(VERTEX,1.)).w;
+        float pixel=2.*depth/(VIEWPORT_SIZE.x*PROJECTION_MATRIX[0][0]);
+        float radius=.00053*(1.-.94*t);
+        float width=radius/max(pixel,.000001);
+        float grow=max(.0,.92-width);
+        VERTEX+=NORMAL*min(.0018,pixel*grow);
+        float fade=1.-smoothstep(.0015,.0038,pixel);
+        filament=smoothstep(.0,.48,grow)*(.52-.34*t)*fade;
+        coverage=max(coverage,step(.001,filament));
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
-    VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
+    if(filament==0.) VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
 }
 float hash(vec2 p){
     vec3 h=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
@@ -564,6 +583,10 @@ void fragment(){
         float rim=smoothstep(.49,.97,grazing);
         ALBEDO*=1.-.36*rim;
         ALPHA=ring_fur*cover*(.62-.32*rim);
+    }
+    if(filament>0.){
+        ALBEDO=vec3(.76,.68,.54);
+        ALPHA=filament;
     }
     ROUGHNESS=.86;
     SPECULAR=.15;
