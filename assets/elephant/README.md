@@ -210,6 +210,36 @@ Walk now shifts the ankle bulge from the outside to the inside of each foot. Ear
 
 The direction of load transfer follows [Foot pressure distributions during walking in African elephants](https://pmc.ncbi.nlm.nih.gov/articles/PMC5098964/). The study measured pressure. The skin displacement is an animation choice. The stance test above checks the outer and inner animation weights during loading, release, swing and standing. Each lower leg uses a cylindrical skin patch with a cut at the heel. Check the heel seam and the faceted edges of the nails at close range, especially on LOD2.
 
+### Outer lid and cheek
+
+[Compare the original lighting on the left with the new blend on the right](lidjoin.mp4)
+or [watch the three detail levels in order](lidjoin-levels.mp4).
+The first 48 frames follow one eye through Walk and the next 96 follow
+the other eye through EarFan. The lid edge is still visible at some angles.
+
+The lid and cheek have separate texture coordinates. With `--field-light`
+the contact shader projects a small portion of the cheek texture across
+both surfaces. The projection follows the head, narrows near the moving
+margin and excludes the cornea and lashes. Set `rim_gain` to zero on the
+contact material to disable the blend. This leaves the GLBs unchanged.
+
+From this folder run `python3 check_lidjoin.py` with NumPy and FFmpeg.
+For the paired LOD0 clip the test measures the largest two-pixel vertical
+brightness change in each of 160 columns above and below the eye.
+The table averages the median of those columns over each clip. The last
+column shows the largest frame-average absolute difference inside the
+central 64 × 64 square. All values are on a 0–255 grayscale scale.
+
+| Clip | Upper band before → after | Lower band before → after | Peak center change |
+| --- | ---: | ---: | ---: |
+| Walk | 11.73 → 6.08 | 7.68 → 5.16 | 0.41 |
+| EarFan | 19.83 → 7.43 | 15.58 → 6.10 | 0.93 |
+
+The same measurements on matching LOD1 and LOD2 pairs decreased in both
+bands in both clips. These fixed bands include natural folds, so the
+numbers measure local contrast and cannot establish that a seam is gone.
+The separate geometry check below tests the lids against the corneas.
+
 ### Eyelid shading
 
 [Watch the previous eye on the left and the revision on the right](lid-shading.mp4). The lid now picks up the shading direction of the surrounding skin near the brow and cheek. This reduces the bright rim as the camera moves. The corners still look angular in close-up.

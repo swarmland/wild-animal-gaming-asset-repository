@@ -83,6 +83,7 @@ static func build(material: BaseMaterial3D, sun: DirectionalLight3D, mesh: Mesh 
     var shade := ShaderMaterial.new()
     shade.shader = preload("ear_contact.gdshader")
     shade.set_shader_parameter("cells", cells())
+    shade.set_shader_parameter("hide_map",material.albedo_texture)
     shade.set_shader_parameter("to_sun", sun.global_basis.z.normalized())
     if mesh:
         # Bind coordinates keep the fine skin relief fixed across atlas seams.
@@ -105,6 +106,7 @@ static func skin_pose(rig: Skeleton3D, joint: String) -> Transform3D:
 static func follow(layer: ShaderMaterial, rig: Skeleton3D):
     var shade := layer.next_pass as ShaderMaterial
     var head := skin_pose(rig,"head")
+    shade.set_shader_parameter("head_axes",head.basis.orthonormalized())
     shade.set_shader_parameter("skull",head*Vector3(1.53,2.57,0.))
     # Three overlapping sections approximate the trunk beside the tusks.
     shade.set_shader_parameter("socket_a",head*Vector3(1.81,2.,.304))

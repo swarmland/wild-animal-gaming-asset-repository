@@ -19,6 +19,9 @@ uniform float contact_gain = 1.;
 uniform sampler2D rest_points : filter_nearest, repeat_disable;
 uniform float foot_gain = 0.;
 uniform float socket_gain = 1.;
+uniform float rim_gain = 1.;
+uniform mat3 head_axes;
+uniform sampler2D hide_map : source_color, filter_linear_mipmap, repeat_disable;
 varying vec3 rest;
 
 void vertex(){
@@ -100,10 +103,16 @@ void fragment(){
     float socket_weight=socket_gain*(1.-smoothstep(.126,.178,length(eye_delta)));
     bool lid=uv.x<232. && uv.y>=139. && uv.y<178.;
     if(uv.x<232. && uv.y<139.) socket_weight=0.;
-    if(lid) socket_weight*=1.-smoothstep(151.,171.,uv.y);
+    float corner=smoothstep(37.,51.,abs(mm.x-1.634));
+    if(lid) socket_weight*=1.-smoothstep(151.,171.,uv.y)*(1.-rim_gain*corner);
     vec2 grain_uv=mm*.0081;
     vec2 gx=dFdx(grain_uv),gy=dFdy(grain_uv);
     float footprint=max(length(gx),length(gy))*256.;
+    // Project both materials into the skull chart along the local
+    // eye tangent. Do not use the moving rim as a projection surface.
+    vec2 plane=mm+vec2(-1.634,0.);
+    vec2 cheek_uv=vec2(1057.+.354*plane.x,791.-.213*plane.y-.112*plane.x)/vec2(1536.,1024.);
+    vec2 cx=dFdx(cheek_uv),cy=dFdy(cheek_uv);
     if(socket_weight>.001){
         float grain=textureGrad(cells,grain_uv,gx,gy).r;
         float rough=textureGrad(cells,grain_uv*.38+vec2(.12,.43),gx*.38,gy*.38).r;
@@ -117,6 +126,21 @@ void fragment(){
         float warm=socket_weight*(.065+max(0.,relief)*.56);
         ALBEDO=mix(vec3(.009,.005,.004),vec3(.39,.247,.165),warm/max(.001,dark+warm));
         ALPHA=min(.86,dark+warm)*contact_gain;
+        float rim_distance=length(vec2(.947*plane.x,plane.y+.069*plane.x));
+        float feather=smoothstep(31.,47.,rim_distance)*(1.-smoothstep(57.,79.,rim_distance));
+        if(lid) feather*=1.-smoothstep(151.,166.,uv.y)*(1.-corner);
+        float blend=rim_gain*socket_weight*feather;
+        if(blend>.001){
+            vec3 skin=textureGrad(hide_map,cheek_uv,cx,cy).rgb;
+            vec3 axis=normalize(head_axes*vec3(.5,.045,sign(rest.z)*.866));
+            float direct=max(0.,dot(axis,to_sun));
+            float wrinkle=.94+.30*rough+.68*relief;
+            vec3 shared=skin*(vec3(.51,.47,.45)+direct*vec3(.49,.38,.27))*wrinkle;
+            float opacity=.72*blend*contact_gain;
+            float total=ALPHA+(1.-ALPHA)*opacity;
+            ALBEDO=mix(ALBEDO,shared,opacity/max(.001,total));
+            ALPHA=total;
+        }
     }else if(foot>.001){
         vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
         // Keep projection weights fixed even as a lifted foot rolls.
