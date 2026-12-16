@@ -817,3 +817,9 @@ Run `python3 assets/wild-dog/check_cornea_light.py` from the repository root wit
 | Listen | 36.8 → 29.2 | 217 → 218 |
 
 The broad band softened at all three levels. The median peak changed by at most 2.5 levels. On closed frames 101 and 102, the mean absolute difference stayed below 1.2 levels at each detail setting. These measurements describe the rendered clips. The eye corners still look angular under magnification.
+
+### Guard hairs against the sky
+
+[Compare the original back above and filtered back below](back-coat.mp4). [Watch LOD0, LOD1 and LOD2 from top to bottom](back-coat-levels.mp4). The camera turns along the spine for 24 Trot frames and 96 Listen frames. With `--coat`, the shader estimates how many strands each pixel covers and filters fine hairs and thicker clumps separately. At shallow angles the outer layers fade to avoid a stack of bright outlines. Set `filter_back` to false for the original treatment. The GLBs are unchanged.
+
+Run `python3 check_back_coat.py` with NumPy and FFmpeg to check the LOD0 recording. In the upper strip, it counts pixels more than 24 gray levels brighter or darker than both vertical neighbors. Counts per frame fell from 2,846 to 697 in Trot and 3,222 to 723 in Listen. Lower strip contrast stayed within 0.2% of the original in both clips at all three levels. The count includes real hair detail and video compression noise. Several stiff clumps remain near the rump at LOD2.

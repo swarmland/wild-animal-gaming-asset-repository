@@ -5,6 +5,7 @@ uniform float layer;
 uniform bool whisker_filter = true;
 varying float filament;
 uniform float length_m;
+uniform bool filter_back = true;
 uniform bool face_coat = false;
 uniform bool ear_coat = true;
 uniform bool lid_coat = true;
@@ -262,6 +263,16 @@ void fragment(){
     }
     float seed=noise2(cell);
     float tuft=noise2(st*vec2(.31,.046));
+    // A view along the spine can project dozens of dorsal hairs into
+    // one pixel. Filter across the strands separately from their length.
+    if(face_coat && filter_back && p.x>=1542.){
+        vec2 span=(abs(dx)+abs(dy))*2048.;
+        float fine=length(span*vec2(1.35,.14));
+        float broad=length(span*vec2(.31,.046));
+        float ridge=smoothstep(144.,225.,abs(p.x-1792.));
+        seed=mix(seed,.5,ridge*smoothstep(.55,2.1,fine));
+        tuft=mix(tuft,.5,ridge*smoothstep(.65,2.45,broad));
+    }
     if(face_coat && flank>0.){
         // Turn the grain down the upper limbs and vary the clumps on each side.
         float x=root.x*1000.;
@@ -368,6 +379,11 @@ void fragment(){
     ALBEDO=pigment*(.82+.12*layer+.22*seed);
     float grazing=1.-abs(dot(NORMAL,VIEW));
     ALPHA=opacity*coverage*(.22+.62*grazing);
+    if(face_coat && filter_back && p.x>=1542.){
+        // Fade the outer shells at the horizon to avoid parallel outlines.
+        float edge=smoothstep(.63,.98,grazing)*smoothstep(144.,225.,abs(p.x-1792.));
+        ALPHA*=1.-edge*(.18+.72*layer);
+    }
     if(facial>0.){
         ALBEDO=pigment*(.53+.14*layer+.66*seed+.13*tuft);
         ALPHA*=face_mask(p)*.84;
