@@ -46,5 +46,9 @@ def baseline_coat(path):
 def before_groom(path, data):
     lod = int(path.stem[-1])
     old = baseline_coat(path)
-    assert groom(Leg(bytearray(old)), lod) == data
+    from center_iris import center
+    from groom_chin import groom as chin
+    from steady_head import before_pitch
+    result = groom(Leg(bytearray(old)), lod)
+    assert chin(center(result,lod),lod) == before_pitch(path,data)
     return old

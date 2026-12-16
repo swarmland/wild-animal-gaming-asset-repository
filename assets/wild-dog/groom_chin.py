@@ -40,5 +40,8 @@ if __name__ == '__main__':
         current = path.read_bytes()
         if level == 2:
             current = before_brush(path, current)
+        else:
+            from steady_head import before_pitch
+            current = before_pitch(path, current)
         assert current == groom(bytearray(old), level)
         print(level, 'verified chin edit')

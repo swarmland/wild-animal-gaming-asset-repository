@@ -829,3 +829,11 @@ Run `python3 check_back_coat.py` with NumPy and FFmpeg to check the LOD0 recordi
 [Compare bc6bd0f above with the new mesh below](fitted-tail.mp4). [Compare LOD0 through LOD2 from left to right](fitted-tail-levels.mp4). The field camera follows the last joint for 24 Trot and 96 Listen frames. Two seven-sided rings expand by 2.5% and 4.7%. The second also turns by 0.28 radians to stagger the corners. The cap, weights, texture coordinates and 4,998 triangle count stay fixed. LOD2 still shows a flatter outline from behind and lacks the modeled hairs at the higher levels.
 
 After running sample_tail.gd as above, run `python3 assets/wild-dog/fit_brush.py "$poses"` with bc6bd0f in Git history. The test reconstructs the edit and compares the outer distances of the skinned tail surface along 19 inclinations at 42 azimuths per pose, excluding hair tufts. Across 60 poses per clip, the 95th percentile absolute gap to LOD0 fell from 3.86 to 2.56 mm during Trot and from 3.95 to 2.61 mm during Listen. Peak gaps fell from 9.29 to 7.31 mm and 9.51 to 7.62 mm. All 42 triangles on the three neighboring strips retained their facing relative to the original surface in every sampled pose.
+
+### Head motion during Trot
+
+[Watch the original on the left and the revision on the right](steady-head.mp4). Both profiles play at half speed, followed by Listen at normal speed. The head pitches slightly against the rise of the shoulders, delayed by two animation keys. This timing is an artistic estimate. Direct comparison with wildlife footage is pending.
+
+At each detail level, vertical travel of the two eye landmarks fell from 32.735 to 18.588 mm over 400 Godot samples. The remaining motion keeps the head moving with the stride. The stance test measured 0.17 mm of planted sole slide. The throat attachment test found no detached tufts at LOD0 or LOD1. LOD2 omits those tufts.
+
+To reproduce the comparison, run sample_throat.gd with an existing output directory followed by --paws on revision 1209597 and again on this revision in a separate directory. Pass those two directories in order to steady_head.py. It verifies the GLB edits, checks every sampled Listen transform and checks that Trot changes only the head and its two child ears.

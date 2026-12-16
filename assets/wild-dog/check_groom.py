@@ -1,6 +1,6 @@
 """Replay the groom and measure outer tuft projection in millimeters."""
 from check_hock import Leg, root
-from groom_tail import before_groom, tufts
+from groom_tail import before_groom, groom, tufts
 import numpy as np
 
 
@@ -17,8 +17,8 @@ def normals(mesh, faces):
 
 for lod in range(2):
     path = root/f'wild-dog-lod{lod}.glb'
-    after = Leg(path.read_bytes())
-    before = Leg(before_groom(path, after.data))
+    before = Leg(before_groom(path, path.read_bytes()))
+    after = Leg(groom(Leg(bytearray(before.data)), lod))
     ids = tufts(before, lod)
     changed = (after.v != before.v).any(1)
     assert not changed[ids[:, :3]].any()

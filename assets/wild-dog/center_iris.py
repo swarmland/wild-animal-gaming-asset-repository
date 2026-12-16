@@ -43,5 +43,8 @@ if __name__ == "__main__":
         current = target.read_bytes()
         if level == 2:
             current = before_brush(target, current)
+        else:
+            from steady_head import before_pitch
+            current = before_pitch(target, current)
         assert current == groom(expected, level)
         print(level, "verified iris and subsequent chin adjustments")

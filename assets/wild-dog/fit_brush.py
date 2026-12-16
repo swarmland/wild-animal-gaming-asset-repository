@@ -25,6 +25,8 @@ def fit(mesh):
 
 
 def before_brush(path, data):
+    from steady_head import before_pitch
+    data = before_pitch(path,data)
     from check_hock import Leg
     raw = subprocess.check_output(['git','show','bc6bd0f:assets/wild-dog/'+path.name],
                                   cwd=path.resolve().parent)
