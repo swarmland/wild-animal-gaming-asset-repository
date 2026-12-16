@@ -102,13 +102,17 @@ The lower ear margins now curl outward to clear the shoulder. At c481c29 one ear
 
 ### Trunk tip motion
 
-[Compare c9f005c on the left with the current tip on the right](flex.mp4). Watch both loops at LOD0, LOD1 and LOD2 from the [side](flex-levels.mp4) and [front](flex-front.mp4).
+[Compare the earlier Walk on the left with the delayed curl on the right](walk-curl.mp4) or [compare LOD0, LOD1 and LOD2 from left to right](walk-curl-levels.mp4). Each angle shows one 48-frame stride at 30 fps. Watch the tip just as the shaft reaches the front of its swing.
 
-The 39-joint rig adds trunk12 and trunk13 below trunk11. Blended skin weights let the lower trunk bend while both nostrils stay together on the terminal joint. The mesh triangle counts are unchanged. During Walk the angle between the last two sampled shaft segments in profile varies by 6.42° across the cycle, up from 0.05°. The tip sweeps about 310 mm laterally relative to the upper shaft. During EarFan the terminal joint reaches peak local flexion 0.275 s after the base, anticipating the swing of trunk11. These timings are artistic estimates.
+The last five joints bend in sequence, about 40 ms apart. The two higher joints counter the motion of the three below, letting the shaft advance while the tip hangs back. This is an artistic estimate. Compared with 5959057 at matching phases, the angle of the lowest quarter of the shaft in profile changed by up to 12.25 degrees, while the center of the lowest ring moved by at most 28 mm. Run `python3 assets/elephant/walk_curl.py` with NumPy and 5959057 in the local Git history to verify that only those five Walk rotation streams changed. EarFan, mesh data and textures are byte-identical to the previous export.
 
-The free shaft cleared the connected legs, torso and tusks in 1,728 loop samples and 3,072 transition samples. Minimum sampled height above the floor was about 176 mm. During Walk the tip can overlap a foot in side view. The nearest sampled lower-trunk vertex to a front foot triangle was 95.0 mm away at LOD0, 96.7 mm at LOD1 and 96.9 mm at LOD2. This separate test includes nail shells and all shape keys. Vertex distances do not establish continuous clearance between frames.
+[Compare c9f005c on the left with the first 39-joint tip on the right](flex.mp4). Watch both loops at LOD0, LOD1 and LOD2 from the [side](flex-levels.mp4) and [front](flex-front.mp4).
 
-Run the ear clearance commands below first. Then run these from the repository root with the same pose directory and commits 545ec76, afb0ae9, 6d0f0a7 and c9f005c available. The switches test samples 32 frames at 24 fps from 16 starting phases in each direction per detail level. It checks the free shaft against the torso, legs and tusks during the blend. The nail shell check covers Walk.
+The 39-joint rig adds trunk12 and trunk13 below trunk11. Blended skin weights let the lower trunk bend while both nostrils stay together on the terminal joint. The mesh triangle counts are unchanged. During Walk the angle between the last two sampled shaft segments in profile varies by 6.75° across the cycle, up from 0.05°. The tip sweeps about 310 mm laterally relative to the upper shaft. During EarFan the terminal joint reaches peak local flexion 0.275 s after the base, anticipating the swing of trunk11. These timings are artistic estimates.
+
+The free shaft cleared the connected legs, torso and tusks in 1,728 loop samples and 3,072 transition samples. Minimum sampled height above the floor was about 162 mm. During Walk the tip can overlap a foot in side view. The nearest sampled lower-trunk vertex to a front foot triangle was 95.0 mm away at LOD0, 96.7 mm at LOD1 and 96.9 mm at LOD2. This separate test includes nail shells and all shape keys. Vertex distances do not establish continuous clearance between frames.
+
+Run the ear clearance commands below first. Then run these from the repository root with the same pose directory and commits 545ec76, afb0ae9, 6d0f0a7 c9f005c and 5959057 available. The switches test samples 32 frames at 24 fps from 16 starting phases in each direction per detail level. It checks the free shaft against the torso, legs and tusks during the blend. The nail shell check covers Walk.
 
 ```sh
 python3 assets/elephant/check_curl.py

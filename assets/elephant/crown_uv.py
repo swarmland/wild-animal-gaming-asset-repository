@@ -75,5 +75,6 @@ def before_crown(path, data):
     old = prior(path)
     patch = replace_color(data)
     assert hashlib.sha256(patch).hexdigest() == ['13b444c91e1162e86e02e41c00c7a07996da0f1a1e2cf7cefeeb89a9e3116aaa', '0ac2c4b50eb69a80c45c6d4d8971d9c49ae2edd152b8d0ec9ae94816de31ca8a', '311d7b298446973d7e83d0042e763eea2b3a4f079db73e03cd81cb340b284d35'][int(path.stem[-1])]
-    assert replace_color(shift(old),patch)==data
+    from walk_curl import curl
+    assert curl(replace_color(shift(old),patch))==data
     return old
