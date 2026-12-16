@@ -18,7 +18,7 @@ To reproduce the turntable, append `-- --field-light --sole-shade --perspective 
 
 [Compare Walk and EarFan at LOD0, LOD1 and LOD2](lens-levels.mp4) from left to right at 30 fps. The field scene uses perspective and narrows the field of view during the portrait. The background remains a panorama. Foot shadows use a local approximation to the ground projection at each contact.
 
-Run `godot --headless --path . --script res://assets/elephant/check_sole_shade.gd -- --perspective` to check the preview at all three levels. The peak sampled error was below 0.224 px at the sole rims at the project viewport size. The field renderer separately checked 168 planted contacts against its projected shadow mask with zero misses. The median correlation of foreground ground detail across 31 frame pairs was 0.961 in the full showcase.
+Run `godot --headless --path . --script res://assets/elephant/check_sole_shade.gd -- --perspective` to check the preview at all three levels. The peak sampled error was below 0.224 px at the sole rims at the project viewport size. The field renderer separately checked 168 planted contacts against its projected shadow mask with zero misses. The median correlation of foreground ground detail across 31 frame pairs was 0.960 in the full showcase.
 
 [Watch the Godot turntable](turntable.mp4). The preview switches clips every four seconds and orbits the model. Use the embedded image setting in preview.gd for runtime loading. The default extraction path crashed in a standalone test.
 
