@@ -13,6 +13,12 @@ uniform bool tiger_ruff = false;
 uniform bool face_coat = false;
 uniform bool brow_coat = true;
 uniform bool orbital_coat = true;
+uniform bool forehead_coat = true;
+float forehead_mask(vec2 px){
+    float x=abs(px.x-768.);
+    return smoothstep(1736.,1798.,px.y)*(1.-smoothstep(1920.,2001.,px.y))
+        *(1.-smoothstep(191.,306.,x));
+}
 uniform bool whisker_pad_coat = true;
 
 // The short hairs on each whisker pad turn down toward the mouth.
@@ -240,6 +246,13 @@ void vertex(){
         filament=smoothstep(.0,.48,grow)*(.52-.34*t)*fade;
         coverage=max(coverage,step(.001,filament));
     }
+    if(tiger_ruff && forehead_coat && root.y>1.10 && root.x>.82){
+        float cap=forehead_mask(atlas);
+        float rake=clamp((atlas.x-768.)*.006,-1.,1.);
+        sweep=mix(sweep,1.16*(BINORMAL+TANGENT*rake),cap);
+        reach=mix(reach,.31,cap);
+        coverage=max(coverage,cap);
+    }
     sweep-=NORMAL*dot(sweep,NORMAL);
     if(filament==0.) VERTEX+=coverage*layer*length_m*reach*(NORMAL+sweep*(.62+.44*layer));
 }
@@ -405,6 +418,28 @@ void fragment(){
         seed=mix(seed,mix(.5,hair,fade),shin);
         tuft=mix(tuft,mix(.5,lock,.51+.49*fade),shin);
     }
+    float forehead=0.;
+    float silk=.5;
+    if(tiger_ruff && forehead_coat && root.y>1.10 && root.x>.82){
+        forehead=forehead_mask(p);
+    }
+    if(forehead>0.){
+        // Trace locks upward from the brow. Use a continuous transverse
+        // coordinate so that hairs part gradually along the midline.
+        float x=p.x-768.;
+        float y=p.y-1790.;
+        float arc=x*exp(-.0044*y);
+        arc+=1.46*sin(.084*x+.053*y)+.56*sin(.26*x+.091*y);
+        arc+=.31*sin(.46*x+.22*y)+.18*layer*sin(.66*x+.23*y);
+        float fine=noise2(vec2(arc*2.15,y*.136));
+        float group=noise2(vec2(arc*.46,y*.054));
+        float resolve=1.-smoothstep(.36,1.45,footprint);
+        // Uncorrelated color variation keeps the lightest fibers from
+        // all clipping to white when only high strands survive the cut.
+        silk=mix(.5,noise2(vec2(arc*1.18+23.7,y*.117)),resolve);
+        seed=mix(seed,mix(.5,fine,resolve),forehead);
+        tuft=mix(tuft,mix(.5,group,.44+.56*resolve),forehead);
+    }
     float height=.38*tuft+.62*seed;
     float blur=clamp(.15*length((abs(dx)+abs(dy))*vec2(2764.8,286.72)),.06,.36);
     if(facial>0.) blur=clamp(.13*length((abs(dx)+abs(dy))*1536.),.05,.42);
@@ -535,6 +570,19 @@ void fragment(){
         vec3 hair=fibre*vec3(1.,.976,.934)*(.09+.14*layer+1.04*seed+.29*tuft);
         ALBEDO=mix(ALBEDO,hair,coat_weight);
         ALPHA=max(ALPHA,opacity*coat_weight*(.66+.24*grazing));
+    }
+    if(forehead>0.){
+        // Draw pigment outward from each stripe along the same sweep.
+        float rake=clamp((p.x-768.)*.0044,-1.,1.);
+        float extent=1.8+4.6*layer+3.8*(tuft-.5)+2.2*(seed-.5);
+        vec2 start=UV-extent*vec2(rake,1.)/2048.;
+        vec3 base=textureGrad(coat,start,dx,dy).rgb*COLOR.rgb;
+        vec3 hair=mix(pigment,base,.66)*(.08+.15*layer+1.06*seed+.34*tuft);
+        float pale=smoothstep(.38,.73,min(base.b,base.g));
+        hair=mix(hair,mix(pigment,base,.74)*vec3(1.,.981,.948)*
+            (.32+.82*silk+.24*tuft+.12*layer),pale);
+        ALBEDO=mix(ALBEDO,hair,forehead);
+        ALPHA=max(ALPHA,opacity*forehead*(.64+.23*grazing));
     }
     if(pad>0.){
         // Dark follicles stay visible between the pale locks.

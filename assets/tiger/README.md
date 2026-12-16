@@ -807,3 +807,11 @@ The fit test compares four points 20 mm either side of the bind centerline acros
 The upper profile rises by up to 13 mm in front and 11 mm behind. These are artistic adjustments. The arch tapers to zero at 6 and 102 mm above ground. Rest and loaded normals follow the local slope. The sole positions and load displacements are unchanged. Some faceting remains at the outside toes in LOD2.
 
 Run knuckles.py with NumPy to replay the edit from 6829e61 and check projected triangle areas across 21 loads. Run check_paw_load.py in background Blender using the sample_throat.gd --paws outputs. Each of the four toe shells still met its pad at every load setting on all three meshes. Planted slide stayed under 0.1 mm. These tests cover flat ground. Validation against live tiger footage remains open.
+
+### Short fur across the forehead
+
+[Compare the previous coat on the left with the new coat on the right](forehead.mp4). [Watch all levels from LOD0 to LOD2](forehead-levels.mp4). Each view follows the head through one Stalk and one LookAround cycle. The short hairs sweep upward and outward, carrying color from the stripes into the lighter patches. Their color varies independently of length in the white areas. Some pale regions still look smooth at extreme magnification.
+
+Use `--coat` to see the change in the Godot preview. Set `forehead_coat` to false on the five mantle materials to disable it. The GLBs and animation tracks are unchanged.
+
+Run `python3 assets/tiger/check_forehead.py` with NumPy and FFmpeg from the repository root. The test checks the selection on all meshes and compares the two halves of the LOD0 video. It measures two-pixel luminance differences in pale regions identified in the original view, plus a lower control strip and frame-wide changes. These are image texture checks. Direct comparison with tiger footage remains open.
