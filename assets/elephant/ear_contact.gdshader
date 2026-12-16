@@ -4,6 +4,13 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_back, shadows_disabled;
 uniform sampler2D cells : repeat_enable, filter_linear_mipmap;
 uniform vec3 to_sun;
 uniform vec3 skull;
+uniform vec3 socket_a;
+uniform vec3 socket_b;
+uniform vec3 bend;
+uniform vec3 upper;
+uniform vec3 middle;
+uniform vec3 lower;
+uniform float ivory_gain = 1.;
 uniform vec3 near_ear;
 uniform vec3 far_ear;
 uniform vec3 near_top;
@@ -16,6 +23,18 @@ float cup(vec3 p, vec3 center, vec3 top){
     vec3 axis=top-center;
     delta-=axis*clamp(dot(delta,axis)/max(.0001,dot(axis,axis)),0.,1.);
     return length(delta);
+}
+
+// Approximate the solid angle of the nearby trunk. The far side of
+// the ivory faces away from the trunk and receives almost no shading.
+float occlusion(vec3 p,vec3 n,vec3 a,vec3 b,float ra,float rb){
+    vec3 axis=b-a;
+    float t=clamp(dot(p-a,axis)/max(.0001,dot(axis,axis)),0.,1.);
+    vec3 ray=a+t*axis-p;
+    float d=max(.001,length(ray));
+    float ratio=min(1.,mix(ra,rb,t)/d);
+    float facing=smoothstep(-.48,.86,dot(n,ray)/d);
+    return ratio*ratio*(.08+.92*facing);
 }
 
 void fragment(){
@@ -33,6 +52,18 @@ void fragment(){
     }else{
         float dist=min(cup(p,near_ear,near_top),cup(p,far_ear,far_top));
         shade=.32*(1.-smoothstep(.11,.55,dist));
+    }
+    if(uv.x>260. && uv.x<630. && uv.y>12. && uv.y<116.){
+        vec3 n=normalize(mat3(INV_VIEW_MATRIX)*NORMAL);
+        float blocked=occlusion(p,n,bend,upper,.213,.169);
+        blocked=max(blocked,occlusion(p,n,upper,middle,.169,.141));
+        blocked=max(blocked,occlusion(p,n,middle,lower,.141,.124));
+        float lip=exp(-abs(uv.x-350.)*.088);
+        float socket=.30*lip+.14*exp(-abs(uv.x-350.)*.024);
+        shade+=ivory_gain*(1.-shade)*(socket+.49*blocked*(1.-socket));
+    }else if(!ear){
+        float gap=min(distance(p,socket_a),distance(p,socket_b));
+        shade+=ivory_gain*(1.-shade)*.31*(1.-smoothstep(.119,.243,gap));
     }
     // Keep the relief on the head and upper shaft charts. Taper it off
     // before reaching the eyes, tusks, ear roots and the lower trunk.

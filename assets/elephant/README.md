@@ -232,6 +232,14 @@ The tail check above uses the same 120 Hz poses as the ear check. At all 1,728 s
 
 Run `python3 check_cheeks.py` with NumPy and commit c031e7a in the local Git history. The check compares all three meshes, verifies that the original UV seams remain welded and tests that no changed face reversed. The revised triangle areas range from 92% to 130% of the originals after rounding. Only positions and normals changed. The same ear clearance tests below covered 1,728 loop poses and the free trunk check covered 3,072 transition poses.
 
+### Moving shade on the tusks
+
+[Compare the earlier field light on the left with the new contact shading on the right](ivory.mp4) or [compare LOD0 through LOD2](ivory-levels.mp4). The camera moves around both sockets during 48 frames of Walk and 96 frames of EarFan at 30 fps.
+
+With `--field-light`, the existing ear contact pass also shades the skin around each tusk socket. Three tapered sections follow the trunk. The inner side of the ivory darkens as the trunk approaches and brightens as it swings away. This estimates how much ambient light the trunk blocks. The GLBs, lighting outside Godot and animation tracks are unchanged. The socket still has a visible raised edge at close range.
+
+Run `godot --headless --path . --script res://assets/elephant/check_ear_contact.gd` from the repository root. At rest the check brackets each of three shaft heights with vertices on opposite sides. It interpolates the skinned vertices to estimate a midpoint at each height through 192 Walk and 384 EarFan poses per level. Peak distances from the shading centers were 2.00, 1.32 and 4.34 mm or less at LOD0, LOD1 and LOD2 respectively. This checks three tracked points. It does not verify the shape of the upper bend or the accuracy of the simulated light.
+
 ### Tusk sockets and wear
 
 [Compare the old sockets on the left with the revised ones on the right](tusks.jpg). [Watch Walk and EarFan](tusks.mp4) or [compare all three levels of detail](tusks-levels.mp4).

@@ -98,6 +98,15 @@ static func follow(layer: ShaderMaterial, rig: Skeleton3D):
     var shade := layer.next_pass as ShaderMaterial
     var head := skin_pose(rig,"head")
     shade.set_shader_parameter("skull",head*Vector3(1.53,2.57,0.))
+    # Three overlapping sections approximate the trunk beside the tusks.
+    shade.set_shader_parameter("socket_a",head*Vector3(1.81,2.,.304))
+    shade.set_shader_parameter("socket_b",head*Vector3(1.81,2.,-.304))
+    var bridge := Vector3(2.267,1.91,0.)
+    var bend := skin_pose(rig,"trunk4")*bridge
+    shade.set_shader_parameter("bend",bend.lerp(head*bridge,.19))
+    shade.set_shader_parameter("upper",skin_pose(rig,"trunk5")*Vector3(2.339,1.64,0.))
+    shade.set_shader_parameter("middle",skin_pose(rig,"trunk7")*Vector3(2.32,1.28,0.))
+    shade.set_shader_parameter("lower",skin_pose(rig,"trunk9")*Vector3(2.296,.92,0.))
     for side in [1,-1]:
         var ear := skin_pose(rig,"ear-1" if side==1 else "ear1")
         var prefix := "near_" if side==1 else "far_"

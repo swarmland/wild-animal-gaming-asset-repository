@@ -73,7 +73,39 @@ func sample():
                 quit(1)
                 return
             ids.append(idx)
+        # Compare the shaft approximations to actual skinned sections.
+        var sections := ["upper","middle","lower"]
+        var pairs := []
+        for section in sections:
+            var middle: Vector3 = layer.next_pass.get_shader_parameter(section)
+            var radius: float = [.169,.141,.124][pairs.size()]
+            var pair := []
+            for side in [-1.,1.]:
+                var target := middle+Vector3(0.,0.,radius*side)
+                # Bracket the desired height because coarse rings may be
+                # several centimeters away along the shaft.
+                var nearest := []
+                for direction in [-1.,1.]:
+                    var best := INF
+                    var closest := -1
+                    for i in verts.size():
+                        if (verts[i].y-target.y)*direction<0.:
+                            continue
+                        var d := verts[i].distance_squared_to(target)
+                        if d < best:
+                            best=d
+                            closest=i
+                    nearest.append(closest)
+                var lo: int = nearest[0]
+                var hi: int = nearest[1]
+                var t := clampf((target.y-verts[lo].y)/maxf(.00001,verts[hi].y-verts[lo].y),0.,1.)
+                pair.append(Vector2(lo,1.-t))
+                pair.append(Vector2(hi,t))
+            pairs.append(pair)
         for clip in ["Walk","EarFan"]:
+            var shaft_peak := 0.
+            var relative := 0.
+            var initial := Vector3.ZERO
             player.play(clip,0.)
             var peak := 0.
             var drift := 0.
@@ -83,6 +115,21 @@ func sample():
                 player.seek(frame/120.,true)
                 rig.force_update_all_bone_transforms()
                 LIGHT.follow(layer,rig)
+                for section in sections.size():
+                    var center: Vector3 = layer.next_pass.get_shader_parameter(sections[section])
+                    var actual := Vector3.ZERO
+                    for sample in pairs[section]:
+                        var idx := int(sample.x)
+                        for j in 4:
+                            var bind := bones[4*idx+j]
+                            var xf := rig.global_transform*rig.get_bone_global_pose(joints[bind])*mesh.skin.get_bind_pose(bind)
+                            actual += .5*sample.y*(xf*verts[idx])*weights[4*idx+j]
+                    shaft_peak=maxf(shaft_peak,center.distance_to(actual))
+                    if section==2:
+                        var local := LIGHT.skin_pose(rig,"head").affine_inverse()*center
+                        if frame==0:
+                            initial=local
+                        relative=maxf(relative,local.distance_to(initial))
                 for k in anchors.size():
                     var center: Vector3 = layer.next_pass.get_shader_parameter(anchors[k])
                     var idx: int = ids[k]
@@ -102,6 +149,10 @@ func sample():
                         quit(1)
                         return
             print(lod," ",clip," ",count," poses, max gap mm ",peak*1000," rigid drift mm ",drift*1000," blended mm ",blended*1000)
+            print("Shaft peak mm ",shaft_peak*1000," travel in head space mm ",relative*1000)
+            if not is_finite(shaft_peak) or relative<.01 or shaft_peak>.005:
+                quit(1)
+                return
             if peak>.11 or blended>.025 or blended>=drift:
                 quit(1)
                 return
