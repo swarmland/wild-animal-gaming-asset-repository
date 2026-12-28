@@ -1,4 +1,5 @@
 """Soften the protruding upper nasal wing while retaining the recessed nostril profile."""
+from stalk_pitch import finish
 from hock_flex import Leg, Path, np, subprocess
 
 def round_wing(data,lod):
@@ -40,7 +41,7 @@ if __name__=='__main__':
     for lod in range(3):
         path=Path(__file__).with_name(f'tiger-lod{lod}.glb')
         base=subprocess.check_output(['git','show','15b4c25:assets/tiger/'+path.name],cwd=path.resolve().parent)
-        out=round_wing(bytearray(base),lod)
+        out=finish(round_wing(bytearray(base),lod),lod)
         if '--apply' in sys.argv:
             assert path.read_bytes()==base or path.read_bytes()==out
             path.write_bytes(out)

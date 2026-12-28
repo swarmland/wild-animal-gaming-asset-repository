@@ -1,4 +1,5 @@
 """Reconstruct the LOD2 tip adjustment and verify it against 4065b51."""
+from stalk_pitch import finish
 import json
 from pathlib import Path
 import subprocess
@@ -42,5 +43,5 @@ if __name__ == "__main__":
     path = Path("assets/tiger/tiger-lod2.glb")
     raw = subprocess.check_output(["git", "show", "4065b51:" + str(path)])
     from soften_hock import soften
-    assert soften(round_tip(bytearray(raw))) == path.read_bytes()
+    assert finish(soften(round_tip(bytearray(raw))),2) == path.read_bytes()
     print("Verified LOD2 penultimate ring. Verified subsequent hock adjustment.")

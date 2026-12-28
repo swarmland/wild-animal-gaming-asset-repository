@@ -1,4 +1,5 @@
 """Add volume above the footprint while preserving the load displacements."""
+from stalk_pitch import finish
 from hock_flex import Leg, Path, np, subprocess, json
 
 
@@ -40,7 +41,7 @@ if __name__=='__main__':
         old = subprocess.check_output(['git','show','6829e61:assets/tiger/'+p.name],cwd=p.resolve().parent)
         a,b = Leg(old),Leg(p.read_bytes())
         from round_naris import round_wing
-        assert round_wing(raise_pad(bytearray(old)),level)==b.data
+        assert finish(round_wing(raise_pad(bytearray(old)),level),level)==b.data
         f = a.faces[(a.v[a.faces,1]<.102).any(1)]
         def areas(v):
             q,r,s = v[f].transpose(1,0,2)

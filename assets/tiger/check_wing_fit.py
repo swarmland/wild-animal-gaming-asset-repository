@@ -1,4 +1,5 @@
 """Sample projected nasal outline from both sides over the upper nostril rim."""
+from stalk_pitch import finish
 from hock_flex import Leg, Path, np, subprocess
 
 
@@ -28,7 +29,7 @@ for level in range(3):
     original=subprocess.check_output(['git','show','15b4c25:assets/tiger/'+path.name],cwd=path.parent)
     current=path.read_bytes()
     if level==2:
-        assert original==current
+        assert finish(original,level)==current
         continue
     results=[]
     for data in (original,current):

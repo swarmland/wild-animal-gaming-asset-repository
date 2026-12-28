@@ -27,7 +27,8 @@ def turn(line):
 high,poses=load(0)
 low,samples=load(2)
 old=Leg(prior(Path(__file__).with_name('tiger-lod2.glb')))
-assert soften(bytearray(old.data))==low.data
+from stalk_pitch import finish
+assert finish(soften(bytearray(old.data)),2)==low.data
 low=Leg(hock_only(bytearray(old.data)))
 assert np.array_equal(old.faces,low.faces) and len(low.faces)==4996
 assert np.allclose(low.w.sum(1),1.,atol=1e-5) and low.w.min()>=0

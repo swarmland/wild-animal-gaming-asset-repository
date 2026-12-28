@@ -1,4 +1,5 @@
 """Verify the tiger's corneal UV adjustment against the previous GLBs."""
+from stalk_pitch import finish
 import json
 from pathlib import Path
 import subprocess
@@ -46,5 +47,5 @@ if __name__ == "__main__":
             from knuckles import raise_pad
             from round_naris import round_wing
             expected = round_wing(raise_pad(expected),level)
-        assert target.read_bytes() == expected
+        assert target.read_bytes() == finish(expected,level)
         print(level, "verified cornea edit and subsequent LOD2 tip adjustment")

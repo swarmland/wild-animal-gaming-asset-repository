@@ -1,4 +1,5 @@
 """Redistribute the LOD2 hock bend without changing topology or the sole."""
+from stalk_pitch import finish
 from hock_flex import Leg, Path, np, json, subprocess
 
 
@@ -61,9 +62,9 @@ def subsequent(data,lod):
     from knuckles import raise_pad
     result=center(bytearray(data),lod)
     from round_naris import round_wing
-    return soften(round_tip(result)) if lod==2 else round_wing(raise_pad(result),lod)
+    return finish(soften(round_tip(result)) if lod==2 else round_wing(raise_pad(result),lod),lod)
 
 
 if __name__=='__main__':
     path=Path(__file__).with_name('tiger-lod2.glb')
-    assert soften(bytearray(prior(path)))==path.read_bytes()
+    assert finish(soften(bytearray(prior(path))),2)==path.read_bytes()
